@@ -24,7 +24,8 @@
       "exit": null,
       "pnl": null,
       "notes": "Unfilled - price ran past the entry.",
-      "lesson": "Limit set too far below price on a strong mover. Target stocks already pulling back to support."
+      "lesson": "Limit set too far below price on a strong mover. Target stocks already pulling back to support.",
+      "setup": "Early test"
     },
     {
       "placed": "2026-11-29",
@@ -40,7 +41,8 @@
       "exit": null,
       "pnl": null,
       "notes": "Unfilled - price ran past the entry.",
-      "lesson": "Limit set too far below price on a strong mover. Target stocks already pulling back to support."
+      "lesson": "Limit set too far below price on a strong mover. Target stocks already pulling back to support.",
+      "setup": "Early test"
     },
     {
       "placed": "2026-11-29",
@@ -56,7 +58,8 @@
       "exit": null,
       "pnl": null,
       "notes": "Closed at 2,027 on 2 Dec, above the take-profit level, without ever filling.",
-      "lesson": "Ran away from the limit. Stick to uptrends pulling back to support."
+      "lesson": "Ran away from the limit. Stick to uptrends pulling back to support.",
+      "setup": "Early test"
     },
     {
       "placed": "2026-12-01",
@@ -72,7 +75,8 @@
       "exit": 1795,
       "pnl": -993.87,
       "notes": "Filled 2 Dec. Stopped out 3 Dec at 1,795 on above-average volume, closing below the MA ribbon.",
-      "lesson": "Not a true pullback: it was bouncing UP into its ribbon from below, so the ribbon was resistance. Only buy dips from ABOVE in an uptrend."
+      "lesson": "Not a true pullback: it was bouncing UP into its ribbon from below, so the ribbon was resistance. Only buy dips from ABOVE in an uptrend.",
+      "setup": "Trend pullback"
     },
     {
       "placed": "2026-12-01",
@@ -89,7 +93,8 @@
       "pnl": null,
       "expires": "2026-12-08",
       "notes": "Pullback to MA ribbon / EMA 89. Missed the fill by 1p on 2 Dec. Stop is only ~0.5 ATR under the 290.5 swing low - watching this.",
-      "lesson": null
+      "lesson": null,
+      "setup": "Trend pullback"
     },
     {
       "placed": "2026-12-02",
@@ -106,7 +111,8 @@
       "pnl": null,
       "expires": "2026-12-09",
       "notes": "Pullback to EMA 21 / bottom of 437-462 range in an uptrend. Cut to 3,500 shares to fit buying power. Went ex-dividend 3 Dec.",
-      "lesson": null
+      "lesson": null,
+      "setup": "Trend pullback"
     },
     {
       "placed": "2026-12-03",
@@ -123,7 +129,8 @@
       "pnl": null,
       "expires": "2026-12-10",
       "notes": "Uptrend since Oct, dipping from above onto EMA 21. Moved from 680/664 on 4 Dec after Jelly's ABCD Projection showed levels at 679.6 and 660.7.",
-      "lesson": null
+      "lesson": null,
+      "setup": "Trend pullback"
     }
   ],
   "watchlist": [
@@ -232,6 +239,20 @@
       "step": "15. Quality and trend strength",
       "rule": "Check EPS growth > 0, revenue growth > 0, free cash flow > 0, P/E 5-30, debt/equity < 1, and prefer ADX(14) above 20. Skip on a failed check unless the chart is exceptional.",
       "why": "Copied from Jelly's screeners, which have made profit"
+    }
+  ],
+  "setups": [
+    {
+      "name": "Trend pullback",
+      "desc": "Uptrend (bullish MA stack) dipping from above onto EMA 21 / swing-low support. Claude's main setup."
+    },
+    {
+      "name": "Harmonic reversal",
+      "desc": "Jelly's method: bullish harmonic / ABCD near D, confirmed by TD9 bottom, MACD cross up and EMA reclaim, plus quality fundamentals."
+    },
+    {
+      "name": "Early test",
+      "desc": "First batch before the rules existed."
     }
   ]
 }

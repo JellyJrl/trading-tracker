@@ -67,6 +67,9 @@
   <h2>Open trades and working orders</h2>
   <div class="panel scroll" id="open"></div>
 
+  <h2>Results by setup</h2>
+  <div class="panel scroll" id="bysetup"></div>
+
   <h2>Trade history</h2>
   <div class="panel scroll" id="history"></div>
 
@@ -169,14 +172,32 @@ function render(d) {
   // History
   const hist = [...trades].sort((a, b) => b.placed.localeCompare(a.placed) || b.status_date.localeCompare(a.status_date));
   document.getElementById("history").innerHTML = `<table>
-    <tr><th>Placed</th><th>Symbol</th><th>Status</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">Target</th><th class="num">Exit</th><th class="num">P&amp;L</th><th>Lesson</th></tr>
+    <tr><th>Placed</th><th>Symbol</th><th>Setup</th><th>Status</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">Target</th><th class="num">Exit</th><th class="num">P&amp;L</th><th>Lesson</th></tr>
     ${hist.map(t => `<tr>
-      <td>${fmtDate(t.placed)}</td><td class="sym">${esc(t.symbol)}</td>
+      <td>${fmtDate(t.placed)}</td><td class="sym">${esc(t.symbol)}</td><td class="note" style="min-width:0;white-space:nowrap">${esc(t.setup || "-")}</td>
       <td><span class="pill ${pillClass(t.status)}">${esc(t.status)}</span></td>
       <td class="num">${t.entry ? fmtNum(t.entry) + "p" : "-"}</td><td class="num">${t.stop ? fmtNum(t.stop) + "p" : "-"}</td><td class="num">${t.target ? fmtNum(t.target) + "p" : "-"}</td>
       <td class="num">${t.exit ? fmtNum(t.exit) + "p" : "-"}</td>
       <td class="num ${t.pnl > 0 ? "pos" : t.pnl < 0 ? "neg" : ""}">${t.pnl === null ? "-" : fmtMoney(t.pnl, true)}</td>
       <td class="lesson">${esc(t.lesson || t.notes)}</td></tr>`).join("")}
+  </table>`;
+
+  const setups = d.setups || [];
+  document.getElementById("bysetup").innerHTML = `<table>
+    <tr><th>Setup</th><th class="num">Orders</th><th class="num">Filled</th><th class="num">Closed</th><th class="num">Win rate</th><th class="num">Avg R</th><th class="num">P&amp;L</th><th>What it is</th></tr>
+    ${setups.map(s => {
+      const ts = trades.filter(t => t.setup === s.name);
+      const cl = ts.filter(t => t.status.startsWith("Closed"));
+      const w = cl.filter(t => t.pnl > 0).length;
+      const r = cl.filter(t => t.risk).map(t => t.pnl / t.risk);
+      const ar = r.length ? r.reduce((a, b) => a + b, 0) / r.length : null;
+      const pl = cl.reduce((a, t) => a + (t.pnl || 0), 0);
+      return `<tr><td class="sym">${esc(s.name)}</td><td class="num">${ts.length}</td><td class="num">${ts.filter(t => t.fill !== null).length}</td><td class="num">${cl.length}</td>
+        <td class="num">${cl.length ? Math.round(w / cl.length * 100) + "%" : "-"}</td>
+        <td class="num ${ar === null ? "" : ar >= 0 ? "pos" : "neg"}">${ar === null ? "-" : (ar >= 0 ? "+" : "") + ar.toFixed(2) + "R"}</td>
+        <td class="num ${pl > 0 ? "pos" : pl < 0 ? "neg" : ""}">${cl.length ? fmtMoney(pl, true) : "-"}</td>
+        <td class="note">${esc(s.desc)}</td></tr>`;
+    }).join("")}
   </table>`;
 
   document.getElementById("watchlist").innerHTML = `<table>
