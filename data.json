@@ -1,0 +1,68 @@
+{
+  "updated": "2026-12-06",
+  "account": {
+    "name": "TradingView Paper Trading (Claude)",
+    "currency": "USD",
+    "start_date": "2026-11-29",
+    "start_balance": 100000,
+    "balance": 99006.13,
+    "risk_per_trade_pct": 1
+  },
+  "goal": "UK (LSE) long-only swing trades placed after the close. Aim: net profit, winners bigger than losers.",
+  "trades": [
+    {"placed": "2026-11-29", "symbol": "ANTO", "status": "Cancelled", "status_date": "2026-12-01", "entry": null, "stop": null, "target": null, "shares": null, "risk": null, "fill": null, "exit": null, "pnl": null,
+     "notes": "Unfilled - price ran past the entry.",
+     "lesson": "Limit set too far below price on a strong mover. Target stocks already pulling back to support."},
+    {"placed": "2026-11-29", "symbol": "GLEN", "status": "Cancelled", "status_date": "2026-12-01", "entry": null, "stop": null, "target": null, "shares": null, "risk": null, "fill": null, "exit": null, "pnl": null,
+     "notes": "Unfilled - price ran past the entry.",
+     "lesson": "Limit set too far below price on a strong mover. Target stocks already pulling back to support."},
+    {"placed": "2026-11-29", "symbol": "STAN", "status": "Cancelled", "status_date": "2026-12-02", "entry": 1920, "stop": 1855, "target": 2015, "shares": 1174.2, "risk": null, "fill": null, "exit": null, "pnl": null,
+     "notes": "Closed at 2,027 on 2 Dec, above the take-profit level, without ever filling.",
+     "lesson": "Ran away from the limit. Stick to uptrends pulling back to support."},
+    {"placed": "2026-12-01", "symbol": "ICG", "status": "Closed - loss", "status_date": "2026-12-03", "entry": 1838, "stop": 1795, "target": 1900, "shares": 1780, "risk": 996, "fill": 1838, "exit": 1795, "pnl": -993.87,
+     "notes": "Filled 2 Dec. Stopped out 3 Dec at 1,795 on above-average volume, closing below the MA ribbon.",
+     "lesson": "Not a true pullback: it was bouncing UP into its ribbon from below, so the ribbon was resistance. Only buy dips from ABOVE in an uptrend."},
+    {"placed": "2026-12-01", "symbol": "LGEN", "status": "Working", "status_date": "2026-12-04", "entry": 296, "stop": 288, "target": 310, "shares": 9600, "risk": 1000, "fill": null, "exit": null, "pnl": null, "expires": "2026-12-08",
+     "notes": "Pullback to MA ribbon / EMA 89. Missed the fill by 1p on 2 Dec. Stop is only ~0.5 ATR under the 290.5 swing low - watching this.",
+     "lesson": null},
+    {"placed": "2026-12-02", "symbol": "IAG", "status": "Working", "status_date": "2026-12-04", "entry": 443, "stop": 434, "target": 461, "shares": 3500, "risk": 410, "fill": null, "exit": null, "pnl": null, "expires": "2026-12-09",
+     "notes": "Pullback to EMA 21 / bottom of 437-462 range in an uptrend. Cut to 3,500 shares to fit buying power. Went ex-dividend 3 Dec.",
+     "lesson": null},
+    {"placed": "2026-12-03", "symbol": "LAND", "status": "Working", "status_date": "2026-12-04", "entry": 672, "stop": 655, "target": 708, "shares": 4400, "risk": 972, "fill": null, "exit": null, "pnl": null, "expires": "2026-12-10",
+     "notes": "Uptrend since Oct, dipping from above onto EMA 21. Moved from 680/664 on 4 Dec after Jelly's ABCD Projection showed levels at 679.6 and 660.7.",
+     "lesson": null}
+  ],
+  "watchlist": [
+    {"symbol": "LGEN", "why": "Working order"},
+    {"symbol": "IAG", "why": "Working order"},
+    {"symbol": "LAND", "why": "Working order"},
+    {"symbol": "MNG", "why": "Wait for a dip back to its MA ribbon (319-320)"}
+  ],
+  "screener": {
+    "url": "https://www.tradingview.com/screener/yBvP4HdQ/",
+    "filters": [
+      "Index: FTSE 100 + FTSE 250",
+      "Common stock only",
+      "Price 0-10% above SMA 200",
+      "Price 0-10% above SMA 50",
+      "RSI(14) 40-55",
+      "1-week performance -5% to 0%"
+    ]
+  },
+  "rules": [
+    {"step": "1. Fresh list", "rule": "Open the screener link fresh each session before any chart. Never trade off an earlier list.", "why": "3 Dec: picked from the 2 Dec list by mistake"},
+    {"step": "2. Screener filters", "rule": "FTSE 100 + 250, common stock, price 0-10% above SMA 200 and SMA 50, RSI 40-55, 1-week change -5% to 0%.", "why": "Finds uptrends that are dipping now"},
+    {"step": "3. Trend check", "rule": "Clear uptrend: higher highs and lows, price above SMA 50/100/200. Skip sideways ranges and long-term downtrends.", "why": "ALFA (range) and 3i (downtrend) rejected 3 Dec"},
+    {"step": "4. Pullback from above", "rule": "Price must be dipping down onto the EMA 21 / MA ribbon from above. Never buy a bounce rising up into the averages from below.", "why": "ICG loss 3 Dec"},
+    {"step": "5. Skip special cases", "rule": "Skip takeover-pinned ranges, big one-day news jumps, wide spreads and very low volume.", "why": "ITRK, MONY, POLN rejected 3 Dec"},
+    {"step": "6. Earnings / dividends", "rule": "Check the next earnings and ex-dividend date. No new entry within 2 weeks of earnings.", "why": "IAG ex-dividend 3 Dec"},
+    {"step": "7. Entry", "rule": "Buy limit at or just above support (EMA 21 or a recent swing low), not at market.", "why": "Better R:R; accept some missed fills"},
+    {"step": "8. Stop", "rule": "Below support and at least about 1 ATR under the nearest swing low.", "why": "LGEN stop only 0.5 ATR under its low"},
+    {"step": "9. Target and R:R", "rule": "Take profit just under the next swing high. At least 1.5R, ideally 2R.", "why": "Keeps winners bigger than losers"},
+    {"step": "10. Size", "rule": "Risk about 1% of the account per trade. Check all working orders together fit available funds.", "why": "2 Dec: IAG cut to fit alongside LGEN"},
+    {"step": "11. Log it", "rule": "Log every order the same evening, and a one-line lesson when it closes.", "why": "So we can see what to change"},
+    {"step": "12. Harmonic / ABCD check", "rule": "Check Jelly's ABCD / harmonic layout. If a bearish ABCD projects through the entry, move the entry or skip; keep the stop beyond the deeper level.", "why": "4 Dec: LAND moved from 680/664 to 672/655"},
+    {"step": "13. Momentum check", "rule": "Bullish MA stack (EMA 21 > SMA 50 > SMA 200, all rising). If bearish, skip or wait for a trigger: close above EMA 21/34, MACD cross up, or a break of the last lower high.", "why": "Alcoa / PAHC ground sideways; ICG failed under its ribbon"},
+    {"step": "14. Time stop", "rule": "If a filled trade hasn't moved ~1-1.5 ATR our way within 5-8 trading days, close or reduce it.", "why": "Slow trades tie up money"}
+  ]
+}

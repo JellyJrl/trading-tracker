@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jelly &amp; Claude - Paper Trading Tracker</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --line: #262a33; --text: #e6e8ec; --muted: #8a909c;
+    --green: #2ebd85; --red: #f0616d; --blue: #4c8dff; --amber: #f2b84b; --grey: #6b7280;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 60px; }
+  header h1 { margin: 0 0 4px; font-size: 26px; }
+  header p { margin: 0; color: var(--muted); }
+  h2 { font-size: 17px; margin: 36px 0 12px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 24px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .card .value { font-size: 22px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .card .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .pos { color: var(--green); } .neg { color: var(--red); }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th.num { text-align: right; }
+  .sym { font-weight: 600; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
+  .pill.Working { background: rgba(76,141,255,.15); color: var(--blue); }
+  .pill.Filled { background: rgba(242,184,75,.15); color: var(--amber); }
+  .pill.win { background: rgba(46,189,133,.15); color: var(--green); }
+  .pill.loss { background: rgba(240,97,109,.15); color: var(--red); }
+  .pill.Cancelled { background: rgba(107,114,128,.2); color: #aab0bb; }
+  .note { color: var(--muted); font-size: 13px; min-width: 220px; }
+  .lesson { font-size: 13px; min-width: 220px; }
+  .chart { padding: 16px; }
+  .chart svg { width: 100%; height: 220px; display: block; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  ul.plain { margin: 0; padding: 14px 16px 14px 32px; }
+  ul.plain li { margin: 4px 0; }
+  a { color: var(--blue); }
+  .rulestep { white-space: nowrap; font-weight: 600; }
+  .why { color: var(--muted); font-size: 13px; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 12px; }
+  .empty { padding: 16px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Paper Trading Tracker</h1>
+    <p id="subtitle">Loading...</p>
+  </header>
+
+  <section class="cards" id="cards"></section>
+
+  <h2>Equity</h2>
+  <div class="panel chart"><svg id="equity" viewBox="0 0 1000 220" preserveAspectRatio="none"></svg></div>
+
+  <h2>Open trades and working orders</h2>
+  <div class="panel scroll" id="open"></div>
+
+  <h2>Trade history</h2>
+  <div class="panel scroll" id="history"></div>
+
+  <div class="grid2">
+    <div>
+      <h2>Watchlist</h2>
+      <div class="panel" id="watchlist"></div>
+    </div>
+    <div>
+      <h2>Screener</h2>
+      <div class="panel" id="screener"></div>
+    </div>
+  </div>
+
+  <h2>Rules</h2>
+  <div class="panel scroll" id="rules"></div>
+
+  <footer>Paper trading on TradingView. Not financial advice. Data lives in <code>data.json</code>.</footer>
+</main>
+
+<script>
+const fmtMoney = (n, sign) => {
+  if (n === null || n === undefined) return "-";
+  const s = Math.abs(n).toLocaleString("en-GB", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  return (n < 0 ? "-$" : (sign && n > 0 ? "+$" : "$")) + s;
+};
+const fmtNum = n => (n === null || n === undefined) ? "-" : Number(n).toLocaleString("en-GB");
+const fmtDate = d => d ? new Date(d + "T00:00:00").toLocaleDateString("en-GB", {day: "numeric", month: "short"}) : "-";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rr = t => (t.entry && t.stop && t.target) ? ((t.target - t.entry) / (t.entry - t.stop)).toFixed(2) : "-";
+const pillClass = s => s.startsWith("Closed") ? (s.includes("win") ? "win" : "loss") : s;
+
+function render(d) {
+  const trades = d.trades;
+  const closed = trades.filter(t => t.status.startsWith("Closed")).sort((a, b) => a.status_date.localeCompare(b.status_date));
+  const wins = closed.filter(t => t.pnl > 0), losses = closed.filter(t => t.pnl <= 0);
+  const realised = closed.reduce((s, t) => s + (t.pnl || 0), 0);
+  const open = trades.filter(t => t.status === "Working" || t.status === "Filled");
+  const rs = closed.filter(t => t.risk).map(t => t.pnl / t.risk);
+  const avgR = rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : null;
+  const ret = (d.account.balance - d.account.start_balance) / d.account.start_balance * 100;
+  const filledCount = trades.filter(t => t.fill !== null).length;
+
+  document.getElementById("subtitle").textContent =
+    d.goal + " Last updated " + new Date(d.updated + "T00:00:00").toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"}) + ".";
+
+  const card = (label, value, sub, cls) =>
+    `<div class="card"><div class="label">${label}</div><div class="value ${cls || ""}">${value}</div>${sub ? `<div class="sub">${sub}</div>` : ""}</div>`;
+  document.getElementById("cards").innerHTML = [
+    card("Account", fmtMoney(d.account.balance), `Started ${fmtMoney(d.account.start_balance)}`),
+    card("Return", (ret >= 0 ? "+" : "") + ret.toFixed(2) + "%", `since ${fmtDate(d.account.start_date)}`, ret >= 0 ? "pos" : "neg"),
+    card("Realised P&amp;L", fmtMoney(realised, true), `${closed.length} closed trade${closed.length === 1 ? "" : "s"}`, realised >= 0 ? "pos" : "neg"),
+    card("Win rate", closed.length ? Math.round(wins.length / closed.length * 100) + "%" : "-", `${wins.length} W / ${losses.length} L`),
+    card("Average R", avgR === null ? "-" : (avgR >= 0 ? "+" : "") + avgR.toFixed(2) + "R", "per closed trade", avgR === null ? "" : (avgR >= 0 ? "pos" : "neg")),
+    card("Orders filled", `${filledCount} / ${trades.length}`, `${open.length} open now`)
+  ].join("");
+
+  // Equity curve
+  const pts = [{date: d.account.start_date, v: d.account.start_balance}];
+  let bal = d.account.start_balance;
+  closed.forEach(t => { bal += t.pnl; pts.push({date: t.status_date, v: bal}); });
+  pts.push({date: d.updated, v: d.account.balance});
+  const svg = document.getElementById("equity");
+  const vals = pts.map(p => p.v);
+  let lo = Math.min(...vals, d.account.start_balance), hi = Math.max(...vals, d.account.start_balance);
+  const span = Math.max(hi - lo, 1000);
+  const step = [250, 500, 1000, 2500, 5000, 10000, 25000].find(s => span / s <= 4) || 50000;
+  lo = Math.floor((lo - step / 2) / step) * step; hi = Math.ceil((hi + step / 2) / step) * step;
+  const W = 1000, H = 220, L = 70, R = 15, T = 15, B = 30;
+  const x = i => L + (pts.length === 1 ? 0 : i * (W - L - R) / (pts.length - 1));
+  const y = v => T + (hi - v) * (H - T - B) / (hi - lo);
+  let g = "";
+  for (let v = lo; v <= hi + 0.01; v += step) {
+    const yy = y(v);
+    g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#262a33"/>`;
+    g += `<text x="${L - 8}" y="${yy + 4}" fill="#8a909c" font-size="11" text-anchor="end">$${Math.round(v).toLocaleString("en-GB")}</text>`;
+  }
+  const yb = y(d.account.start_balance);
+  g += `<line x1="${L}" x2="${W - R}" y1="${yb}" y2="${yb}" stroke="#4b5563" stroke-dasharray="4 4"/>`;
+  const path = pts.map((p, i) => `${i ? "L" : "M"}${x(i)},${y(p.v)}`).join(" ");
+  const col = d.account.balance >= d.account.start_balance ? "#2ebd85" : "#f0616d";
+  g += `<path d="${path}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
+  pts.forEach((p, i) => {
+    g += `<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="${col}"/>`;
+    g += `<text x="${x(i)}" y="${H - 8}" fill="#8a909c" font-size="11" text-anchor="middle">${fmtDate(p.date)}</text>`;
+  });
+  svg.innerHTML = g;
+
+  // Open trades
+  document.getElementById("open").innerHTML = open.length ? `<table>
+    <tr><th>Symbol</th><th>Status</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">Target</th><th class="num">Shares</th><th class="num">Risk</th><th class="num">R:R</th><th>Expires</th><th>Notes</th></tr>
+    ${open.map(t => `<tr>
+      <td class="sym">${esc(t.symbol)}</td>
+      <td><span class="pill ${pillClass(t.status)}">${esc(t.status)}</span></td>
+      <td class="num">${fmtNum(t.fill ?? t.entry)}p</td><td class="num">${fmtNum(t.stop)}p</td><td class="num">${fmtNum(t.target)}p</td>
+      <td class="num">${fmtNum(t.shares)}</td><td class="num">${fmtMoney(t.risk)}</td><td class="num">${rr(t)}</td>
+      <td>${fmtDate(t.expires)}</td><td class="note">${esc(t.notes)}</td></tr>`).join("")}
+  </table>` : `<div class="empty">Nothing open.</div>`;
+
+  // History
+  const hist = [...trades].sort((a, b) => b.placed.localeCompare(a.placed) || b.status_date.localeCompare(a.status_date));
+  document.getElementById("history").innerHTML = `<table>
+    <tr><th>Placed</th><th>Symbol</th><th>Status</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">Target</th><th class="num">Exit</th><th class="num">P&amp;L</th><th>Lesson</th></tr>
+    ${hist.map(t => `<tr>
+      <td>${fmtDate(t.placed)}</td><td class="sym">${esc(t.symbol)}</td>
+      <td><span class="pill ${pillClass(t.status)}">${esc(t.status)}</span></td>
+      <td class="num">${t.entry ? fmtNum(t.entry) + "p" : "-"}</td><td class="num">${t.stop ? fmtNum(t.stop) + "p" : "-"}</td><td class="num">${t.target ? fmtNum(t.target) + "p" : "-"}</td>
+      <td class="num">${t.exit ? fmtNum(t.exit) + "p" : "-"}</td>
+      <td class="num ${t.pnl > 0 ? "pos" : t.pnl < 0 ? "neg" : ""}">${t.pnl === null ? "-" : fmtMoney(t.pnl, true)}</td>
+      <td class="lesson">${esc(t.lesson || t.notes)}</td></tr>`).join("")}
+  </table>`;
+
+  document.getElementById("watchlist").innerHTML = `<table>
+    ${d.watchlist.map(w => `<tr><td class="sym">${esc(w.symbol)}</td><td class="note">${esc(w.why)}</td></tr>`).join("")}
+  </table>`;
+  document.getElementById("screener").innerHTML =
+    `<ul class="plain">${d.screener.filters.map(f => `<li>${esc(f)}</li>`).join("")}</ul>`;
+
+  document.getElementById("rules").innerHTML = `<table>
+    <tr><th>Step</th><th>Rule</th><th>Why</th></tr>
+    ${d.rules.map(r => `<tr><td class="rulestep">${esc(r.step)}</td><td>${esc(r.rule)}</td><td class="why">${esc(r.why)}</td></tr>`).join("")}
+  </table>`;
+}
+
+fetch("data.json", {cache: "no-store"})
+  .then(r => r.json())
+  .then(render)
+  .catch(e => { document.getElementById("subtitle").textContent = "Could not load data.json: " + e.message; });
+</script>
+</body>
+</html>
