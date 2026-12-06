@@ -27,8 +27,8 @@ If the original chat is lost, give Claude this README (or the repo link) and say
 **Each session**
 1. Check Paper Trading positions, orders and trade history; record fills, exits and P&L.
 2. Apply the time stop to anything filled (rule 14).
-3. Open the screener fresh, check candidates against all the rules (on the site), including Jelly's ABCD / harmonic layout.
+3. Open Claude's screener fresh, and also look through Jelly's screeners (Momentum V3, uptrend, 20% / 1 Month V2) for good candidates - read only, never edit them. Check every candidate against all the rules (on the site), including Jelly's ABCD / harmonic layout.
 4. Place any new orders, update the Claude watchlist.
-5. Update `data.json` here (and the Trading Log sheet), adding a one-line lesson for each closed trade.
+5. Update the Trading Log sheet, adding a one-line lesson for each closed trade, and push the same changes to `data.json` here every time. The website must always match the Trading Log.
 
 Paper trading only. Not financial advice.
