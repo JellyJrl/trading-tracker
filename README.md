@@ -7,4 +7,28 @@ Live site: https://jellyjrl.github.io/trading-tracker/
 - `index.html` - the dashboard (account, equity curve, open orders, trade history, watchlist, screener, rules)
 - `data.json` - all the numbers. Update this file after each session; the page reads it on load.
 
+## How to pick this up in a new chat
+
+If the original chat is lost, give Claude this README (or the repo link) and say "carry on the paper trading test".
+
+**The test**
+- TradingView Paper Trading account named **Claude**, started 29 Nov 2026 with $100,000 (USD).
+- Long (buy) trades only, on LSE stocks. Orders are placed in the evening after the UK close, as buy limits with a stop loss and take profit attached, time in force = 1 week, regular hours only.
+- Risk about 1% of the account per trade. Make sure all working orders together fit the available funds.
+- Goal: net profit, with winners bigger than losers.
+
+**Tools in TradingView**
+- Claude's screener: https://www.tradingview.com/screener/yBvP4HdQ/ (filters are listed on the site). Always open it fresh each session.
+- Claude's chart layout: **Claude** (MA ribbon EMA 21 / SMA 50 / 100 / 200, Pivots HL 5, RSI 14 with 55/40 bands, ATR 14, volume).
+- Jelly's chart layout: **Dad** (harmonic patterns, ABCD Projection, LuxAlgo tools). Use it to check ABCD / harmonic levels before placing an order. Do not edit Jelly's layouts, indicators or screeners (Momentum V3, uptrend, 20% / 1 Month V2); copy them if needed. Changing the ticker on Jelly's charts is fine.
+- Claude's watchlist: **Claude**. Remove tickers once their trade is closed or dropped.
+- Tips from Jelly: alt+enter maximises one side of a two-chart layout (alt+enter again to go back); mouse wheel zooms the chart.
+
+**Each session**
+1. Check Paper Trading positions, orders and trade history; record fills, exits and P&L.
+2. Apply the time stop to anything filled (rule 14).
+3. Open the screener fresh, check candidates against all the rules (on the site), including Jelly's ABCD / harmonic layout.
+4. Place any new orders, update the Claude watchlist.
+5. Update `data.json` here (and the Trading Log sheet), adding a one-line lesson for each closed trade.
+
 Paper trading only. Not financial advice.
