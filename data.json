@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06",
+  "updated": "2026-12-07",
   "account": {
     "name": "TradingView Paper Trading (Claude)",
     "currency": "USD",
@@ -81,8 +81,8 @@
     {
       "placed": "2026-12-01",
       "symbol": "LGEN",
-      "status": "Working",
-      "status_date": "2026-12-04",
+      "status": "Cancelled",
+      "status_date": "2026-12-07",
       "entry": 296,
       "stop": 288,
       "target": 310,
@@ -91,16 +91,15 @@
       "fill": null,
       "exit": null,
       "pnl": null,
-      "expires": "2026-12-08",
-      "notes": "Pullback to MA ribbon / EMA 89. Missed the fill by 1p on 2 Dec. Stop is only ~0.5 ATR under the 290.5 swing low - watching this.",
-      "lesson": null,
+      "notes": "Missed by 1p on 2 Dec, then held 300-303 for four sessions without dipping to 296. Cancelled 7 Dec a day before expiry to free funds for BYIT.",
+      "lesson": "Limit too far below a stock holding support, and the stop was only 0.5 ATR under the swing low (broke rule 8) - should have been fixed or skipped at placement.",
       "setup": "Trend pullback"
     },
     {
       "placed": "2026-12-02",
       "symbol": "IAG",
       "status": "Working",
-      "status_date": "2026-12-04",
+      "status_date": "2026-12-07",
       "entry": 443,
       "stop": 434,
       "target": 461,
@@ -118,7 +117,7 @@
       "placed": "2026-12-03",
       "symbol": "LAND",
       "status": "Working",
-      "status_date": "2026-12-04",
+      "status_date": "2026-12-07",
       "entry": 672,
       "stop": 655,
       "target": 708,
@@ -131,19 +130,37 @@
       "notes": "Uptrend since Oct, dipping from above onto EMA 21. Moved from 680/664 on 4 Dec after Jelly's ABCD Projection showed levels at 679.6 and 660.7.",
       "lesson": null,
       "setup": "Trend pullback"
+    },
+    {
+      "placed": "2026-12-07",
+      "symbol": "BYIT",
+      "status": "Working",
+      "status_date": "2026-12-07",
+      "entry": 422,
+      "stop": 386,
+      "target": 490,
+      "shares": 2100,
+      "risk": 982,
+      "fill": null,
+      "exit": null,
+      "pnl": null,
+      "expires": "2026-12-14",
+      "notes": "From Jelly's 'uptrend' screener. Bullish Cypher/Gartley completing as a pullback inside the uptrend since April. TD9 bottom, MACD cross up; dipped to 406.4 on 7 Dec and closed 431.4 near the high. Limit near EMA 21, stop ~1 ATR under the 406 low, target just under the 494 high.",
+      "lesson": null,
+      "setup": "Harmonic reversal"
     }
   ],
   "watchlist": [
-    {
-      "symbol": "LGEN",
-      "why": "Working order"
-    },
     {
       "symbol": "IAG",
       "why": "Working order"
     },
     {
       "symbol": "LAND",
+      "why": "Working order"
+    },
+    {
+      "symbol": "BYIT",
       "why": "Working order"
     },
     {
