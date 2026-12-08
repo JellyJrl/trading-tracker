@@ -148,6 +148,24 @@
       "notes": "From Jelly's 'uptrend' screener. Bullish Cypher/Gartley completing as a pullback inside the uptrend since April. TD9 bottom, MACD cross up; dipped to 406.4 on 7 Dec and closed 431.4 near the high. Limit near EMA 21, stop ~1 ATR under the 406 low, target just under the 494 high.",
       "lesson": null,
       "setup": "Harmonic reversal"
+    },
+    {
+      "placed": "2026-12-08",
+      "symbol": "RKT",
+      "status": "Working",
+      "status_date": "2026-12-08",
+      "entry": 5614,
+      "stop": 5418,
+      "target": 6050,
+      "shares": 390,
+      "risk": 994,
+      "fill": null,
+      "exit": null,
+      "pnl": null,
+      "expires": "2026-12-15",
+      "notes": "First order under rule 16 (shallow entry). Uptrend since Oct, all MAs bullish and rising; dipped onto EMA 21 from above. Limit ~0.5 ATR under the close at EMA 34; stop ~1 ATR under the 5,534 swing low; target just under the 6,080 high. No ABCD warning.",
+      "lesson": null,
+      "setup": "Trend pullback"
     }
   ],
   "watchlist": [
@@ -161,6 +179,10 @@
     },
     {
       "symbol": "BYIT",
+      "why": "Working order"
+    },
+    {
+      "symbol": "RKT",
       "why": "Working order"
     },
     {
