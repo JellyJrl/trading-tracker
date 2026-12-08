@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "account": {
     "name": "TradingView Paper Trading (Claude)",
     "currency": "USD",
@@ -99,7 +99,7 @@
       "placed": "2026-12-02",
       "symbol": "IAG",
       "status": "Working",
-      "status_date": "2026-12-07",
+      "status_date": "2026-12-08",
       "entry": 443,
       "stop": 434,
       "target": 461,
@@ -117,7 +117,7 @@
       "placed": "2026-12-03",
       "symbol": "LAND",
       "status": "Working",
-      "status_date": "2026-12-07",
+      "status_date": "2026-12-08",
       "entry": 672,
       "stop": 655,
       "target": 708,
@@ -135,7 +135,7 @@
       "placed": "2026-12-07",
       "symbol": "BYIT",
       "status": "Working",
-      "status_date": "2026-12-07",
+      "status_date": "2026-12-08",
       "entry": 422,
       "stop": 386,
       "target": 490,
@@ -214,8 +214,8 @@
     },
     {
       "step": "7. Entry",
-      "rule": "Buy limit at or just above support (EMA 21 or a recent swing low), not at market.",
-      "why": "Better R:R; accept some missed fills"
+      "rule": "See rule 16. Buy limit no more than ~0.5 ATR below the last close, or a buy stop above the prior day's high for harmonic setups. Never park a deep limit at support hoping for a dip.",
+      "why": "By 8 Dec only 1 of 8 deep limits filled - and that one (ICG) filled because it was breaking down"
     },
     {
       "step": "8. Stop",
@@ -256,6 +256,11 @@
       "step": "15. Quality and trend strength",
       "rule": "Check EPS growth > 0, revenue growth > 0, free cash flow > 0, P/E 5-30, debt/equity < 1, and prefer ADX(14) above 20. Skip on a failed check unless the chart is exceptional.",
       "why": "Copied from Jelly's screeners, which have made profit"
+    },
+    {
+      "step": "16. Realistic entries",
+      "rule": "Default: buy limit at most ~0.5 ATR below the last close. Harmonic / reversal setups: buy stop just above the prior day's high so it only fills if the turn continues. Work out stop and target from that entry; if R:R is under 1.5, skip rather than lowering the entry.",
+      "why": "Deep limits fill mainly on weak stocks (ICG) and miss strong ones: 7 of 8 ran 2-6% without filling"
     }
   ],
   "setups": [
