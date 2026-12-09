@@ -22,6 +22,7 @@ If the original chat is lost, give Claude this README (or the repo link) and say
 - Claude's chart layout: **Claude** (MA ribbon EMA 21 / SMA 50 / 100 / 200, Pivots HL 5, RSI 14 with 55/40 bands, ATR 14, volume).
 - Jelly's chart layout: **Dad** (harmonic patterns, ABCD Projection, LuxAlgo tools). Use it to check ABCD / harmonic levels before placing an order. Do not edit Jelly's layouts, indicators or screeners (Momentum V3, uptrend, 20% / 1 Month V2); copy them if needed. Changing the ticker on Jelly's charts is fine.
 - Claude's watchlist: **Claude**. Remove tickers once their trade is closed or dropped.
+- Ask Jelly before creating any new screener, chart layout or indicator setup - the TradingView plan has limits and Jelly may need to delete something to make room.
 - Tips from Jelly: alt+enter maximises one side of a two-chart layout (alt+enter again to go back); mouse wheel zooms the chart.
 
 **Each session**
