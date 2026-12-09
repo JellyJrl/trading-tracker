@@ -1,12 +1,13 @@
 {
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "account": {
     "name": "TradingView Paper Trading (Claude)",
     "currency": "USD",
     "start_date": "2026-11-29",
     "start_balance": 100000,
     "balance": 99006.13,
-    "risk_per_trade_pct": 1
+    "risk_per_trade_pct": 1,
+    "open_pnl": -284.84
   },
   "goal": "UK (LSE) long-only swing trades placed after the close. Aim: net profit, winners bigger than losers.",
   "trades": [
@@ -98,8 +99,8 @@
     {
       "placed": "2026-12-02",
       "symbol": "IAG",
-      "status": "Working",
-      "status_date": "2026-12-08",
+      "status": "Cancelled",
+      "status_date": "2026-12-09",
       "entry": 443,
       "stop": 434,
       "target": 461,
@@ -108,16 +109,15 @@
       "fill": null,
       "exit": null,
       "pnl": null,
-      "expires": "2026-12-09",
-      "notes": "Pullback to EMA 21 / bottom of 437-462 range in an uptrend. Cut to 3,500 shares to fit buying power. Went ex-dividend 3 Dec.",
-      "lesson": null,
+      "notes": "Never dipped to 443; closed 456.5 on 9 Dec, near the 461 target level without us. Expired 9 Dec.",
+      "lesson": "Deep limit on a strong stock never filled (rule 16).",
       "setup": "Trend pullback"
     },
     {
       "placed": "2026-12-03",
       "symbol": "LAND",
-      "status": "Working",
-      "status_date": "2026-12-08",
+      "status": "Cancelled",
+      "status_date": "2026-12-09",
       "entry": 672,
       "stop": 655,
       "target": 708,
@@ -126,16 +126,15 @@
       "fill": null,
       "exit": null,
       "pnl": null,
-      "expires": "2026-12-10",
       "notes": "Uptrend since Oct, dipping from above onto EMA 21. Moved from 680/664 on 4 Dec after Jelly's ABCD Projection showed levels at 679.6 and 660.7.",
-      "lesson": null,
+      "lesson": "Deep limit on a strong stock never filled; closed 700 (target 708). Cancelled under rule 16 - it would only fill on a 4% drop.",
       "setup": "Trend pullback"
     },
     {
       "placed": "2026-12-07",
       "symbol": "BYIT",
-      "status": "Working",
-      "status_date": "2026-12-08",
+      "status": "Cancelled",
+      "status_date": "2026-12-09",
       "entry": 422,
       "stop": 386,
       "target": 490,
@@ -144,50 +143,36 @@
       "fill": null,
       "exit": null,
       "pnl": null,
-      "expires": "2026-12-14",
       "notes": "From Jelly's 'uptrend' screener. Bullish Cypher/Gartley completing as a pullback inside the uptrend since April. TD9 bottom, MACD cross up; dipped to 406.4 on 7 Dec and closed 431.4 near the high. Limit near EMA 21, stop ~1 ATR under the 406 low, target just under the 494 high.",
-      "lesson": null,
+      "lesson": "Placed before rule 16, 4% below the close. Never filled; closed 440.6. From a realistic entry (~430) R:R to 490 is only ~1.4.",
       "setup": "Harmonic reversal"
     },
     {
       "placed": "2026-12-08",
       "symbol": "RKT",
-      "status": "Working",
-      "status_date": "2026-12-08",
+      "status": "Filled",
+      "status_date": "2026-12-09",
       "entry": 5614,
       "stop": 5418,
       "target": 6050,
       "shares": 390,
       "risk": 994,
-      "fill": null,
+      "fill": 5614,
       "exit": null,
       "pnl": null,
-      "expires": "2026-12-15",
-      "notes": "First order under rule 16 (shallow entry). Uptrend since Oct, all MAs bullish and rising; dipped onto EMA 21 from above. Limit ~0.5 ATR under the close at EMA 34; stop ~1 ATR under the 5,534 swing low; target just under the 6,080 high. No ABCD warning.",
+      "notes": "First order under rule 16. Filled 9 Dec at 5,614. Weak first day: -2.25%, closed at its low 5,558; still above SMA 50 (5,501) and the 5,534 swing low. Stop 5,418 in place (briefly cancelled by a mis-click and restored, market closed).",
       "lesson": null,
       "setup": "Trend pullback"
     }
   ],
   "watchlist": [
     {
-      "symbol": "IAG",
-      "why": "Working order"
-    },
-    {
-      "symbol": "LAND",
-      "why": "Working order"
-    },
-    {
-      "symbol": "BYIT",
-      "why": "Working order"
-    },
-    {
       "symbol": "RKT",
-      "why": "Working order"
+      "why": "Open position"
     },
     {
       "symbol": "MNG",
-      "why": "Wait for a dip back to its MA ribbon (319-320)"
+      "why": "Wait for a dip back to its MA ribbon"
     }
   ],
   "screener": {
@@ -283,6 +268,11 @@
       "step": "16. Realistic entries",
       "rule": "Default: buy limit at most ~0.5 ATR below the last close. Harmonic / reversal setups: buy stop just above the prior day's high so it only fills if the turn continues. Work out stop and target from that entry; if R:R is under 1.5, skip rather than lowering the entry.",
       "why": "Deep limits fill mainly on weak stocks (ICG) and miss strong ones: 7 of 8 ran 2-6% without filling"
+    },
+    {
+      "step": "17. Order handling",
+      "rule": "Cancel or change one order at a time; re-read the order list after each click (it re-sorts). After any change, check every open position still has its stop and take profit.",
+      "why": "9 Dec: a cancel landed on RKT's stop; restored straight away"
     }
   ],
   "setups": [
