@@ -226,8 +226,8 @@
     },
     {
       "step": "8. Stop",
-      "rule": "Below support and at least about 1 ATR under the nearest swing low.",
-      "why": "LGEN stop only 0.5 ATR under its low"
+      "rule": "Below support and at least about 1 ATR under the nearest swing low. Keep stops off round numbers and off the exact swing low, where stops cluster and get swept. Always place the stop with the entry - never 'add it later'.",
+      "why": "LGEN stop only 0.5 ATR under its low; 9 Dec discussion on stop sweeps"
     },
     {
       "step": "9. Target and R:R",
