@@ -221,8 +221,8 @@
     },
     {
       "step": "7. Entry",
-      "rule": "See rule 16. Buy limit no more than ~0.5 ATR below the last close, or a buy stop above the prior day's high for harmonic setups. Never park a deep limit at support hoping for a dip.",
-      "why": "By 8 Dec only 1 of 8 deep limits filled - and that one (ICG) filled because it was breaking down"
+      "rule": "See rule 16: buy stop above a turn day's high, not a limit on the way down.",
+      "why": "Limit orders on dips fill on weakness (ICG, RKT)"
     },
     {
       "step": "8. Stop",
@@ -265,9 +265,9 @@
       "why": "Copied from Jelly's screeners, which have made profit"
     },
     {
-      "step": "16. Realistic entries",
-      "rule": "Default: buy limit at most ~0.5 ATR below the last close. Harmonic / reversal setups: buy stop just above the prior day's high so it only fills if the turn continues. Work out stop and target from that entry; if R:R is under 1.5, skip rather than lowering the entry.",
-      "why": "Deep limits fill mainly on weak stocks (ICG) and miss strong ones: 7 of 8 ran 2-6% without filling"
+      "step": "16. Wait for the turn",
+      "rule": "After the pullback reaches support, wait for a turn day (green close, strong lower tail, or close above the prior day's high), then place a buy stop just above that day's high. Cancel if not triggered in ~3 days. Stop below the pullback low (~1 ATR under the swing low); skip if R:R from the buy-stop price is under 1.5.",
+      "why": "Dip limits fill while sellers are in control: ICG and RKT both kept falling after filling (Jelly's point, 9 Dec)"
     },
     {
       "step": "17. Order handling",
