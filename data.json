@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11",
+  "updated": "2026-12-14",
   "account": {
     "name": "TradingView Paper Trading (Claude)",
     "currency": "USD",
@@ -7,7 +7,7 @@
     "start_balance": 100000,
     "balance": 99006.13,
     "risk_per_trade_pct": 1,
-    "open_pnl": -352.69
+    "open_pnl": -311.12
   },
   "goal": "UK (LSE) long-only swing trades placed after the close. Aim: net profit, winners bigger than losers.",
   "trades": [
@@ -151,7 +151,7 @@
       "placed": "2026-12-08",
       "symbol": "RKT",
       "status": "Filled",
-      "status_date": "2026-12-11",
+      "status_date": "2026-12-14",
       "entry": 5614,
       "stop": 5418,
       "target": 6050,
@@ -160,7 +160,7 @@
       "fill": 5614,
       "exit": null,
       "pnl": null,
-      "notes": "Filled 9 Dec at 5,614 (shallow-limit entry). Closed at its low on 9 and 10 Dec. 11 Dec: dipped to 5,494 under SMA 50, then closed near the high at 5,544 on lighter volume, back above SMA 50 and the 5,534 swing low. Holding; exit if it closes below SMA 50. Open loss ~$353.",
+      "notes": "Filled 9 Dec at 5,614 (shallow-limit entry). Closed at its low 9-10 Dec; 11 Dec dipped to 5,494 then closed 5,544; 14 Dec higher low (5,506), closed 5,552 above SMA 50 on quiet volume. Holding; exit if it closes below SMA 50. Time stop review ~16-19 Dec. Open loss ~$311.",
       "lesson": null,
       "setup": "Trend pullback"
     }
@@ -168,11 +168,11 @@
   "watchlist": [
     {
       "symbol": "RKT",
-      "why": "Open position - exit if it closes below SMA 50 (~5,526)"
+      "why": "Open position - exit if it closes below SMA 50 (~5,540)"
     },
     {
-      "symbol": "JUP",
-      "why": "Uptrend since Sep; still dipping (177.0 on 11 Dec). Wait for a turn day, then buy stop above its high"
+      "symbol": "GSK",
+      "why": "Recovering since Oct (higher lows); wait for a turn day and check R:R to the 2,050-2,100 highs"
     }
   ],
   "screener": {
