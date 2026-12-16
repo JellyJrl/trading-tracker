@@ -1,13 +1,12 @@
 {
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "account": {
     "name": "TradingView Paper Trading (Claude)",
     "currency": "USD",
     "start_date": "2026-11-29",
     "start_balance": 100000,
-    "balance": 99006.13,
-    "risk_per_trade_pct": 1,
-    "open_pnl": -420.83
+    "balance": 98417.99,
+    "risk_per_trade_pct": 1
   },
   "goal": "UK (LSE) long-only swing trades placed after the close. Aim: net profit, winners bigger than losers.",
   "trades": [
@@ -150,33 +149,29 @@
     {
       "placed": "2026-12-08",
       "symbol": "RKT",
-      "status": "Filled",
-      "status_date": "2026-12-15",
+      "status": "Closed - loss",
+      "status_date": "2026-12-16",
       "entry": 5614,
       "stop": 5418,
       "target": 6050,
       "shares": 390,
       "risk": 994,
       "fill": 5614,
-      "exit": null,
-      "pnl": null,
-      "notes": "Filled 9 Dec at 5,614 (shallow-limit entry). Weak from day one; held SMA 50 on 11 and 14 Dec, then closed 5,530 below SMA 50 on above-average volume on 15 Dec - exit trigger hit. Sell limit 390 @ 5,496 placed to exit at the 16 Dec open; 5,418 stop still in place. Open loss ~$421.",
-      "lesson": null,
+      "exit": 5496,
+      "pnl": -588.14,
+      "notes": "Filled 9 Dec at 5,614. Struggled at SMA 50 for a week, closed below it on 15 Dec on above-average volume (exit trigger). Sold 16 Dec at 5,496; later that day it fell to 5,414, through the 5,418 stop, so the early exit saved ~$394.",
+      "lesson": "Filled into weakness again (limit on a dip - old rule 16). The early-exit rule worked: -0.6R instead of -1R. Rule 16 now waits for a turn day + buy stop.",
       "setup": "Trend pullback"
     }
   ],
   "watchlist": [
     {
-      "symbol": "RKT",
-      "why": "Exiting at the 16 Dec open (sell limit 5,496)"
-    },
-    {
       "symbol": "APN",
-      "why": "Strong uptrend, higher lows since Sep; dipped 3% onto EMA 21 on 15 Dec. Wait for a turn day, then buy stop above its high"
+      "why": "Strong uptrend, higher lows since Sep; dipping onto EMA 21. Wait for a turn day, then buy stop above its high"
     },
     {
       "symbol": "GSK",
-      "why": "Recovering since Oct; still dipping. Wait for a turn day and check R:R to the 2,050-2,100 highs"
+      "why": "Recovering since Oct; still dipping. Wait for a turn day and check R:R"
     }
   ],
   "screener": {
