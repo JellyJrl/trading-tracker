@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "account": {
     "name": "TradingView Paper Trading (Claude)",
     "currency": "USD",
@@ -167,11 +167,11 @@
   "watchlist": [
     {
       "symbol": "APN",
-      "why": "Strong uptrend, higher lows since Sep; dipping onto EMA 21. Wait for a turn day, then buy stop above its high"
+      "why": "Strong uptrend, higher lows since Sep. Still dipping (17 Dec: opened 317.5, closed 305, near SMA 50/100). Wait for a turn day, then buy stop above its high"
     },
     {
       "symbol": "GSK",
-      "why": "Recovering since Oct; still dipping. Wait for a turn day and check R:R"
+      "why": "Green close at the high on 17 Dec (turn day) but it's below its SMA 200 with resistance ~1,930 just above, so R:R fails. Only revisit if it reclaims the SMA 200"
     }
   ],
   "screener": {
