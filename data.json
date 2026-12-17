@@ -167,11 +167,15 @@
   "watchlist": [
     {
       "symbol": "APN",
-      "why": "Strong uptrend, higher lows since Sep. Still dipping (17 Dec: opened 317.5, closed 305, near SMA 50/100). Wait for a turn day, then buy stop above its high"
+      "why": "Strong uptrend, higher lows since Sep. Still dipping (17 Dec: opened 317.5, closed 305, near SMA 50/100). Wait for a turn day, then buy stop above its high. Alert set at 318 (above 17 Dec high)"
     },
     {
       "symbol": "GSK",
       "why": "Green close at the high on 17 Dec (turn day) but it's below its SMA 200 with resistance ~1,930 just above, so R:R fails. Only revisit if it reclaims the SMA 200"
+    },
+    {
+      "symbol": "JUP",
+      "why": "Higher lows since Sep; turned up off SMA 50 on 17 Dec but only ~1R to the 194.6 high. Alert set at 195: a close above it opens room for a 1.5R+ trade"
     }
   ],
   "screener": {
@@ -272,6 +276,11 @@
       "step": "17. Order handling",
       "rule": "Cancel or change one order at a time; re-read the order list after each click (it re-sorts). After any change, check every open position still has its stop and take profit.",
       "why": "9 Dec: a cancel landed on RKT's stop; restored straight away"
+    },
+    {
+      "step": "18. Holidays",
+      "rule": "No new entries from 22 Dec to 2 Jan, or in similar low-volume weeks. Open trades keep their stops.",
+      "why": "Thin markets mean wide spreads, random moves and swept stops"
     }
   ],
   "setups": [
