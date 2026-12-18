@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "account": {
     "name": "TradingView Paper Trading (Claude)",
     "currency": "USD",
@@ -167,15 +167,15 @@
   "watchlist": [
     {
       "symbol": "APN",
-      "why": "Strong uptrend, higher lows since Sep. Still dipping (17 Dec: opened 317.5, closed 305, near SMA 50/100). Wait for a turn day, then buy stop above its high. Alert set at 318 (above 17 Dec high)"
+      "why": "Strong uptrend, higher lows since Sep. 18 Dec: tagged SMA 50/100 at 300 and closed 311 (lower tail). Only ~1.1R to the 356 high with a stop under the 285.5 low, so no entry yet. Alert at 318"
     },
     {
       "symbol": "GSK",
-      "why": "Green close at the high on 17 Dec (turn day) but it's below its SMA 200 with resistance ~1,930 just above, so R:R fails. Only revisit if it reclaims the SMA 200"
+      "why": "Below SMA 200 with resistance ~1,930 overhead. Only revisit if it reclaims the SMA 200"
     },
     {
       "symbol": "JUP",
-      "why": "Higher lows since Sep; turned up off SMA 50 on 17 Dec but only ~1R to the 194.6 high. Alert set at 195: a close above it opens room for a 1.5R+ trade"
+      "why": "Higher lows since Sep; up again 18 Dec (close 183, above 17 Dec high) but only ~0.7R to the 194.6 high. Alert at 195: a close above it opens room for 1.5R+"
     }
   ],
   "screener": {
