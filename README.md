@@ -19,6 +19,7 @@ If the original chat is lost, give Claude this README (or the repo link) and say
 
 **Tools in TradingView**
 - Claude's screener: https://www.tradingview.com/screener/yBvP4HdQ/ (filters are listed on the site). Always open it fresh each session.
+- Claude's second screener, **claude 52w highs**: https://www.tradingview.com/screener/Al2sbebg/ (pullbacks within 10% of the 52-week high, made 18 Dec 2026 with Jelly's OK). Check it each session too.
 - Claude's chart layout: **Claude** (MA ribbon EMA 21 / SMA 50 / 100 / 200, Pivots HL 5, RSI 14 with 55/40 bands, ATR 14, volume).
 - Jelly's chart layout: **Dad** (harmonic patterns, ABCD Projection, LuxAlgo tools). Use it to check ABCD / harmonic levels before placing an order. Do not edit Jelly's layouts, indicators or screeners (Momentum V3, uptrend, 20% / 1 Month V2); copy them if needed. Changing the ticker on Jelly's charts is fine.
 - Claude's watchlist: **Claude**. Remove tickers once their trade is closed or dropped.
@@ -28,7 +29,7 @@ If the original chat is lost, give Claude this README (or the repo link) and say
 **Each session**
 1. Check Paper Trading positions, orders and trade history; record fills, exits and P&L.
 2. Apply the time stop to anything filled (rule 14).
-3. Open Claude's screener fresh, and also look through Jelly's screeners (Momentum V3, uptrend, 20% / 1 Month V2) for good candidates - read only, never edit them. Check every candidate against all the rules (on the site), including Jelly's ABCD / harmonic layout.
+3. Open both of Claude's screeners fresh, and also look through Jelly's screeners (Momentum V3, uptrend, 20% / 1 Month V2) for good candidates - read only, never edit them. Check every candidate against all the rules (on the site), including Jelly's ABCD / harmonic layout.
 4. Place any new orders, update the Claude watchlist.
 5. Update the Trading Log sheet, adding a one-line lesson for each closed trade, and push the same changes to `data.json` here every time. The website must always match the Trading Log.
 

@@ -204,7 +204,8 @@ function render(d) {
     ${d.watchlist.map(w => `<tr><td class="sym">${esc(w.symbol)}</td><td class="note">${esc(w.why)}</td></tr>`).join("")}
   </table>`;
   document.getElementById("screener").innerHTML =
-    `<ul class="plain">${d.screener.filters.map(f => `<li>${esc(f)}</li>`).join("")}</ul>`;
+    `<ul class="plain">${d.screener.filters.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` +
+    (d.screener2 ? `<h3 style="margin:14px 0 6px;font-size:14px">${esc(d.screener2.name)}</h3><ul class="plain">${d.screener2.filters.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : "");
 
   document.getElementById("rules").innerHTML = `<table>
     <tr><th>Step</th><th>Rule</th><th>Why</th></tr>

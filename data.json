@@ -176,6 +176,10 @@
     {
       "symbol": "JUP",
       "why": "Higher lows since Sep; up again 18 Dec (close 183, above 17 Dec high) but only ~0.7R to the 194.6 high. Alert at 195: a close above it opens room for 1.5R+"
+    },
+    {
+      "symbol": "SVS",
+      "why": "From the new 52w-highs screener. Higher lows since spring (800, 859, 898, 935, 1,020); last high 1,190. Above EMA 21 and SMA 50. Candidate for January"
     }
   ],
   "screener": {
@@ -296,5 +300,14 @@
       "name": "Early test",
       "desc": "First batch before the rules existed."
     }
-  ]
+  ],
+  "screener2": {
+    "name": "claude 52w highs",
+    "url": "https://www.tradingview.com/screener/Al2sbebg/",
+    "filters": [
+      "Same as Claude's screener, except:",
+      "SMA 200 below price (any distance)",
+      "52-week high above price by 0% to 10% (pullbacks near highs, so no old sellers just overhead)"
+    ]
+  }
 }
