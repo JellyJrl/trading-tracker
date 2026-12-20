@@ -309,5 +309,71 @@
       "SMA 200 below price (any distance)",
       "52-week high above price by 0% to 10% (pullbacks near highs, so no old sellers just overhead)"
     ]
+  },
+  "goal_path": {
+    "monthly_pct": 21.31,
+    "start": 98417.99,
+    "months": [
+      {
+        "month": "Jan 2027",
+        "target_profit": 20977,
+        "target_balance": 119395
+      },
+      {
+        "month": "Feb 2027",
+        "target_profit": 25448,
+        "target_balance": 144842
+      },
+      {
+        "month": "Mar 2027",
+        "target_profit": 30872,
+        "target_balance": 175714
+      },
+      {
+        "month": "Apr 2027",
+        "target_profit": 37451,
+        "target_balance": 213165
+      },
+      {
+        "month": "May 2027",
+        "target_profit": 45434,
+        "target_balance": 258599
+      },
+      {
+        "month": "Jun 2027",
+        "target_profit": 55117,
+        "target_balance": 313716
+      },
+      {
+        "month": "Jul 2027",
+        "target_profit": 66865,
+        "target_balance": 380582
+      },
+      {
+        "month": "Aug 2027",
+        "target_profit": 81117,
+        "target_balance": 461698
+      },
+      {
+        "month": "Sep 2027",
+        "target_profit": 98406,
+        "target_balance": 560104
+      },
+      {
+        "month": "Oct 2027",
+        "target_profit": 119380,
+        "target_balance": 679484
+      },
+      {
+        "month": "Nov 2027",
+        "target_profit": 144824,
+        "target_balance": 824308
+      },
+      {
+        "month": "Dec 2027",
+        "target_profit": 175692,
+        "target_balance": 1000000
+      }
+    ]
   }
 }

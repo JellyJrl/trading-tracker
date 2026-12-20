@@ -64,6 +64,9 @@
   <h2>Equity</h2>
   <div class="panel chart"><svg id="equity" viewBox="0 0 1000 220" preserveAspectRatio="none"></svg></div>
 
+  <h2>Path to $1M</h2>
+  <div class="panel scroll" id="goalpath"></div>
+
   <h2>Open trades and working orders</h2>
   <div class="panel scroll" id="open"></div>
 
@@ -203,6 +206,13 @@ function render(d) {
   document.getElementById("watchlist").innerHTML = `<table>
     ${d.watchlist.map(w => `<tr><td class="sym">${esc(w.symbol)}</td><td class="note">${esc(w.why)}</td></tr>`).join("")}
   </table>`;
+  if (d.goal_path) {
+    const bal = d.account.balance;
+    document.getElementById("goalpath").innerHTML = `<p class="note" style="margin:0 0 8px">Needs about ${d.goal_path.monthly_pct}% a month, compounding from $${Math.round(d.goal_path.start).toLocaleString("en-GB")}. Each month's dollar target grows as the account grows.</p><table>
+      <tr><th>Month</th><th>Target profit</th><th>Target balance</th><th></th></tr>
+      ${d.goal_path.months.map(m => `<tr><td>${m.month}</td><td>$${m.target_profit.toLocaleString("en-GB")}</td><td>$${m.target_balance.toLocaleString("en-GB")}</td><td>${bal >= m.target_balance ? "✓" : ""}</td></tr>`).join("")}
+    </table>`;
+  }
   document.getElementById("screener").innerHTML =
     `<ul class="plain">${d.screener.filters.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` +
     (d.screener2 ? `<h3 style="margin:14px 0 6px;font-size:14px">${esc(d.screener2.name)}</h3><ul class="plain">${d.screener2.filters.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : "");
