@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18",
+  "updated": "2026-12-20",
   "account": {
     "name": "TradingView Paper Trading (Claude)",
     "currency": "USD",
@@ -8,7 +8,7 @@
     "balance": 98417.99,
     "risk_per_trade_pct": 1
   },
-  "goal": "UK (LSE) long-only swing trades placed after the close. Aim: net profit, winners bigger than losers.",
+  "goal": "UK (LSE) long-only swing trades placed after the close. 2027 goals: base +20% (\u2248$118k), stretch +50% (\u2248$148k); about 50 trades, every rule followed; never more than 10% below the account's high (if hit, pause and review). Risk stays at 1% per trade.",
   "trades": [
     {
       "placed": "2026-11-29",
