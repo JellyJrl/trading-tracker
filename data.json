@@ -6,9 +6,9 @@
     "start_date": "2026-11-29",
     "start_balance": 100000,
     "balance": 98417.99,
-    "risk_per_trade_pct": 1
+    "risk_per_trade_pct": "1-5 (graded, rule 19)"
   },
-  "goal": "UK (LSE) long-only swing trades placed after the close. Main goal: $1,000,000 by 1 Jan 2028 (Jelly's call). 2027 checkpoints: +20% (\u2248$118k), then +50% (\u2248$148k). About 50+ trades, every rule followed; never more than 10% below the account's high (if hit, pause and review). Risk stays at 1% per trade.",
+  "goal": "UK (LSE) long-only swing trades placed after the close. Main goal: $1,000,000 by 1 Jan 2028 (Jelly's call). 2027 checkpoints: +20% (\u2248$118k), then +50% (\u2248$148k). About 50+ trades, every rule followed; never more than 10% below the account's high (if hit, pause and review). Risk per trade 1-5%, graded by setup quality (rule 19).",
   "trades": [
     {
       "placed": "2026-11-29",
@@ -285,6 +285,11 @@
       "step": "18. Holidays",
       "rule": "No new entries from 22 Dec to 2 Jan, or in similar low-volume weeks. Open trades keep their stops.",
       "why": "Thin markets mean wide spreads, random moves and swept stops"
+    },
+    {
+      "step": "19. Graded risk",
+      "rule": "Score 8 boxes: uptrend above rising SMA 50 and 200; within 10% of the 52-week high; turn day + buy stop; R:R to target at least 2; turn-day volume above the 10-day average; FTSE 250 above its SMA 50; Jelly's harmonic/ABCD layout agrees; fundamentals pass and no results within 2 weeks. Risk: core rules only 1%, 6/8 = 2%, 7/8 = 3%, 8/8 = 5% (absolute max). Brakes: total open risk max 10%; after 2 losses in a row, 1% until a win; if 10% below the account high, 1% until a new high; one position max 50% of the account.",
+      "why": "Jelly allowed up to 5% risk on the best setups (20 Dec) to chase the $1M goal; the brakes stop a losing streak at high risk from sinking the account"
     }
   ],
   "setups": [

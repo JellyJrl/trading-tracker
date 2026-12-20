@@ -34,3 +34,7 @@ If the original chat is lost, give Claude this README (or the repo link) and say
 5. Update the Trading Log sheet, adding a one-line lesson for each closed trade, and push the same changes to `data.json` here every time. The website must always match the Trading Log.
 
 Paper trading only. Not financial advice.
+
+
+## Risk per trade (from 20 Dec 2026)
+Jelly allowed up to 5% risk per trade, graded by setup quality - see rule 19 on the site. Score the 8 boxes before every order, write the score in the trade's Notes, and apply the brakes (10% total open risk, 1% after 2 losses in a row or when 10% below the account high, max 50% of the account in one position).
