@@ -404,6 +404,16 @@
   },
   "backtests": [
     {
+      "name": "PROFIT BREAKDOWN - breakout (rules 20-23), 60 stocks",
+      "period": "2021-2026 (tuning period)",
+      "result": "+92.9R / 147 trades, 33% win. Average win +4.0R, average loss -1.0R. At 1% risk that is about +15% a year. TD9/MACD +14.3R / 41, 66% win"
+    },
+    {
+      "name": "OUT-OF-TIME TEST - same rules, never-seen years",
+      "period": "2015-2020",
+      "result": "+42.9R / 156 trades, 28% win. Average win +3.5R, average loss -1.0R (about +7% a year). Large caps lost (-12.5R), growth/AIM stocks made +58.7R. Worst year 2016: -18.7R; worst drawdown about 20R in a set. TD9/MACD -3.0R / 29 (52% win)"
+    },
+    {
       "name": "Breakout, next-open entry, 4 ATR trail",
       "period": "Sets A/B/C: 60 LSE stocks incl. AIM, 2021-2026, 0.3% cost",
       "result": "A +53.5R/91, B +16.8R/61, C +34.5R/64 = +104.9R over 216 trades (+0.49R each)"
@@ -499,5 +509,5 @@
       "result": "-29.6R / 799 - costs eat it"
     }
   ],
-  "backtest_note": "21 Dec 2026, 3 stock sets (60 stocks): the 52-week-high breakout with a buy-stop entry, 4 ATR trail and FTSE 250 market filter made money on every set (about +0.6R per trade overall). Jelly's TD9/MACD with the market filter is a smaller but positive second setup. Across 20 stocks up to 4-10 positions were open at once, so across the full FTSE universe there will be more signals than cash: max 5 positions at a time. Win-rate test (21 Dec): every change that pushed the win rate up (taking half at +1R, tighter filters) cut total profit. The base breakout stays. Loss-cutting test (21 Dec): exiting failed breakouts early, breakeven stops and partial profits all reduced profit - the trend winners need room. TD9/MACD now also needs price above the SMA 200 (66% win rate). Quality-filter test (21 Dec): tight bases and relative strength did not raise the 33% breakout win rate or the profit. After about 25 variants the simple version is still best, so it stays - more tweaking now risks fitting the past instead of the future."
+  "backtest_note": "21 Dec 2026, 3 stock sets (60 stocks): the 52-week-high breakout with a buy-stop entry, 4 ATR trail and FTSE 250 market filter made money on every set (about +0.6R per trade overall). Jelly's TD9/MACD with the market filter is a smaller but positive second setup. Across 20 stocks up to 4-10 positions were open at once, so across the full FTSE universe there will be more signals than cash: max 5 positions at a time. Win-rate test (21 Dec): every change that pushed the win rate up (taking half at +1R, tighter filters) cut total profit. The base breakout stays. Loss-cutting test (21 Dec): exiting failed breakouts early, breakeven stops and partial profits all reduced profit - the trend winners need room. TD9/MACD now also needs price above the SMA 200 (66% win rate). Quality-filter test (21 Dec): tight bases and relative strength did not raise the 33% breakout win rate or the profit. After about 25 variants the simple version is still best, so it stays - more tweaking now risks fitting the past instead of the future. Out-of-time test (2015-2020): the breakout still made money but less (+0.28R vs +0.63R per trade), and had a -19R year (2016). That is why risk stays at 1%: at 5% risk a year like 2016 would have lost most of the account."
 }
