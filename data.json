@@ -298,7 +298,7 @@
     },
     {
       "step": "21. Second setup (Jelly style)",
-      "rule": "TD9 buy setup completed in the last 6 days, MACD crosses up, close above EMA 21, and the FTSE 250 above its SMA 50. Buy stop above that day's high; stop 0.5 ATR below the 10-day low; target 1.5R; exit after 15 days if neither is hit.",
+      "rule": "TD9 buy setup completed in the last 6 days, MACD crosses up, close above EMA 21 and above SMA 200, and the FTSE 250 above its SMA 50. Buy stop above that day's high; stop 0.5 ATR below the 10-day low; target 1.5R; exit after 15 days if neither is hit.",
       "why": "Profitable on both test sets (+10.6R and +6.0R), about 2 in 3 win"
     },
     {
@@ -419,6 +419,31 @@
       "result": "A +40.4R/59, B +16.5R/44, C +36.0R/44 = +92.9R over 147 trades (+0.63R each)"
     },
     {
+      "name": "Loss-cutting test: exit if close falls back below the old high within 5 days",
+      "period": "Sets A/B/C, 60 stocks",
+      "result": "+68.9R / 157 (+0.44R each), 28% wins - worse than base (+92.9R). Rejected"
+    },
+    {
+      "name": "Loss-cutting test: stop to breakeven after +2R",
+      "period": "same",
+      "result": "+67.8R / 150 (+0.45R each), 27% wins - worse. Rejected"
+    },
+    {
+      "name": "Both of the above",
+      "period": "same",
+      "result": "+45.5R / 159 (+0.29R each), 24% wins - worse. Rejected"
+    },
+    {
+      "name": "Sell half at +3R",
+      "period": "same",
+      "result": "+62.2R / 147 (+0.42R each), 33% wins - worse. Rejected"
+    },
+    {
+      "name": "TD9/MACD only above SMA 200  <- ADOPTED",
+      "period": "same",
+      "result": "+14.3R / 41 trades (+0.35R each), 66% wins vs +0.27R and 64% without it. Fewer but better trades - matters because we can only hold 5 positions"
+    },
+    {
       "name": "Win-rate test: half at +1R then breakeven stop",
       "period": "Sets A/B/C, 60 stocks",
       "result": "Win rate up from 33% to 55%, but profit down 70%: +26.6R / 159 trades (+0.17R each) vs +92.9R. Rejected"
@@ -459,5 +484,5 @@
       "result": "-29.6R / 799 - costs eat it"
     }
   ],
-  "backtest_note": "21 Dec 2026, 3 stock sets (60 stocks): the 52-week-high breakout with a buy-stop entry, 4 ATR trail and FTSE 250 market filter made money on every set (about +0.6R per trade overall). Jelly's TD9/MACD with the market filter is a smaller but positive second setup. Across 20 stocks up to 4-10 positions were open at once, so across the full FTSE universe there will be more signals than cash: max 5 positions at a time. Win-rate test (21 Dec): every change that pushed the win rate up (taking half at +1R, tighter filters) cut total profit. The base breakout stays."
+  "backtest_note": "21 Dec 2026, 3 stock sets (60 stocks): the 52-week-high breakout with a buy-stop entry, 4 ATR trail and FTSE 250 market filter made money on every set (about +0.6R per trade overall). Jelly's TD9/MACD with the market filter is a smaller but positive second setup. Across 20 stocks up to 4-10 positions were open at once, so across the full FTSE universe there will be more signals than cash: max 5 positions at a time. Win-rate test (21 Dec): every change that pushed the win rate up (taking half at +1R, tighter filters) cut total profit. The base breakout stays. Loss-cutting test (21 Dec): exiting failed breakouts early, breakeven stops and partial profits all reduced profit - the trend winners need room. TD9/MACD now also needs price above the SMA 200 (66% win rate)."
 }
