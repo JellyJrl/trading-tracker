@@ -1,0 +1,200 @@
+//@version=6
+indicator("Claude portfolio sim", overlay = false, dynamic_requests = true)
+
+startT    = input.time(timestamp("2015-01-01"), "Start")
+endT      = input.time(timestamp("2026-12-31"), "End")
+riskPct   = input.float(5.0, "Risk % per trade")
+maxPos    = input.int(6, "Max positions")
+levCap    = input.float(3.5, "Max total position value (x equity)")
+trailMult = input.float(4.0, "Trail ATR multiple")
+costPct   = input.float(0.3, "Round-trip cost %")
+minAtr    = input.float(3.0, "Min ATR %")
+useMkt    = input.bool(true, "Market filter")
+symList   = input.string("LSE:GAW,LSE:JET2,LSE:FEVR,LSE:YU.,LSE:ITM,LSE:CER,LSE:KNOS,LSE:BOO,LSE:ASC,LSE:CMCX,LSE:PLUS,LSE:IGG,LSE:RR.,LSE:IAG,LSE:VTY,LSE:WOSG,NASDAQ:NVDA,NASDAQ:AMD,NASDAQ:TSLA,NASDAQ:META,NASDAQ:NFLX,NASDAQ:ROKU,NASDAQ:ZM,NASDAQ:PTON,NYSE:SNAP,NYSE:UBER,NASDAQ:COIN,NASDAQ:PLTR,NASDAQ:MRNA,NYSE:SHOP,NASDAQ:ETSY,NYSE:CVNA,NASDAQ:ENPH,NASDAQ:SMCI,NYSE:GME,NASDAQ:BYND", "Symbols")
+
+// Per-symbol daily data + breakout signal (rule 20, without the market filter)
+f_data() =>
+    atr    = ta.atr(14)
+    sma50  = ta.sma(close, 50)
+    hi252  = ta.highest(high, 252)
+    volAvg = ta.sma(volume, 20)
+    sig    = close > hi252[1] and volume > 1.5 * volAvg and close > sma50 and sma50 > sma50[10] and atr / close * 100 >= minAtr
+    [open, high, low, close, atr, sig ? 1.0 : 0.0, volume / volAvg]
+
+mUK = request.security("FTSE:MCX", "D", close > ta.sma(close, 50))
+mUS = request.security("SP:SPX", "D", close > ta.sma(close, 50))
+
+var syms = str.split(symList, ",")
+var int n = array.size(syms)
+var float[] pend  = array.new_float(n, na)
+var int[]   pLeft = array.new_int(n, 0)
+var float[] pAtr  = array.new_float(n, na)
+var float[] pVR   = array.new_float(n, 0.0)
+var float[] ent   = array.new_float(n, na)
+var float[] stp   = array.new_float(n, na)
+var float[] rd    = array.new_float(n, na)
+var float[] hcA   = array.new_float(n, na)
+var float[] tA    = array.new_float(n, na)
+var float[] dol   = array.new_float(n, 0.0)
+var float[] notF  = array.new_float(n, 0.0)
+var float[] lc    = array.new_float(n, na)
+var float eq = 100000.0
+var int trades = 0
+var int wins = 0
+var int maxOpen = 0
+var float bigR = 0.0
+
+live = time >= startT and time <= endT
+
+float[] dO = array.new_float(n, na)
+float[] dH = array.new_float(n, na)
+float[] dL = array.new_float(n, na)
+float[] dC = array.new_float(n, na)
+float[] dA = array.new_float(n, na)
+float[] dS = array.new_float(n, 0.0)
+float[] dV = array.new_float(n, 0.0)
+for i = 0 to n - 1
+    [qo, qh, ql, qc, qa, qs, qv] = request.security(array.get(syms, i), "D", f_data(), gaps = barmerge.gaps_on, ignore_invalid_symbol = true)
+    array.set(dO, i, qo)
+    array.set(dH, i, qh)
+    array.set(dL, i, ql)
+    array.set(dC, i, qc)
+    array.set(dA, i, qa)
+    array.set(dS, i, nz(qs))
+    array.set(dV, i, nz(qv))
+    if not na(qc)
+        array.set(lc, i, qc)
+
+// 1) exits on open positions
+for i = 0 to n - 1
+    e = array.get(ent, i)
+    c = array.get(dC, i)
+    if not na(e) and not na(c)
+        l = array.get(dL, i)
+        o = array.get(dO, i)
+        s = array.get(stp, i)
+        r = array.get(rd, i)
+        hc = math.max(array.get(hcA, i), c)
+        array.set(hcA, i, hc)
+        float px = na
+        if l <= s
+            px := math.min(o, s)
+        else if c < hc - trailMult * array.get(tA, i)
+            px := c
+        if not na(px)
+            res = (px - e) / r - costPct / 100 * e / r
+            eq += array.get(dol, i) * res
+            trades += 1
+            wins += res > 0 ? 1 : 0
+            bigR := math.max(bigR, res)
+            array.set(ent, i, na)
+            array.set(notF, i, 0.0)
+
+// open P&L, slots and leverage in use
+float op = 0.0
+int openCnt = 0
+float notSum = 0.0
+for i = 0 to n - 1
+    e = array.get(ent, i)
+    if not na(e)
+        op += array.get(dol, i) * (array.get(lc, i) - e) / array.get(rd, i)
+        openCnt += 1
+        notSum += array.get(notF, i)
+eqM = eq + op
+
+// 2) fills of pending buy stops, strongest volume first, while slots and leverage allow
+for k = 0 to n - 1
+    int best = -1
+    float bestV = -1.0
+    for i = 0 to n - 1
+        pp = array.get(pend, i)
+        hh = array.get(dH, i)
+        if not na(pp) and na(array.get(ent, i)) and not na(hh) and hh >= pp and array.get(pVR, i) > bestV
+            best := i
+            bestV := array.get(pVR, i)
+    if best < 0
+        break
+    pb = array.get(pend, best)
+    ob = array.get(dO, best)
+    eb = math.max(ob, pb)
+    ab = array.get(pAtr, best)
+    sd = 2 * ab
+    nf = riskPct / 100 / (sd / eb)
+    array.set(pend, best, na)
+    if openCnt < maxPos and notSum + nf <= levCap and live
+        d = eqM * riskPct / 100
+        sb = eb - sd
+        if array.get(dL, best) <= sb
+            res = (sb - eb) / sd - costPct / 100 * eb / sd
+            eq += d * res
+            trades += 1
+        else
+            array.set(ent, best, eb)
+            array.set(stp, best, sb)
+            array.set(rd, best, sd)
+            array.set(hcA, best, eb)
+            array.set(tA, best, ab)
+            array.set(dol, best, d)
+            array.set(notF, best, nf)
+            openCnt += 1
+            notSum += nf
+
+// 3) unfilled orders expire after 3 trading days
+for i = 0 to n - 1
+    if not na(array.get(pend, i)) and not na(array.get(dC, i))
+        left = array.get(pLeft, i) - 1
+        array.set(pLeft, i, left)
+        if left <= 0
+            array.set(pend, i, na)
+
+// 4) new breakout signals -> buy stop just above the breakout day's high
+for i = 0 to n - 1
+    if array.get(dS, i) == 1.0 and na(array.get(ent, i)) and na(array.get(pend, i)) and live
+        mk = str.startswith(array.get(syms, i), "LSE:") ? mUK : mUS
+        if not useMkt or mk
+            array.set(pend, i, array.get(dH, i) * 1.0005)
+            array.set(pLeft, i, 3)
+            array.set(pAtr, i, array.get(dA, i))
+            array.set(pVR, i, array.get(dV, i))
+
+// equity, drawdown, yearly returns
+float op2 = 0.0
+int oc2 = 0
+for i = 0 to n - 1
+    e = array.get(ent, i)
+    if not na(e)
+        op2 += array.get(dol, i) * (array.get(lc, i) - e) / array.get(rd, i)
+        oc2 += 1
+eqT = eq + op2
+maxOpen := math.max(maxOpen, oc2)
+var float peak = 100000.0
+var float maxDD = 0.0
+if live
+    peak := math.max(peak, eqT)
+    maxDD := math.max(maxDD, (peak - eqT) / peak * 100)
+var float yStart = 100000.0
+var float[] yr = array.new_float(12, 0.0)
+yi = year - 2015
+if year != year[1]
+    yStart := nz(eqT[1], 100000.0)
+if live and yi >= 0 and yi < 12
+    array.set(yr, yi, (eqT / yStart - 1) * 100)
+
+plot(eqT / 100000, "equity x")
+plot(maxDD, "max drawdown %")
+plot(trades, "trades")
+plot(wins, "wins")
+plot(maxOpen, "max open")
+plot(bigR, "biggest R")
+plot(array.get(yr, 0), "2015 %")
+plot(array.get(yr, 1), "2016 %")
+plot(array.get(yr, 2), "2017 %")
+plot(array.get(yr, 3), "2018 %")
+plot(array.get(yr, 4), "2019 %")
+plot(array.get(yr, 5), "2020 %")
+plot(array.get(yr, 6), "2021 %")
+plot(array.get(yr, 7), "2022 %")
+plot(array.get(yr, 8), "2023 %")
+plot(array.get(yr, 9), "2024 %")
+plot(array.get(yr, 10), "2025 %")
+plot(array.get(yr, 11), "2026 %")
