@@ -293,18 +293,23 @@
     },
     {
       "step": "20. NEW main strategy (from Jan 2027)",
-      "rule": "Breakout: daily close above the prior 52-week high, volume at least 1.5x the 20-day average, price above a rising SMA 50. Buy stop just above the breakout day's high. Stop 2 ATR below entry. No target: trail the stop 4 ATR below the highest close, only moving it up. Replaces the pullback rules (4-5, 8, 13-14, 16).",
+      "rule": "Breakout: daily close above the prior 52-week high, volume at least 1.5x the 20-day average, price above a rising SMA 50, and the FTSE 250 above its SMA 50 (market filter). Buy stop just above the breakout day's high. Stop 2 ATR below entry. No target: trail the stop 4 ATR below the highest close, only moving it up. Replaces the pullback rules (4-5, 8, 13-14, 16).",
       "why": "Backtest 21 Dec: +0.59R per trade on 20 large caps and +0.28R on 20 unseen FTSE 250 stocks; the pullback system had no edge"
     },
     {
       "step": "21. Second setup (Jelly style)",
-      "rule": "TD9 buy setup completed in the last 6 days, MACD crosses up, close above EMA 21. Buy stop above that day's high; stop 0.5 ATR below the 10-day low; target 1.5R; exit after 15 days if neither is hit.",
+      "rule": "TD9 buy setup completed in the last 6 days, MACD crosses up, close above EMA 21, and the FTSE 250 above its SMA 50. Buy stop above that day's high; stop 0.5 ATR below the 10-day low; target 1.5R; exit after 15 days if neither is hit.",
       "why": "Profitable on both test sets (+10.6R and +6.0R), about 2 in 3 win"
     },
     {
       "step": "22. Expect losses",
       "rule": "About 1 in 3 breakouts win. A run of small losses is normal; never cut a breakout winner early or move its stop down. Risk 1% until 20 live trades confirm the edge, then rule 19 graded risk applies.",
       "why": "The edge comes from a few big trend winners"
+    },
+    {
+      "step": "23. Position limit",
+      "rule": "Max 5 open positions (each breakout position is about 15-25% of the account at 1% risk, and there is no margin). If there are more signals than slots, take the ones with the highest volume vs average and the strongest close (near the day's high).",
+      "why": "Backtest showed up to 10 open at once from just 20 stocks; the full FTSE universe will give more signals than cash"
     }
   ],
   "setups": [
@@ -399,39 +404,34 @@
   },
   "backtests": [
     {
-      "name": "WINNER - 52-week-high breakout, volume >= 1.5x 20-day average, above rising SMA 50; stop 2 ATR; trail 4 ATR below highest close",
-      "period": "Set A: 20 large caps; Set B: 20 unseen FTSE 250 stocks; 2021-2026, 0.3% cost",
-      "result": "Set A +53.5R / 91 trades (+0.59R each). Set B +16.8R / 61 trades (+0.28R each). Profitable on both"
+      "name": "Breakout, next-open entry, 4 ATR trail",
+      "period": "Sets A/B/C: 60 LSE stocks incl. AIM, 2021-2026, 0.3% cost",
+      "result": "A +53.5R/91, B +16.8R/61, C +34.5R/64 = +104.9R over 216 trades (+0.49R each)"
     },
     {
-      "name": "Breakout, 3 ATR trail",
-      "period": "same",
-      "result": "A +33.6R / 100; B +9.9R / 67"
+      "name": "Breakout, buy-stop entry (as traded live), 4 ATR trail",
+      "period": "Sets A/B/C: 60 LSE stocks incl. AIM, 2021-2026, 0.3% cost",
+      "result": "A +53.8R/81, B +13.8R/48, C +36.6R/49 = +104.1R over 178 trades (+0.59R each)"
     },
     {
-      "name": "Breakout, 2 ATR trail",
-      "period": "same",
-      "result": "A +26.7R / 108; B +1.8R / 77 (too tight)"
+      "name": "Breakout, buy-stop entry, 4 ATR trail + FTSE 250 above SMA 50  <- CHOSEN",
+      "period": "Sets A/B/C: 60 LSE stocks incl. AIM, 2021-2026, 0.3% cost",
+      "result": "A +40.4R/59, B +16.5R/44, C +36.0R/44 = +92.9R over 147 trades (+0.63R each)"
     },
     {
-      "name": "Breakout, no volume filter",
-      "period": "same",
-      "result": "A +30.8R / 173; B -4.2R / 115 (volume filter matters)"
+      "name": "Breakout, buy-stop entry, 5 ATR trail",
+      "period": "Sets A/B/C: 60 LSE stocks incl. AIM, 2021-2026, 0.3% cost",
+      "result": "A +60.5R/77, B +3.4R/48, C +26.2R/49 = +90.1R over 174 trades (+0.52R each)"
     },
     {
-      "name": "Breakout, exit on close below SMA 50",
-      "period": "same",
-      "result": "A +42.3R / 96; B -5.8R / 75 (not robust)"
+      "name": "TD9 + MACD, 1.5R",
+      "period": "Sets A/B/C: 60 LSE stocks incl. AIM, 2021-2026, 0.3% cost",
+      "result": "A +10.6R/42, B +6.0R/40, C +5.5R/35 = +22.0R over 117 trades (+0.19R each)"
     },
     {
-      "name": "Jelly style TD9 + MACD cross, 1.5R target",
-      "period": "same",
-      "result": "A +10.6R / 42; B +6.0R / 40 (profitable on both, few signals)"
-    },
-    {
-      "name": "Jelly style TD9 + MACD cross, 3R target",
-      "period": "same",
-      "result": "A +12.6R / 42; B +2.0R / 40"
+      "name": "TD9 + MACD, 1.5R + FTSE 250 filter  <- CHOSEN",
+      "period": "Sets A/B/C: 60 LSE stocks incl. AIM, 2021-2026, 0.3% cost",
+      "result": "A +9.0R/23, B +6.7R/20, C +1.5R/21 = +17.2R over 64 trades (+0.27R each)"
     },
     {
       "name": "Old pullback system (half + trail / fixed target)",
@@ -444,5 +444,5 @@
       "result": "-29.6R / 799 - costs eat it"
     }
   ],
-  "backtest_note": "21 Dec 2026: switching the main strategy to 52-week-high breakouts with a volume filter and a wide 4 ATR trail, with Jelly's TD9/MACD (1.5R target) as the second setup. Expect about 1 in 3 trades to win; winners ride trends. Risk 1% until 20 live trades confirm the edge."
+  "backtest_note": "21 Dec 2026, 3 stock sets (60 stocks): the 52-week-high breakout with a buy-stop entry, 4 ATR trail and FTSE 250 market filter made money on every set (about +0.6R per trade overall). Jelly's TD9/MACD with the market filter is a smaller but positive second setup. Across 20 stocks up to 4-10 positions were open at once, so across the full FTSE universe there will be more signals than cash: max 5 positions at a time."
 }
