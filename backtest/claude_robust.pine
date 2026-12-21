@@ -1,0 +1,156 @@
+//@version=6
+indicator("Claude robust", overlay = false, dynamic_requests = true)
+
+startT  = input.time(timestamp("2021-01-01"), "Start")
+costPct = input.float(0.3, "Round-trip cost %")
+symList = input.string("LSE:RR.,LSE:BA.,LSE:BARC,LSE:STAN,LSE:IAG,LSE:ANTO,LSE:GLEN,LSE:AZN,LSE:SVS,LSE:JUP,LSE:RKT,LSE:ICG,LSE:LAND,LSE:BYIT,LSE:GSK,LSE:ULVR,LSE:LGEN,LSE:HSBA,LSE:TSCO,LSE:SHEL", "Symbols")
+
+// Breakout: close above prior 52-week high, volume filter, stop 2 ATR, exit by ATR chandelier or close below SMA 50
+f_bo(float volMult, float trailMult, bool smaExit) =>
+    atr    = ta.atr(14)
+    sma50  = ta.sma(close, 50)
+    hi252  = ta.highest(high, 252)
+    volAvg = ta.sma(volume, 20)
+    var bool  pend = false
+    var float a = na
+    var float e = na
+    var float s = na
+    var float r = na
+    var float hc = na
+    var float R = 0.0
+    var int   N = 0
+    var int   W = 0
+    bool done = false
+    if not na(e)
+        hc := math.max(hc, close)
+        float x = na
+        if low <= s
+            x := math.min(open, s)
+        else if smaExit ? close < sma50 : close < hc - trailMult * a
+            x := close
+        if not na(x)
+            res = (x - e) / r - costPct / 100 * e / r
+            R += res
+            N += 1
+            W += res > 0 ? 1 : 0
+            e := na
+            done := true
+    else if pend
+        e := open
+        s := open - 2 * a
+        r := 2 * a
+        hc := open
+        pend := false
+        if low <= s
+            res = (s - e) / r - costPct / 100 * e / r
+            R += res
+            N += 1
+            e := na
+            done := true
+    if na(e) and not pend and not done and time >= startT and close > hi252[1] and volume > volMult * volAvg and close > sma50 and sma50 > sma50[10]
+        pend := true
+        a := atr
+    [R, N, W]
+
+// Jelly style: TD9 buy setup within 6 bars, MACD crosses up, close above EMA 21; buy stop above high; fixed target in R; 15-bar time stop
+f_td(float tgtR) =>
+    atr   = ta.atr(14)
+    ema21 = ta.ema(close, 21)
+    low10 = ta.lowest(low, 10)
+    [m, sg, hh] = ta.macd(close, 12, 26, 9)
+    up = ta.crossover(m, sg)
+    var int td = 0
+    td := close < close[4] ? td + 1 : 0
+    ago = ta.barssince(td == 9)
+    var float p = na
+    var int   pn = 0
+    var float e = na
+    var float s = na
+    var float t = na
+    var float r = na
+    var int   b = 0
+    var float R = 0.0
+    var int   N = 0
+    var int   W = 0
+    bool done = false
+    if not na(e)
+        b += 1
+        float x = na
+        if low <= s
+            x := math.min(open, s)
+        else if high >= t
+            x := math.max(open, t)
+        else if b >= 15
+            x := close
+        if not na(x)
+            res = (x - e) / r - costPct / 100 * e / r
+            R += res
+            N += 1
+            W += res > 0 ? 1 : 0
+            e := na
+            done := true
+    else if not na(p)
+        if high >= p
+            e := math.max(open, p)
+            b := 0
+            r := e - s
+            t := e + tgtR * r
+            p := na
+            if low <= s
+                res = (s - e) / r - costPct / 100 * e / r
+                R += res
+                N += 1
+                e := na
+                done := true
+        else
+            pn -= 1
+            if pn <= 0
+                p := na
+    if na(e) and na(p) and not done and time >= startT and ago <= 6 and up and close > ema21
+        ee = high + syminfo.mintick
+        ss = low10 - 0.5 * atr
+        if ee > ss
+            p := ee
+            s := ss
+            pn := 3
+    [R, N, W]
+
+f_all() =>
+    [r1, n1, w1] = f_bo(1.5, 3.0, false)
+    [r2, n2, w2] = f_bo(1.5, 2.0, false)
+    [r3, n3, w3] = f_bo(1.5, 4.0, false)
+    [r4, n4, w4] = f_bo(0.0, 3.0, false)
+    [r5, n5, w5] = f_bo(1.5, 3.0, true)
+    [r6, n6, w6] = f_td(1.5)
+    [r7, n7, w7] = f_td(3.0)
+    [r1, n1, w1, r2, n2, w2, r3, n3, w3, r4, n4, w4, r5, n5, w5, r6, n6, w6, r7, n7, w7]
+
+var syms = str.split(symList, ",")
+float[] tot = array.new_float(21, 0.0)
+for sym in syms
+    [x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16, x17, x18, x19, x20, x21] = request.security(sym, "D", f_all(), ignore_invalid_symbol = true, lookahead = barmerge.lookahead_off)
+    vals = array.from(x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16, x17, x18, x19, x20, x21)
+    for k = 0 to 20
+        array.set(tot, k, array.get(tot, k) + nz(array.get(vals, k)))
+
+plot(array.get(tot, 0), "B1 3ATR R")
+plot(array.get(tot, 1), "B1 N")
+plot(array.get(tot, 2), "B1 W")
+plot(array.get(tot, 3), "B2 2ATR R")
+plot(array.get(tot, 4), "B2 N")
+plot(array.get(tot, 5), "B2 W")
+plot(array.get(tot, 6), "B3 4ATR R")
+plot(array.get(tot, 7), "B3 N")
+plot(array.get(tot, 8), "B3 W")
+plot(array.get(tot, 9), "B4 noVol R")
+plot(array.get(tot, 10), "B4 N")
+plot(array.get(tot, 11), "B4 W")
+plot(array.get(tot, 12), "B5 SMA50 R")
+plot(array.get(tot, 13), "B5 N")
+plot(array.get(tot, 14), "B5 W")
+plot(array.get(tot, 15), "J1 1.5R R")
+plot(array.get(tot, 16), "J1 N")
+plot(array.get(tot, 17), "J1 W")
+plot(array.get(tot, 18), "J2 3R R")
+plot(array.get(tot, 19), "J2 N")
+plot(array.get(tot, 20), "J2 W")
