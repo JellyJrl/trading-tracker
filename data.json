@@ -166,20 +166,16 @@
   ],
   "watchlist": [
     {
-      "symbol": "APN",
-      "why": "Strong uptrend, higher lows since Sep. 18 Dec: tagged SMA 50/100 at 300 and closed 311 (lower tail). Only ~1.1R to the 356 high with a stop under the 285.5 low, so no entry yet. Alert at 318"
+      "symbol": "IPO",
+      "why": "21 Dec: hit a new 52-week high (84.0) on 5x volume but closed 80.7, below the old 81.3 high - failed breakout. Valid if it closes above 84 on 1.5x+ volume"
     },
     {
-      "symbol": "GSK",
-      "why": "Below SMA 200 with resistance ~1,930 overhead. Only revisit if it reclaims the SMA 200"
+      "symbol": "VCT",
+      "why": "21 Dec: touched 1,062 but closed 1,044, below the 1,054 high, normal volume. Watch for a close above 1,062 on 1.5x+ volume"
     },
     {
-      "symbol": "JUP",
-      "why": "Higher lows since Sep; up again 18 Dec (close 183, above 17 Dec high) but only ~0.7R to the 194.6 high. Alert at 195: a close above it opens room for 1.5R+"
-    },
-    {
-      "symbol": "SVS",
-      "why": "From the new 52w-highs screener. Higher lows since spring (800, 859, 898, 935, 1,020); last high 1,190. Above EMA 21 and SMA 50. Candidate for January"
+      "symbol": "US scan",
+      "why": "US daily bars finish at 21:00 UK - next session scan claude US breakouts on the last completed bar"
     }
   ],
   "screener": {
