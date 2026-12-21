@@ -1,0 +1,326 @@
+//@version=6
+indicator("Claude multi-test", overlay = false)
+
+startT  = input.time(timestamp("2021-01-01"), "Start")
+costPct = input.float(0.3, "Round-trip cost % (commission + spread + slippage)")
+
+// Simulates 5 strategies on the current symbol, results in R (1R = initial risk), after costs.
+f_sim() =>
+    ema21  = ta.ema(close, 21)
+    sma5   = ta.sma(close, 5)
+    sma50  = ta.sma(close, 50)
+    sma200 = ta.sma(close, 200)
+    atr    = ta.atr(14)
+    rsi14  = ta.rsi(close, 14)
+    rsi2   = ta.rsi(close, 2)
+    [macdL, sigL, hist] = ta.macd(close, 12, 26, 9)
+    hi252  = ta.highest(high, 252)
+    volAvg = ta.sma(volume, 20)
+    low5   = ta.lowest(low, 5)
+    low10  = ta.lowest(low, 10)
+    swingHi = ta.highest(high, 60)
+    lowRsi = ta.lowest(rsi14, 5)
+    low3   = ta.lowest(low, 3)
+    macdUp = ta.crossover(macdL, sigL)
+    var int td = 0
+    td := close < close[4] ? td + 1 : 0
+    td9ago = ta.barssince(td == 9)
+    live   = time >= startT
+    trend  = close > sma200 and sma50 > sma50[10] and sma200 > sma200[20]
+    pulled = low3 <= ema21 * 1.01 and lowRsi <= 55
+    turn   = close > open and close > close[1]
+    tick   = syminfo.mintick
+
+    // ---------- V1: pullback turn day, fixed target (swing high, min 1.5R), time stop 8 ----------
+    var float p1 = na
+    var int p1n = 0
+    var float e1 = na
+    var float s1 = na
+    var float t1 = na
+    var float r1 = na
+    var int b1 = 0
+    var float R1 = 0.0
+    var int N1 = 0
+    var int W1 = 0
+    // ---------- V2: same entry, half at 1.5R, rest breakeven then trail under EMA 21 ----------
+    var float p2 = na
+    var int p2n = 0
+    var float e2 = na
+    var float s2 = na
+    var float r2 = na
+    var bool h2 = false
+    var float acc2 = 0.0
+    var float R2 = 0.0
+    var int N2 = 0
+    var int W2 = 0
+    // ---------- V3: Jelly style - TD9 buy setup in last 6 bars, MACD cross up, close above EMA 21; 2R target ----------
+    var float p3 = na
+    var int p3n = 0
+    var float e3 = na
+    var float s3 = na
+    var float t3 = na
+    var float r3 = na
+    var int b3 = 0
+    var float R3 = 0.0
+    var int N3 = 0
+    var int W3 = 0
+    // ---------- V4: 52-week-high breakout on volume, stop 2 ATR, 3 ATR chandelier trail ----------
+    var bool p4 = false
+    var float a4 = na
+    var float e4 = na
+    var float s4 = na
+    var float r4 = na
+    var float hc4 = na
+    var float R4 = 0.0
+    var int N4 = 0
+    var int W4 = 0
+    // ---------- V5: RSI(2) < 10 dip in uptrend, buy next open, exit close above SMA 5, stop 2.5 ATR, max 10 bars ----------
+    var bool p5 = false
+    var float a5 = na
+    var float e5 = na
+    var float s5 = na
+    var float r5 = na
+    var int b5 = 0
+    var float R5 = 0.0
+    var int N5 = 0
+    var int W5 = 0
+
+    // ===== V1 =====
+    bool ex1 = false
+    if not na(e1)
+        b1 += 1
+        float x = na
+        if low <= s1
+            x := math.min(open, s1)
+        else if high >= t1
+            x := math.max(open, t1)
+        else if b1 >= 8 and close < e1 + 0.5 * r1
+            x := close
+        if not na(x)
+            res = (x - e1) / r1 - costPct / 100 * e1 / r1
+            R1 += res
+            N1 += 1
+            W1 += res > 0 ? 1 : 0
+            e1 := na
+            ex1 := true
+    else if not na(p1)
+        if high >= p1
+            e1 := math.max(open, p1)
+            b1 := 0
+            r1 := e1 - s1
+            p1 := na
+            if low <= s1
+                res = (s1 - e1) / r1 - costPct / 100 * e1 / r1
+                R1 += res
+                N1 += 1
+                e1 := na
+                ex1 := true
+        else
+            p1n -= 1
+            if p1n <= 0
+                p1 := na
+    if na(e1) and na(p1) and not ex1 and live and trend and pulled and turn
+        ee = high + tick
+        ss = low5 - atr
+        if ee > ss and (swingHi - ee) / (ee - ss) >= 1.5
+            p1 := ee
+            s1 := ss
+            t1 := swingHi
+            p1n := 3
+
+    // ===== V2 =====
+    bool ex2 = false
+    if not na(e2)
+        float fin = na
+        if not h2 and low <= s2
+            fin := (math.min(open, s2) - e2) / r2
+        else if not h2 and high >= e2 + 1.5 * r2
+            h2 := true
+            acc2 := 0.75
+            s2 := e2
+        else if h2
+            if low <= s2
+                fin := acc2 + 0.5 * (math.min(open, s2) - e2) / r2
+            else if close < ema21
+                fin := acc2 + 0.5 * (close - e2) / r2
+        if not na(fin)
+            res = fin - costPct / 100 * e2 / r2
+            R2 += res
+            N2 += 1
+            W2 += res > 0 ? 1 : 0
+            e2 := na
+            h2 := false
+            acc2 := 0.0
+            ex2 := true
+    else if not na(p2)
+        if high >= p2
+            e2 := math.max(open, p2)
+            r2 := e2 - s2
+            p2 := na
+            if low <= s2
+                res = (s2 - e2) / r2 - costPct / 100 * e2 / r2
+                R2 += res
+                N2 += 1
+                e2 := na
+                ex2 := true
+        else
+            p2n -= 1
+            if p2n <= 0
+                p2 := na
+    if na(e2) and na(p2) and not ex2 and live and trend and pulled and turn
+        ee = high + tick
+        ss = low5 - atr
+        if ee > ss and (swingHi - ee) / (ee - ss) >= 1.5
+            p2 := ee
+            s2 := ss
+            p2n := 3
+
+    // ===== V3 =====
+    bool ex3 = false
+    if not na(e3)
+        b3 += 1
+        float x = na
+        if low <= s3
+            x := math.min(open, s3)
+        else if high >= t3
+            x := math.max(open, t3)
+        else if b3 >= 15
+            x := close
+        if not na(x)
+            res = (x - e3) / r3 - costPct / 100 * e3 / r3
+            R3 += res
+            N3 += 1
+            W3 += res > 0 ? 1 : 0
+            e3 := na
+            ex3 := true
+    else if not na(p3)
+        if high >= p3
+            e3 := math.max(open, p3)
+            b3 := 0
+            r3 := e3 - s3
+            t3 := e3 + 2 * r3
+            p3 := na
+            if low <= s3
+                res = (s3 - e3) / r3 - costPct / 100 * e3 / r3
+                R3 += res
+                N3 += 1
+                e3 := na
+                ex3 := true
+        else
+            p3n -= 1
+            if p3n <= 0
+                p3 := na
+    if na(e3) and na(p3) and not ex3 and live and td9ago <= 6 and macdUp and close > ema21
+        ee = high + tick
+        ss = low10 - 0.5 * atr
+        if ee > ss
+            p3 := ee
+            s3 := ss
+            p3n := 3
+
+    // ===== V4 =====
+    bool ex4 = false
+    if not na(e4)
+        hc4 := math.max(hc4, close)
+        float x = na
+        if low <= s4
+            x := math.min(open, s4)
+        else if close < hc4 - 3 * a4
+            x := close
+        if not na(x)
+            res = (x - e4) / r4 - costPct / 100 * e4 / r4
+            R4 += res
+            N4 += 1
+            W4 += res > 0 ? 1 : 0
+            e4 := na
+            ex4 := true
+    else if p4
+        e4 := open
+        s4 := open - 2 * a4
+        r4 := 2 * a4
+        hc4 := open
+        p4 := false
+        if low <= s4
+            res = (s4 - e4) / r4 - costPct / 100 * e4 / r4
+            R4 += res
+            N4 += 1
+            e4 := na
+            ex4 := true
+    if na(e4) and not p4 and not ex4 and live and close > hi252[1] and volume > 1.5 * volAvg and close > sma50 and sma50 > sma50[10]
+        p4 := true
+        a4 := atr
+
+    // ===== V5 =====
+    bool ex5 = false
+    if not na(e5)
+        b5 += 1
+        float x = na
+        if low <= s5
+            x := math.min(open, s5)
+        else if close > sma5 or b5 >= 10
+            x := close
+        if not na(x)
+            res = (x - e5) / r5 - costPct / 100 * e5 / r5
+            R5 += res
+            N5 += 1
+            W5 += res > 0 ? 1 : 0
+            e5 := na
+            ex5 := true
+    else if p5
+        e5 := open
+        s5 := open - 2.5 * a5
+        r5 := 2.5 * a5
+        b5 := 0
+        p5 := false
+        if low <= s5
+            res = (s5 - e5) / r5 - costPct / 100 * e5 / r5
+            R5 += res
+            N5 += 1
+            e5 := na
+            ex5 := true
+    if na(e5) and not p5 and not ex5 and live and close > sma200 and rsi2 < 10
+        p5 := true
+        a5 := atr
+
+    [R1, N1, W1, R2, N2, W2, R3, N3, W3, R4, N4, W4, R5, N5, W5]
+
+f_get(s) => request.security(s, "D", f_sim(), lookahead = barmerge.lookahead_off)
+
+[a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15] = f_get("LSE:RR.")
+[b1,b2,b3,b4,b5,b6,b7,b8,b9,b10,b11,b12,b13,b14,b15] = f_get("LSE:BA.")
+[c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12,c13,c14,c15] = f_get("LSE:BARC")
+[d1,d2,d3,d4,d5,d6,d7,d8,d9,d10,d11,d12,d13,d14,d15] = f_get("LSE:STAN")
+[e1,e2,e3,e4,e5,e6,e7,e8,e9,e10,e11,e12,e13,e14,e15] = f_get("LSE:IAG")
+[f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13,f14,f15] = f_get("LSE:ANTO")
+[g1,g2,g3,g4,g5,g6,g7,g8,g9,g10,g11,g12,g13,g14,g15] = f_get("LSE:GLEN")
+[h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15] = f_get("LSE:AZN")
+[i1,i2,i3,i4,i5,i6,i7,i8,i9,i10,i11,i12,i13,i14,i15] = f_get("LSE:SVS")
+[j1,j2,j3,j4,j5,j6,j7,j8,j9,j10,j11,j12,j13,j14,j15] = f_get("LSE:JUP")
+[k1,k2,k3,k4,k5,k6,k7,k8,k9,k10,k11,k12,k13,k14,k15] = f_get("LSE:RKT")
+[l1,l2,l3,l4,l5,l6,l7,l8,l9,l10,l11,l12,l13,l14,l15] = f_get("LSE:ICG")
+[m1,m2,m3,m4,m5,m6,m7,m8,m9,m10,m11,m12,m13,m14,m15] = f_get("LSE:LAND")
+[n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,n11,n12,n13,n14,n15] = f_get("LSE:BYIT")
+[o1,o2,o3,o4,o5,o6,o7,o8,o9,o10,o11,o12,o13,o14,o15] = f_get("LSE:GSK")
+[q1,q2,q3,q4,q5,q6,q7,q8,q9,q10,q11,q12,q13,q14,q15] = f_get("LSE:ULVR")
+[r1,r2,r3,r4,r5,r6,r7,r8,r9,r10,r11,r12,r13,r14,r15] = f_get("LSE:LGEN")
+[s1,s2,s3,s4,s5,s6,s7,s8,s9,s10,s11,s12,s13,s14,s15] = f_get("LSE:HSBA")
+[t1,t2,t3,t4,t5,t6,t7,t8,t9,t10,t11,t12,t13,t14,t15] = f_get("LSE:TSCO")
+[u1,u2,u3,u4,u5,u6,u7,u8,u9,u10,u11,u12,u13,u14,u15] = f_get("LSE:SHEL")
+
+sum(x1,x2,x3,x4,x5,x6,x7,x8,x9,x10,x11,x12,x13,x14,x15,x16,x17,x18,x19,x20) => nz(x1)+nz(x2)+nz(x3)+nz(x4)+nz(x5)+nz(x6)+nz(x7)+nz(x8)+nz(x9)+nz(x10)+nz(x11)+nz(x12)+nz(x13)+nz(x14)+nz(x15)+nz(x16)+nz(x17)+nz(x18)+nz(x19)+nz(x20)
+
+plot(sum(a1,b1,c1,d1,e1,f1,g1,h1,i1,j1,k1,l1,m1,n1,o1,q1,r1,s1,t1,u1), "V1R")
+plot(sum(a2,b2,c2,d2,e2,f2,g2,h2,i2,j2,k2,l2,m2,n2,o2,q2,r2,s2,t2,u2), "V1N")
+plot(sum(a3,b3,c3,d3,e3,f3,g3,h3,i3,j3,k3,l3,m3,n3,o3,q3,r3,s3,t3,u3), "V1W")
+plot(sum(a4,b4,c4,d4,e4,f4,g4,h4,i4,j4,k4,l4,m4,n4,o4,q4,r4,s4,t4,u4), "V2R")
+plot(sum(a5,b5,c5,d5,e5,f5,g5,h5,i5,j5,k5,l5,m5,n5,o5,q5,r5,s5,t5,u5), "V2N")
+plot(sum(a6,b6,c6,d6,e6,f6,g6,h6,i6,j6,k6,l6,m6,n6,o6,q6,r6,s6,t6,u6), "V2W")
+plot(sum(a7,b7,c7,d7,e7,f7,g7,h7,i7,j7,k7,l7,m7,n7,o7,q7,r7,s7,t7,u7), "V3R")
+plot(sum(a8,b8,c8,d8,e8,f8,g8,h8,i8,j8,k8,l8,m8,n8,o8,q8,r8,s8,t8,u8), "V3N")
+plot(sum(a9,b9,c9,d9,e9,f9,g9,h9,i9,j9,k9,l9,m9,n9,o9,q9,r9,s9,t9,u9), "V3W")
+plot(sum(a10,b10,c10,d10,e10,f10,g10,h10,i10,j10,k10,l10,m10,n10,o10,q10,r10,s10,t10,u10), "V4R")
+plot(sum(a11,b11,c11,d11,e11,f11,g11,h11,i11,j11,k11,l11,m11,n11,o11,q11,r11,s11,t11,u11), "V4N")
+plot(sum(a12,b12,c12,d12,e12,f12,g12,h12,i12,j12,k12,l12,m12,n12,o12,q12,r12,s12,t12,u12), "V4W")
+plot(sum(a13,b13,c13,d13,e13,f13,g13,h13,i13,j13,k13,l13,m13,n13,o13,q13,r13,s13,t13,u13), "V5R")
+plot(sum(a14,b14,c14,d14,e14,f14,g14,h14,i14,j14,k14,l14,m14,n14,o14,q14,r14,s14,t14,u14), "V5N")
+plot(sum(a15,b15,c15,d15,e15,f15,g15,h15,i15,j15,k15,l15,m15,n15,o15,q15,r15,s15,t15,u15), "V5W")
