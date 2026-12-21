@@ -44,3 +44,6 @@ Jelly allowed up to 5% risk per trade, graded by setup quality - see rule 19 on 
 - Second: Jelly's TD9 + MACD reversal (rule 21).
 - The old pullback rules (4-5, 8, 13-14, 16) are retired. Original screener yBvP4HdQ is no longer the main one.
 - Backtest scripts are in `backtest/`. Paste into the Pine Editor via the clipboard (the editor auto-indents typed text). "Claude backtest" is saved in Jelly's scripts; the multi-test/robust scripts are left unsaved on the Claude layout (5-indicator limit).
+
+## Aggressive growth mode (21 Dec 2026)
+Jelly set the goal: $1M in a year, max 5% risk per trade. Findings: the breakout edge is in volatile stocks (ATR >= 3%); risk 5% compounding (rule 19); the paper account allows stock leverage of 1x/2x/4x (Account settings, currently 1x - only Jelly can approve changing it). More trades need a bigger universe (US stocks gave far more signals). See plan_to_1m in data.json.
