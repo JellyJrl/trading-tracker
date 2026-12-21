@@ -176,6 +176,10 @@
     {
       "symbol": "US scan",
       "why": "US daily bars finish at 21:00 UK - next session scan claude US breakouts on the last completed bar"
+    },
+    {
+      "symbol": "Filters",
+      "why": "21 Dec: UK on, US off (S&P 500 needs to close above ~7,430), crypto off (BTC needs to get back above ~58,900). Only UK breakouts can be bought until the others turn on"
     }
   ],
   "screener": {
@@ -285,7 +289,7 @@
     },
     {
       "step": "20. NEW main strategy (from Jan 2027)",
-      "rule": "Breakout (stocks with ATR(14) at least 3% of price only): daily close above the prior 52-week high, volume at least 1.5x the 20-day average, price above a rising SMA 50, and that market's index above its SMA 50 (FTSE 250 for UK, S&P 500 for US). Markets: UK (all LSE incl. AIM, primary listings only) + US (Jelly approved 21 Dec). Buy stop just above the breakout day's high. Stop 2 ATR below entry. No target: trail the stop 4 ATR below the highest close, only moving it up. Replaces the pullback rules (4-5, 8, 13-14, 16).",
+      "rule": "Breakout (stocks with ATR(14) at least 3% of price only): daily close above the prior 52-week high, volume at least 1.5x the 20-day average, price above a rising SMA 50, and that market's index above its SMA 50 (FTSE 250 for UK, S&P 500 for US). Markets: UK (all LSE incl. AIM, primary listings only) + US + major crypto coins (Jelly approved 21 Dec; crypto market filter = BTC above its SMA 50; crypto daily bars close 00:00 UTC). Buy stop just above the breakout day's high. Stop 2 ATR below entry. No target: trail the stop 4 ATR below the highest close, only moving it up. Replaces the pullback rules (4-5, 8, 13-14, 16).",
       "why": "Backtest 21 Dec: +0.59R per trade on 20 large caps and +0.28R on 20 unseen FTSE 250 stocks; the pullback system had no edge"
     },
     {
@@ -302,6 +306,11 @@
       "step": "23. Position limit",
       "rule": "Max 6 open positions (4x leverage), UK and US together. If there are more signals than slots, pick in this order: 1) growth companies (revenue growth > 15% a year, or tech / health-tech), 2) highest volume vs average, 3) strongest close (near the day's high).",
       "why": "Portfolio simulation 21 Dec: dull cyclical stocks gave ~1x with a 58% drawdown; growth stocks drove all the big years"
+    },
+    {
+      "step": "24. Session routine",
+      "rule": "1) Read the 'Claude scanner' pane on the Claude layout: UK / US / crypto market filters (1 = on) and any coin breakouts (value = volume vs average). It uses the last completed daily bar, so in an evening session the UK value is one day behind - check the FTSE 250 chart. 2) Run claude breakouts (UK) and, if the US filter is on, claude US breakouts on the last completed bar. 3) Rank signals by rule 23 and place buy stops with stops (2 ATR). 4) Raise every open position's trailing stop to 4 ATR below its highest close. 5) Update the Trading Log and website.",
+      "why": "One quick routine covering all three markets"
     }
   ],
   "setups": [
@@ -586,5 +595,11 @@
       ]
     ],
     "decision": "Keep 5% risk and no hard revenue/sector filter (the 10x years come from rare monster trends). Use growth as a PRIORITY when there are more signals than slots: 1) revenue growth >15% or tech/health-tech, 2) highest volume vs average, 3) strongest close. Pyramiding rejected. Combining markets (UK + US + crypto) is the biggest improvement found: the 6 slots stay filled with whatever is trending. Crypto needs Jelly's OK."
+  },
+  "market_status": {
+    "date": "2026-12-21",
+    "uk": "ON (FTSE 250 24,568 above its SMA 50 ~24,397)",
+    "us": "OFF (S&P 500 7,335 below its SMA 50 7,429)",
+    "crypto": "OFF (BTC ~44,800, about 22% below its SMA 50 ~58,900)"
   }
 }

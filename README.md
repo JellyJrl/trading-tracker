@@ -52,3 +52,8 @@ Jelly set the goal: $1M in a year, max 5% risk per trade. Findings: the breakout
 - Claude paper account stock leverage = 4x (Account settings). Up to 6 positions, 5% risk each on breakouts, total open risk max 30%.
 - Markets: UK + US. UK bars complete 16:30 UK, US bars at 21:00 UK; in an evening session use the last completed bar for US stocks.
 - Trailing stop: each session raise every breakout stop to 4 ATR below the highest close since entry (never lower it).
+
+## Crypto + scanner (21 Dec 2026, approved by Jelly)
+- Crypto added as a third market: 25 major coins (Binance USDT pairs), same breakout rules, crypto filter = BTC above SMA 50.
+- The saved Pine script still called "Claude backtest" now holds the **Claude scanner** (code in backtest/claude_scanner.pine; old backtest code is in backtest/claude_backtest.pine). It is on the Claude layout: market filters for UK / US / crypto + coin breakouts. Read its legend values each session (rule 24).
+- Portfolio simulation scripts: backtest/claude_portfolio*.pine (v5 has pyramiding + crypto filter). They need a calendar-day chart (BITSTAMP:BTCUSD) to cover UK, US and crypto days.
