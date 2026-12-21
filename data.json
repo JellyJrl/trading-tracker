@@ -288,12 +288,12 @@
     },
     {
       "step": "19. Graded risk",
-      "rule": "Score 8 boxes: uptrend above rising SMA 50 and 200; within 10% of the 52-week high; turn day + buy stop; R:R to target at least 2; turn-day volume above the 10-day average; FTSE 250 above its SMA 50; Jelly's harmonic/ABCD layout agrees; fundamentals pass and no results within 2 weeks. Risk: core rules only 1%, 6/8 = 2%, 7/8 = 3%, 8/8 = 5% (absolute max). Brakes: total open risk max 10%; after 2 losses in a row, 1% until a win; if 10% below the account high, 1% until a new high; one position max 50% of the account.",
-      "why": "Jelly allowed up to 5% risk on the best setups (20 Dec) to chase the $1M goal; the brakes stop a losing streak at high risk from sinking the account"
+      "rule": "Aggressive growth mode (Jelly, 21 Dec: aim $1M in a year; max 5% risk). Breakouts that meet rule 20 (incl. ATR >= 3%, market filter): risk 5% of the CURRENT account (compounding). TD9/MACD (rule 21): 2%. Position value can never exceed available cash (no margin), so usually 1-2 positions at a time; total open risk max 10%. Brake: if the account falls 25% below its high, halve risk (2.5%) until a new high - a drawdown that deep is a sign the edge may have changed.",
+      "why": "5% is close to the growth-optimal (Kelly) bet for an edge of about +0.8R per trade; Jelly's cap is 5%. Expect big swings: losing streaks of 6-10 trades happen"
     },
     {
       "step": "20. NEW main strategy (from Jan 2027)",
-      "rule": "Breakout: daily close above the prior 52-week high, volume at least 1.5x the 20-day average, price above a rising SMA 50, and the FTSE 250 above its SMA 50 (market filter). Buy stop just above the breakout day's high. Stop 2 ATR below entry. No target: trail the stop 4 ATR below the highest close, only moving it up. Replaces the pullback rules (4-5, 8, 13-14, 16).",
+      "rule": "Breakout (stocks with ATR(14) at least 3% of price only): daily close above the prior 52-week high, volume at least 1.5x the 20-day average, price above a rising SMA 50, and the FTSE 250 above its SMA 50 (market filter). Buy stop just above the breakout day's high. Stop 2 ATR below entry. No target: trail the stop 4 ATR below the highest close, only moving it up. Replaces the pullback rules (4-5, 8, 13-14, 16).",
       "why": "Backtest 21 Dec: +0.59R per trade on 20 large caps and +0.28R on 20 unseen FTSE 250 stocks; the pullback system had no edge"
     },
     {
@@ -404,6 +404,16 @@
   },
   "backtests": [
     {
+      "name": "VOLATILITY TEST - breakout only on stocks with ATR >= 3% of price  <- ADOPTED",
+      "period": "60 LSE stocks, 2021-2026 and 2015-2020",
+      "result": "2021-26: +41.9R / 49 trades (+0.86R each, 31% win). 2015-20: +40.0R / 53 (+0.75R each, 40% win). Calm stocks (ATR < 3%): +0.46R and +0.08R. The edge is in volatile/growth stocks"
+    },
+    {
+      "name": "Pyramiding (add a second unit at +2R, stop to +1R)",
+      "period": "same",
+      "result": "2021-26: +102.2R / 155 (+0.66R); 2015-20: +58.4R / 164 (+0.36R) - more total, but only 14% of trades win and it was inconsistent on volatile stocks. Not adopted yet"
+    },
+    {
       "name": "PROFIT BREAKDOWN - breakout (rules 20-23), 60 stocks",
       "period": "2021-2026 (tuning period)",
       "result": "+92.9R / 147 trades, 33% win. Average win +4.0R, average loss -1.0R. At 1% risk that is about +15% a year. TD9/MACD +14.3R / 41, 66% win"
@@ -509,5 +519,5 @@
       "result": "-29.6R / 799 - costs eat it"
     }
   ],
-  "backtest_note": "21 Dec 2026, 3 stock sets (60 stocks): the 52-week-high breakout with a buy-stop entry, 4 ATR trail and FTSE 250 market filter made money on every set (about +0.6R per trade overall). Jelly's TD9/MACD with the market filter is a smaller but positive second setup. Across 20 stocks up to 4-10 positions were open at once, so across the full FTSE universe there will be more signals than cash: max 5 positions at a time. Win-rate test (21 Dec): every change that pushed the win rate up (taking half at +1R, tighter filters) cut total profit. The base breakout stays. Loss-cutting test (21 Dec): exiting failed breakouts early, breakeven stops and partial profits all reduced profit - the trend winners need room. TD9/MACD now also needs price above the SMA 200 (66% win rate). Quality-filter test (21 Dec): tight bases and relative strength did not raise the 33% breakout win rate or the profit. After about 25 variants the simple version is still best, so it stays - more tweaking now risks fitting the past instead of the future. Out-of-time test (2015-2020): the breakout still made money but less (+0.28R vs +0.63R per trade), and had a -19R year (2016). That is why risk stays at 1%: at 5% risk a year like 2016 would have lost most of the account."
+  "backtest_note": "21 Dec 2026, 3 stock sets (60 stocks): the 52-week-high breakout with a buy-stop entry, 4 ATR trail and FTSE 250 market filter made money on every set (about +0.6R per trade overall). Jelly's TD9/MACD with the market filter is a smaller but positive second setup. Across 20 stocks up to 4-10 positions were open at once, so across the full FTSE universe there will be more signals than cash: max 5 positions at a time. Win-rate test (21 Dec): every change that pushed the win rate up (taking half at +1R, tighter filters) cut total profit. The base breakout stays. Loss-cutting test (21 Dec): exiting failed breakouts early, breakeven stops and partial profits all reduced profit - the trend winners need room. TD9/MACD now also needs price above the SMA 200 (66% win rate). Quality-filter test (21 Dec): tight bases and relative strength did not raise the 33% breakout win rate or the profit. After about 25 variants the simple version is still best, so it stays - more tweaking now risks fitting the past instead of the future. Out-of-time test (2015-2020): the breakout still made money but less (+0.28R vs +0.63R per trade), and had a -19R year (2016). That is why risk stays at 1%: at 5% risk a year like 2016 would have lost most of the account. Volatility test (21 Dec): the breakout edge comes from stocks with ATR >= 3% - consistent in both periods (+0.75 to +0.86R per trade). Rules now trade only those."
 }
