@@ -383,30 +383,50 @@
   },
   "backtests": [
     {
-      "name": "V4: 52-week-high breakout on volume (2 ATR stop, 3 ATR chandelier trail)",
-      "period": "20 LSE stocks, 2021-2026, 0.3% round-trip cost, results in R",
-      "result": "BEST: +33.6R over 100 trades = +0.34R per trade; 35% winners (small losses, big trend winners)"
+      "name": "WINNER - 52-week-high breakout, volume >= 1.5x 20-day average, above rising SMA 50; stop 2 ATR; trail 4 ATR below highest close",
+      "period": "Set A: 20 large caps; Set B: 20 unseen FTSE 250 stocks; 2021-2026, 0.3% cost",
+      "result": "Set A +53.5R / 91 trades (+0.59R each). Set B +16.8R / 61 trades (+0.28R each). Profitable on both"
     },
     {
-      "name": "V3: Jelly style - TD9 bottom, MACD cross up, close above EMA 21 (2R target)",
+      "name": "Breakout, 3 ATR trail",
       "period": "same",
-      "result": "+11.1R over 42 trades = +0.26R per trade; 69% winners, but few signals"
+      "result": "A +33.6R / 100; B +9.9R / 67"
     },
     {
-      "name": "V2: our pullback rules, half at 1.5R + trail EMA 21",
+      "name": "Breakout, 2 ATR trail",
       "period": "same",
-      "result": "+0.2R over 189 trades = breakeven, no edge"
+      "result": "A +26.7R / 108; B +1.8R / 77 (too tight)"
     },
     {
-      "name": "V1: pullback rules, fixed target at swing high",
+      "name": "Breakout, no volume filter",
       "period": "same",
-      "result": "-20.9R over 221 trades = -0.09R per trade"
+      "result": "A +30.8R / 173; B -4.2R / 115 (volume filter matters)"
     },
     {
-      "name": "V5: RSI(2) dip-buying in uptrend",
+      "name": "Breakout, exit on close below SMA 50",
       "period": "same",
-      "result": "-29.6R over 799 trades; 60% winners but costs eat it"
+      "result": "A +42.3R / 96; B -5.8R / 75 (not robust)"
+    },
+    {
+      "name": "Jelly style TD9 + MACD cross, 1.5R target",
+      "period": "same",
+      "result": "A +10.6R / 42; B +6.0R / 40 (profitable on both, few signals)"
+    },
+    {
+      "name": "Jelly style TD9 + MACD cross, 3R target",
+      "period": "same",
+      "result": "A +12.6R / 42; B +2.0R / 40"
+    },
+    {
+      "name": "Old pullback system (half + trail / fixed target)",
+      "period": "Set A",
+      "result": "+0.2R / 189 and -20.9R / 221 - no edge, retired"
+    },
+    {
+      "name": "RSI(2) dip-buying",
+      "period": "Set A",
+      "result": "-29.6R / 799 - costs eat it"
     }
   ],
-  "backtest_note": "21 Dec 2026: buying strength (52-week-high breakouts) beat buying dips by a wide margin, and Jelly's TD9/MACD reversal was second. Our pullback system has no edge. Next: robustness checks on V4 and V3 (different stops/targets, wider FTSE 250 universe) before switching strategy in January. Risk stays at 1% until confirmed."
+  "backtest_note": "21 Dec 2026: switching the main strategy to 52-week-high breakouts with a volume filter and a wide 4 ATR trail, with Jelly's TD9/MACD (1.5R target) as the second setup. Expect about 1 in 3 trades to win; winners ride trends. Risk 1% until 20 live trades confirm the edge."
 }
