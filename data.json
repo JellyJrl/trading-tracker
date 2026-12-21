@@ -419,6 +419,21 @@
       "result": "A +40.4R/59, B +16.5R/44, C +36.0R/44 = +92.9R over 147 trades (+0.63R each)"
     },
     {
+      "name": "Win-rate test: half at +1R then breakeven stop",
+      "period": "Sets A/B/C, 60 stocks",
+      "result": "Win rate up from 33% to 55%, but profit down 70%: +26.6R / 159 trades (+0.17R each) vs +92.9R. Rejected"
+    },
+    {
+      "name": "Strong close (top 25% of day's range) + 2x volume",
+      "period": "same",
+      "result": "+44.7R / 74 trades (+0.60R each), 31% wins - same edge, half the trades. Rejected"
+    },
+    {
+      "name": "Tighter stop, 1.5 ATR",
+      "period": "same",
+      "result": "+90.0R / 161 (+0.56R each), 25% wins, weak on set B. Rejected (also makes positions bigger, not smaller)"
+    },
+    {
       "name": "Breakout, buy-stop entry, 5 ATR trail",
       "period": "Sets A/B/C: 60 LSE stocks incl. AIM, 2021-2026, 0.3% cost",
       "result": "A +60.5R/77, B +3.4R/48, C +26.2R/49 = +90.1R over 174 trades (+0.52R each)"
@@ -444,5 +459,5 @@
       "result": "-29.6R / 799 - costs eat it"
     }
   ],
-  "backtest_note": "21 Dec 2026, 3 stock sets (60 stocks): the 52-week-high breakout with a buy-stop entry, 4 ATR trail and FTSE 250 market filter made money on every set (about +0.6R per trade overall). Jelly's TD9/MACD with the market filter is a smaller but positive second setup. Across 20 stocks up to 4-10 positions were open at once, so across the full FTSE universe there will be more signals than cash: max 5 positions at a time."
+  "backtest_note": "21 Dec 2026, 3 stock sets (60 stocks): the 52-week-high breakout with a buy-stop entry, 4 ATR trail and FTSE 250 market filter made money on every set (about +0.6R per trade overall). Jelly's TD9/MACD with the market filter is a smaller but positive second setup. Across 20 stocks up to 4-10 positions were open at once, so across the full FTSE universe there will be more signals than cash: max 5 positions at a time. Win-rate test (21 Dec): every change that pushed the win rate up (taking half at +1R, tighter filters) cut total profit. The base breakout stays."
 }
