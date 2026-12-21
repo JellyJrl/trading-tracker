@@ -38,3 +38,9 @@ Paper trading only. Not financial advice.
 
 ## Risk per trade (from 20 Dec 2026)
 Jelly allowed up to 5% risk per trade, graded by setup quality - see rule 19 on the site. Score the 8 boxes before every order, write the score in the trade's Notes, and apply the brakes (10% total open risk, 1% after 2 losses in a row or when 10% below the account high, max 50% of the account in one position).
+
+## New strategy from January 2027 (decided 21 Dec 2026 after backtesting)
+- Main: 52-week-high breakouts (rule 20). Screener: **claude breakouts** https://www.tradingview.com/screener/Al2sbebg/ - check volume >= 1.5x the 20-day average and a rising SMA 50 by hand.
+- Second: Jelly's TD9 + MACD reversal (rule 21).
+- The old pullback rules (4-5, 8, 13-14, 16) are retired. Original screener yBvP4HdQ is no longer the main one.
+- Backtest scripts are in `backtest/`. Paste into the Pine Editor via the clipboard (the editor auto-indents typed text). "Claude backtest" is saved in Jelly's scripts; the multi-test/robust scripts are left unsaved on the Claude layout (5-indicator limit).

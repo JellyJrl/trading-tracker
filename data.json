@@ -290,6 +290,21 @@
       "step": "19. Graded risk",
       "rule": "Score 8 boxes: uptrend above rising SMA 50 and 200; within 10% of the 52-week high; turn day + buy stop; R:R to target at least 2; turn-day volume above the 10-day average; FTSE 250 above its SMA 50; Jelly's harmonic/ABCD layout agrees; fundamentals pass and no results within 2 weeks. Risk: core rules only 1%, 6/8 = 2%, 7/8 = 3%, 8/8 = 5% (absolute max). Brakes: total open risk max 10%; after 2 losses in a row, 1% until a win; if 10% below the account high, 1% until a new high; one position max 50% of the account.",
       "why": "Jelly allowed up to 5% risk on the best setups (20 Dec) to chase the $1M goal; the brakes stop a losing streak at high risk from sinking the account"
+    },
+    {
+      "step": "20. NEW main strategy (from Jan 2027)",
+      "rule": "Breakout: daily close above the prior 52-week high, volume at least 1.5x the 20-day average, price above a rising SMA 50. Buy stop just above the breakout day's high. Stop 2 ATR below entry. No target: trail the stop 4 ATR below the highest close, only moving it up. Replaces the pullback rules (4-5, 8, 13-14, 16).",
+      "why": "Backtest 21 Dec: +0.59R per trade on 20 large caps and +0.28R on 20 unseen FTSE 250 stocks; the pullback system had no edge"
+    },
+    {
+      "step": "21. Second setup (Jelly style)",
+      "rule": "TD9 buy setup completed in the last 6 days, MACD crosses up, close above EMA 21. Buy stop above that day's high; stop 0.5 ATR below the 10-day low; target 1.5R; exit after 15 days if neither is hit.",
+      "why": "Profitable on both test sets (+10.6R and +6.0R), about 2 in 3 win"
+    },
+    {
+      "step": "22. Expect losses",
+      "rule": "About 1 in 3 breakouts win. A run of small losses is normal; never cut a breakout winner early or move its stop down. Risk 1% until 20 live trades confirm the edge, then rule 19 graded risk applies.",
+      "why": "The edge comes from a few big trend winners"
     }
   ],
   "setups": [
@@ -307,12 +322,13 @@
     }
   ],
   "screener2": {
-    "name": "claude 52w highs",
+    "name": "claude breakouts (main screener from Jan 2027)",
     "url": "https://www.tradingview.com/screener/Al2sbebg/",
     "filters": [
-      "Same as Claude's screener, except:",
-      "SMA 200 below price (any distance)",
-      "52-week high above price by 0% to 10% (pullbacks near highs, so no old sellers just overhead)"
+      "FTSE 100 + FTSE 250, common stock, avg volume (10D) > 500K, ATR% > 2%",
+      "New 52-week high today",
+      "Price above SMA 50 and SMA 200",
+      "Check by hand: volume at least 1.5x the 20-day average, SMA 50 rising (the volume filter crashes the screener)"
     ]
   },
   "goal_path": {
