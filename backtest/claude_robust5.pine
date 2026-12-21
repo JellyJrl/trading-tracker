@@ -1,0 +1,189 @@
+//@version=6
+indicator("Claude robust v5", overlay = false, dynamic_requests = true)
+
+startT  = input.time(timestamp("2021-01-01"), "Start")
+costPct = input.float(0.3, "Round-trip cost %")
+symList = input.string("LSE:RR.,LSE:BA.,LSE:BARC,LSE:STAN,LSE:IAG,LSE:ANTO,LSE:GLEN,LSE:AZN,LSE:SVS,LSE:JUP,LSE:RKT,LSE:ICG,LSE:LAND,LSE:BYIT,LSE:GSK,LSE:ULVR,LSE:LGEN,LSE:HSBA,LSE:TSCO,LSE:SHEL", "Symbols")
+
+// Breakout: close above prior 52-week high, volume filter, stop 2 ATR, exit by ATR chandelier or close below SMA 50
+f_bo(float volMult, float stopMult, float halfAt, bool strongClose, bool mktUp, bool failExit, float beAt, float tightMax, bool useRS, float idxRet) =>
+    atr    = ta.atr(14)
+    sma50  = ta.sma(close, 50)
+    hi252  = ta.highest(high, 252)
+    volAvg = ta.sma(volume, 20)
+    rng    = high - low
+    baseW  = ta.highest(high, 20)[1] / ta.lowest(low, 20)[1] - 1
+    ret126 = close / close[126]
+    var bool  pend = false
+    var float pLvl = na
+    var int   pLeft = 0
+    var float a = na
+    var float e = na
+    var float s = na
+    var float r = na
+    var float hc = na
+    var bool  half = false
+    var float acc = 0.0
+    var float lvl = na
+    var float pLvlB = na
+    var int   bars = 0
+    var float R = 0.0
+    var int   N = 0
+    var int   W = 0
+    bool done = false
+    if not na(e)
+        hc := math.max(hc, close)
+        bars += 1
+        float fin = na
+        if low <= s
+            px = math.min(open, s)
+            fin := half ? acc + 0.5 * (px - e) / r : (px - e) / r
+        else if halfAt > 0 and not half and high >= e + halfAt * r
+            half := true
+            acc := 0.5 * halfAt
+            s := math.max(s, e)
+        else if close < hc - 4 * a or (failExit and bars <= 5 and close < lvl)
+            fin := half ? acc + 0.5 * (close - e) / r : (close - e) / r
+        if not na(fin)
+            res = fin - costPct / 100 * e / r
+            R += res
+            N += 1
+            W += res > 0 ? 1 : 0
+            e := na
+            half := false
+            acc := 0.0
+            done := true
+        else if beAt > 0 and high >= e + beAt * r
+            s := math.max(s, e)
+    else if pend and high >= pLvl
+        e := math.max(open, pLvl)
+        s := e - stopMult * a
+        r := stopMult * a
+        hc := e
+        bars := 0
+        lvl := pLvlB
+        pend := false
+        if low <= s
+            res = (s - e) / r - costPct / 100 * e / r
+            R += res
+            N += 1
+            e := na
+            done := true
+    else if pend
+        pLeft -= 1
+        if pLeft <= 0
+            pend := false
+    strong = not strongClose or (rng > 0 and (close - low) / rng >= 0.75)
+    if na(e) and not pend and not done and time >= startT and close > hi252[1] and volume > volMult * volAvg and close > sma50 and sma50 > sma50[10] and mktUp and strong and (tightMax <= 0 or baseW <= tightMax) and (not useRS or ret126 > idxRet)
+        pend := true
+        a := atr
+        pLvl := high + syminfo.mintick
+        pLvlB := hi252[1]
+        pLeft := 3
+    [R, N, W, not na(e) ? 1 : 0]
+
+// Jelly style: TD9 buy setup within 6 bars, MACD crosses up, close above EMA 21; buy stop above high; fixed target in R; 15-bar time stop
+f_td(float tgtR, bool useMkt, bool mktUp, bool upTrend) =>
+    atr   = ta.atr(14)
+    ema21 = ta.ema(close, 21)
+    sma200 = ta.sma(close, 200)
+    low10 = ta.lowest(low, 10)
+    [m, sg, hh] = ta.macd(close, 12, 26, 9)
+    up = ta.crossover(m, sg)
+    var int td = 0
+    td := close < close[4] ? td + 1 : 0
+    ago = ta.barssince(td == 9)
+    var float p = na
+    var int   pn = 0
+    var float e = na
+    var float s = na
+    var float t = na
+    var float r = na
+    var int   b = 0
+    var float R = 0.0
+    var int   N = 0
+    var int   W = 0
+    bool done = false
+    if not na(e)
+        b += 1
+        float x = na
+        if low <= s
+            x := math.min(open, s)
+        else if high >= t
+            x := math.max(open, t)
+        else if b >= 15
+            x := close
+        if not na(x)
+            res = (x - e) / r - costPct / 100 * e / r
+            R += res
+            N += 1
+            W += res > 0 ? 1 : 0
+            e := na
+            done := true
+    else if not na(p)
+        if high >= p
+            e := math.max(open, p)
+            b := 0
+            r := e - s
+            t := e + tgtR * r
+            p := na
+            if low <= s
+                res = (s - e) / r - costPct / 100 * e / r
+                R += res
+                N += 1
+                e := na
+                done := true
+        else
+            pn -= 1
+            if pn <= 0
+                p := na
+    if na(e) and na(p) and not done and time >= startT and ago <= 6 and up and close > ema21 and (not useMkt or mktUp) and (not upTrend or close > sma200)
+        ee = high + syminfo.mintick
+        ss = low10 - 0.5 * atr
+        if ee > ss
+            p := ee
+            s := ss
+            pn := 3
+    [R, N, W]
+
+f_all() =>
+    [mkt, idxRet] = request.security("FTSE:MCX", "D", [close > ta.sma(close, 50), close / close[126]], lookahead = barmerge.lookahead_off)
+    [r1, n1, w1, o1] = f_bo(1.5, 2.0, 0.0, false, mkt, false, 0.0, 0.0, false, idxRet)
+    [r2, n2, w2, o2] = f_bo(1.5, 2.0, 0.0, false, mkt, false, 0.0, 0.15, false, idxRet)
+    [r3, n3, w3, o3] = f_bo(1.5, 2.0, 0.0, false, mkt, false, 0.0, 0.25, false, idxRet)
+    [r4, n4, w4, o4] = f_bo(1.5, 2.0, 0.0, false, mkt, false, 0.0, 0.0, true, idxRet)
+    [r5, n5, w5, o5] = f_bo(1.5, 2.0, 0.0, false, mkt, false, 0.0, 0.25, true, idxRet)
+    [r6, n6, w6] = f_td(1.5, true, mkt, true)
+    [r7, n7, w7] = f_bo(1.5, 2.0, 0.0, false, true, false, 0.0, 0.0, true, idxRet)
+    [r1, n1, w1, r2, n2, w2, r3, n3, w3, r4, n4, w4, r5, n5, w5, r6, n6, w6, r7, n7, w7]
+
+var syms = str.split(symList, ",")
+float[] tot = array.new_float(21, 0.0)
+for sym in syms
+    [x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16, x17, x18, x19, x20, x21] = request.security(sym, "D", f_all(), ignore_invalid_symbol = true, lookahead = barmerge.lookahead_off)
+    vals = array.from(x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16, x17, x18, x19, x20, x21)
+    for k = 0 to 20
+        array.set(tot, k, array.get(tot, k) + nz(array.get(vals, k)))
+
+plot(array.get(tot, 0), "base R")
+plot(array.get(tot, 1), "N")
+plot(array.get(tot, 2), "W")
+plot(array.get(tot, 3), "tight15 R")
+plot(array.get(tot, 4), "N")
+plot(array.get(tot, 5), "W")
+plot(array.get(tot, 6), "tight25 R")
+plot(array.get(tot, 7), "N")
+plot(array.get(tot, 8), "W")
+plot(array.get(tot, 9), "RS R")
+plot(array.get(tot, 10), "N")
+plot(array.get(tot, 11), "W")
+plot(array.get(tot, 12), "RS+tight25 R")
+plot(array.get(tot, 13), "N")
+plot(array.get(tot, 14), "W")
+plot(array.get(tot, 15), "TD200 R")
+plot(array.get(tot, 16), "N")
+plot(array.get(tot, 17), "W")
+plot(array.get(tot, 18), "RS noMkt R")
+plot(array.get(tot, 19), "N")
+plot(array.get(tot, 20), "W")
+
