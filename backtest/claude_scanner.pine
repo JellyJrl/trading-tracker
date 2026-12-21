@@ -7,7 +7,9 @@ coins = input.string("BINANCE:BTCUSDT,BINANCE:ETHUSDT,BINANCE:SOLUSDT,BINANCE:BN
 
 f_mkt() =>
     s50 = ta.sma(close, 50)
-    [close > s50 ? 1.0 : 0.0, (close / s50 - 1) * 100]
+    up  = close > s50 ? 1.0 : 0.0
+    dif = (close / s50 - 1) * 100
+    [up[1], dif[1]]
 
 f_sig() =>
     atr    = ta.atr(14)
@@ -15,12 +17,13 @@ f_sig() =>
     hi252  = ta.highest(high, 252)
     volAvg = ta.sma(volume, 20)
     sig    = close > hi252[1] and volume > 1.5 * volAvg and close > sma50 and sma50 > sma50[10] and atr / close * 100 >= 3
-    sig ? volume / volAvg : 0.0
+    v      = sig ? volume / volAvg : 0.0
+    v[1]
 
 // [1] = last completed bar
-[uk, ukD] = request.security("FTSE:MCX", "D", f_mkt()[1], lookahead = barmerge.lookahead_on)
-[us, usD] = request.security("SP:SPX", "D", f_mkt()[1], lookahead = barmerge.lookahead_on)
-[bt, btD] = request.security("BITSTAMP:BTCUSD", "D", f_mkt()[1], lookahead = barmerge.lookahead_on)
+[uk, ukD] = request.security("FTSE:MCX", "D", f_mkt(), lookahead = barmerge.lookahead_on)
+[us, usD] = request.security("SP:SPX", "D", f_mkt(), lookahead = barmerge.lookahead_on)
+[bt, btD] = request.security("BITSTAMP:BTCUSD", "D", f_mkt(), lookahead = barmerge.lookahead_on)
 
 plot(uk, "UK filter on")
 plot(ukD, "FTSE250 vs SMA50 %")
@@ -33,7 +36,7 @@ var list = str.split(coins, ",")
 float[] vals = array.new_float(25, 0.0)
 float hits = 0.0
 for i = 0 to math.min(array.size(list), 25) - 1
-    v = request.security(array.get(list, i), "D", f_sig()[1], lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    v = request.security(array.get(list, i), "D", f_sig(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
     array.set(vals, i, nz(v))
     hits += nz(v) > 0 ? 1 : 0
 plot(hits, "coin breakouts")
