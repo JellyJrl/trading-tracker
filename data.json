@@ -567,8 +567,24 @@
       [
         "Skip cyclical sectors",
         "Neutral ~1x / dd 45%; growth at 3%: 10x vs 16x (also cut Tesla)"
+      ],
+      [
+        "Pyramiding (add at +2R, stop to +1R, within the 5% cap)",
+        "UK: 34x vs 30x but drawdown 52% vs 29%. Mixed US 36: 52x / dd 79% vs 67x / dd 58% without. Rejected - adds use slots and leverage better spent on new breakouts"
+      ],
+      [
+        "Crypto only (16 major coins, BTC market filter)",
+        "48x, drawdown 60%; 2017 +163%, 2018 +11% (filter kept it out of the crash), 2021 +392%"
+      ],
+      [
+        "UK + US + crypto together (36)",
+        "3,204x, drawdown 54%, worst year -11%; 2017 +544%, 2020 +392%, 2021 +465%"
+      ],
+      [
+        "UK + ORDINARY US + crypto (less hindsight)",
+        "983x, drawdown 51%, worst year -20%; 2017 +551%, 2021 +434%, 2024 +141%"
       ]
     ],
-    "decision": "Keep 5% risk and no hard revenue/sector filter (the 10x years come from rare monster trends). Use growth as a PRIORITY when there are more signals than slots: 1) revenue growth >15% or tech/health-tech, 2) highest volume vs average, 3) strongest close."
+    "decision": "Keep 5% risk and no hard revenue/sector filter (the 10x years come from rare monster trends). Use growth as a PRIORITY when there are more signals than slots: 1) revenue growth >15% or tech/health-tech, 2) highest volume vs average, 3) strongest close. Pyramiding rejected. Combining markets (UK + US + crypto) is the biggest improvement found: the 6 slots stay filled with whatever is trending. Crypto needs Jelly's OK."
   }
 }
