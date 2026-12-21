@@ -1,0 +1,21 @@
+A: current rules, half at 1.5R + trail EMA21, no 52w filter, no market filter (2021-2026, 1% risk, 0.1% commission)
+SHEL -3.38 11/28
+RR. +4.59 9/19
+BA. +1.05 15/34
+BARC +0.37 4/10
+STAN +1.99 7/12
+IAG +6.42 12/23
+ANTO -0.50 5/15
+GLEN +4.77 12/16
+AZN -3.69 6/19
+SVS -2.15 4/14
+JUP -1.33 3/11
+RKT +0.57 2/3
+ICG -1.08 10/22
+LAND -1.02 7/14
+BYIT -7.12 5/16
+GSK -1.09 6/15
+ULVR -1.48 3/9
+LGEN +2.15 11/17
+HSBA -2.75 13/32
+TSCO -0.69 8/19

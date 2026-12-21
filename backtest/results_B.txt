@@ -1,0 +1,21 @@
+B: half + trail, within 10% of 52w high (target max(swing high, 2R)), FTSE 250 above SMA 50
+SHEL -4.83 22/48
+RR. +8.43 29/46
+BA. -5.55 19/52
+BARC -5.53 14/37
+STAN -0.28 17/34
+IAG -4.23 13/30
+ANTO +7.23 15/28
+GLEN +1.66 24/45
+AZN -1.26 14/31
+SVS -6.09 9/25
+JUP +2.90 5/6
+RKT +3.34 8/17
+ICG +0.56 13/27
+LAND -4.69 11/25
+BYIT -2.36 6/18
+GSK +1.01 9/19
+ULVR -3.44 10/23
+LGEN -7.45 13/37
+HSBA -0.38 24/54
+TSCO +0.42 19/40

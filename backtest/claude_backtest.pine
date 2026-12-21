@@ -1,0 +1,92 @@
+//@version=6
+strategy("Claude backtest", overlay=true, initial_capital=100000, currency=currency.GBP, commission_type=strategy.commission.percent, commission_value=0.1, slippage=2, pyramiding=0)
+
+// ---- Settings (change these to compare versions) ----
+exitMode  = input.string("Half + trail", "Exit", options=["Fixed target", "Half + trail"])
+nearHigh  = input.bool(false, "Require within 10% of 52-week high")
+useMkt    = input.bool(false, "Market filter: FTSE 250 above SMA 50")
+minRR     = input.float(1.5, "Min R:R to target")
+riskPct   = input.float(1.0, "Risk % per trade")
+timeStop  = input.int(8, "Time stop (bars, 0 = off)")
+startDate = input.time(timestamp("2021-01-01"), "Start date")
+
+// ---- Indicators ----
+ema21  = ta.ema(close, 21)
+sma50  = ta.sma(close, 50)
+sma200 = ta.sma(close, 200)
+atr    = ta.atr(14)
+rsi    = ta.rsi(close, 14)
+hi52   = ta.highest(high, 252)
+mktUp  = request.security("FTSE:MCX", "D", close > ta.sma(close, 50), lookahead = barmerge.lookahead_off)
+
+// ---- Setup: uptrend, pullback to EMA 21, turn day ----
+trend  = close > sma200 and sma50 > sma50[10] and sma200 > sma200[20]
+pulled = ta.lowest(low, 3) <= ema21 * 1.01 and ta.lowest(rsi, 5) <= 55
+turn   = close > open and close > close[1]
+nearOk = not nearHigh or close >= hi52 * 0.9
+mktOk  = not useMkt or mktUp
+
+entryPx = high + syminfo.mintick
+stopPx  = ta.lowest(low, 5) - atr
+riskPx  = entryPx - stopPx
+swingHi = ta.highest(high, 60)
+target  = nearHigh ? math.max(swingHi, entryPx + 2 * riskPx) : swingHi
+rr      = riskPx > 0 ? (target - entryPx) / riskPx : 0.0
+
+setup = time >= startDate and trend and pulled and turn and nearOk and mktOk and rr >= minRR and riskPx > 0 and strategy.position_size == 0
+
+// ---- State ----
+var float pEntry  = na
+var float pStop   = na
+var float pTarget = na
+var int   pBars   = 0
+var int   tBars   = 0
+var bool  halfDone = false
+
+// reset state after a trade closes (before any new setup)
+if strategy.position_size == 0 and strategy.position_size[1] > 0
+    pEntry := na
+    halfDone := false
+
+if setup
+    pEntry  := entryPx
+    pStop   := stopPx
+    pTarget := target
+    pBars   := 3
+    halfDone := false
+    cf = syminfo.currency == "GBX" ? 0.01 : 1.0
+    q = math.floor(strategy.equity * riskPct / 100 / (riskPx * cf))
+    q := math.min(q, math.floor(strategy.equity * 0.5 / (entryPx * cf)))
+    if q > 0
+        strategy.entry("L", strategy.long, qty = q, stop = pEntry)
+else if strategy.position_size == 0 and pBars > 0
+    pBars -= 1
+    if pBars == 0
+        strategy.cancel("L")
+        pEntry := na
+
+inPos = strategy.position_size > 0
+if inPos
+    tBars += 1
+    if strategy.position_size < strategy.position_size[1]
+        halfDone := true
+else
+    tBars := 0
+
+// ---- Exits ----
+if not na(pEntry)
+    r = pEntry - pStop
+    if exitMode == "Fixed target"
+        strategy.exit("X", "L", stop = pStop, limit = pTarget)
+    else
+        be = halfDone ? math.max(pStop, strategy.position_avg_price) : pStop
+        if not halfDone
+            strategy.exit("H", "L", qty_percent = 50, limit = pEntry + 1.5 * r, stop = be)
+        strategy.exit("R", "L", stop = be)
+        if inPos and halfDone and close < ema21
+            strategy.close("L", comment = "trail")
+    if inPos and timeStop > 0 and tBars >= timeStop and not halfDone and close < pEntry + 0.5 * r
+        strategy.close("L", comment = "time")
+
+plot(ema21, "EMA 21", color.new(color.yellow, 40))
+plotshape(setup, "Turn day", shape.triangleup, location.belowbar, color.new(color.lime, 0), size = size.tiny)
