@@ -300,8 +300,8 @@
     },
     {
       "step": "23. Position limit",
-      "rule": "Max 6 open positions (4x leverage). If there are more signals than slots, take the ones with the highest volume vs average and the strongest close (near the day's high). UK and US positions count together.",
-      "why": "Backtest showed up to 10 open at once from just 20 stocks; the full FTSE universe will give more signals than cash"
+      "rule": "Max 6 open positions (4x leverage), UK and US together. If there are more signals than slots, pick in this order: 1) growth companies (revenue growth > 15% a year, or tech / health-tech), 2) highest volume vs average, 3) strongest close (near the day's high).",
+      "why": "Portfolio simulation 21 Dec: dull cyclical stocks gave ~1x with a 58% drawdown; growth stocks drove all the big years"
     }
   ],
   "setups": [
@@ -536,5 +536,39 @@
         "chance of 10x 20-40%"
       ]
     ]
+  },
+  "portfolio_sim": {
+    "note": "21 Dec 2026 - whole-portfolio simulation exactly as traded: breakout rules 20-23, 5% risk per trade compounding, max 6 positions, max 3.5x leverage, strongest-volume signals first, 0.3% costs, 2015-2026. Growth list picked with hindsight, so treat its numbers as an upper bound.",
+    "rows": [
+      [
+        "UK growth/volatile (16 stocks)",
+        "30x over 12 years (~+33%/yr), worst drawdown 29%, 58 trades, 45% win. Best years +137%, +123%, +105%"
+      ],
+      [
+        "US growth (19 famous movers - hindsight)",
+        "61x, worst drawdown 52%, 98 trades, 42% win; 2020 +196%, 2021 +296%, 2025 -35%"
+      ],
+      [
+        "US neutral (20 ordinary stocks: F, AA, CCL, MU, OXY...)",
+        "~1x, worst drawdown 58% - the strategy only works on stocks that trend"
+      ],
+      [
+        "Same growth list at 3% risk",
+        "16x, drawdown 44% - 5% risk gave ~4x more for only a bit more drawdown"
+      ],
+      [
+        "Revenue growth >15% filter",
+        "Neutral list: 2x, drawdown 14% (much safer). Growth list: 3x (cut the monster winners like GME 2021)"
+      ],
+      [
+        "Revenue >15% OR tech/health-tech",
+        "Neutral 2x / dd 36%; growth 5x / dd 48%"
+      ],
+      [
+        "Skip cyclical sectors",
+        "Neutral ~1x / dd 45%; growth at 3%: 10x vs 16x (also cut Tesla)"
+      ]
+    ],
+    "decision": "Keep 5% risk and no hard revenue/sector filter (the 10x years come from rare monster trends). Use growth as a PRIORITY when there are more signals than slots: 1) revenue growth >15% or tech/health-tech, 2) highest volume vs average, 3) strongest close."
   }
 }

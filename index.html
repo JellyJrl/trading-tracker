@@ -87,6 +87,9 @@
     </div>
   </div>
 
+  <h2>Portfolio simulation</h2>
+  <div class="panel" id="psim"></div>
+
   <h2>Backtests</h2>
   <div class="panel" id="backtests"></div>
 
@@ -215,6 +218,9 @@ function render(d) {
       <tr><th>Month</th><th>Target profit</th><th>Target balance</th><th></th></tr>
       ${d.goal_path.months.map(m => `<tr><td>${m.month}</td><td>$${m.target_profit.toLocaleString("en-GB")}</td><td>$${m.target_balance.toLocaleString("en-GB")}</td><td>${bal >= m.target_balance ? "✓" : ""}</td></tr>`).join("")}
     </table>`;
+  }
+  if (d.portfolio_sim) {
+    document.getElementById("psim").innerHTML = `<p class="note" style="margin:0 0 8px">${esc(d.portfolio_sim.note)}</p><table>${d.portfolio_sim.rows.map(r => `<tr><td class="sym" style="white-space:normal;max-width:300px">${esc(r[0])}</td><td class="note">${esc(r[1])}</td></tr>`).join("")}</table><p class="note" style="margin:10px 0 0"><b>Decision:</b> ${esc(d.portfolio_sim.decision)}</p>`;
   }
   if (d.backtests) {
     document.getElementById("backtests").innerHTML = `<table>${d.backtests.map(b => `<tr><td class="sym" style="white-space:normal;max-width:320px">${esc(b.name)}<br><span class="note">${esc(b.period)}</span></td><td class="note">${esc(b.result)}</td></tr>`).join("")}</table>` + (d.backtest_note ? `<p class="note" style="margin:10px 0 0">${esc(d.backtest_note)}</p>` : "");
