@@ -18,7 +18,7 @@ If the original chat is lost, give Claude this README (or the repo link) and say
 - Goal: net profit, with winners bigger than losers.
 
 **Tools in TradingView**
-- Claude's screener: https://www.tradingview.com/screener/yBvP4HdQ/ (filters are listed on the site). Always open it fresh each session.
+- Claude's screeners (21 Dec 2026): **claude US breakouts** https://www.tradingview.com/screener/yBvP4HdQ/ (was the old pullback screener) and **claude breakouts** (UK) https://www.tradingview.com/screener/Al2sbebg/. Always open them fresh each session.
 - Claude's second screener, **claude 52w highs**: https://www.tradingview.com/screener/Al2sbebg/ (pullbacks within 10% of the 52-week high, made 18 Dec 2026 with Jelly's OK). Check it each session too.
 - Claude's chart layout: **Claude** (MA ribbon EMA 21 / SMA 50 / 100 / 200, Pivots HL 5, RSI 14 with 55/40 bands, ATR 14, volume).
 - Jelly's chart layout: **Dad** (harmonic patterns, ABCD Projection, LuxAlgo tools). Use it to check ABCD / harmonic levels before placing an order. Do not edit Jelly's layouts, indicators or screeners (Momentum V3, uptrend, 20% / 1 Month V2); copy them if needed. Changing the ticker on Jelly's charts is fine.
@@ -47,3 +47,8 @@ Jelly allowed up to 5% risk per trade, graded by setup quality - see rule 19 on 
 
 ## Aggressive growth mode (21 Dec 2026)
 Jelly set the goal: $1M in a year, max 5% risk per trade. Findings: the breakout edge is in volatile stocks (ATR >= 3%); risk 5% compounding (rule 19); the paper account allows stock leverage of 1x/2x/4x (Account settings, currently 1x - only Jelly can approve changing it). More trades need a bigger universe (US stocks gave far more signals). See plan_to_1m in data.json.
+
+## Growth mode setup (21 Dec 2026, approved by Jelly)
+- Claude paper account stock leverage = 4x (Account settings). Up to 6 positions, 5% risk each on breakouts, total open risk max 30%.
+- Markets: UK + US. UK bars complete 16:30 UK, US bars at 21:00 UK; in an evening session use the last completed bar for US stocks.
+- Trailing stop: each session raise every breakout stop to 4 ATR below the highest close since entry (never lower it).

@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "account": {
     "name": "TradingView Paper Trading (Claude)",
     "currency": "USD",
     "start_date": "2026-11-29",
     "start_balance": 100000,
     "balance": 98417.99,
-    "risk_per_trade_pct": "1-5 (graded, rule 19)"
+    "risk_per_trade_pct": "5 on breakouts, 2 on TD9 (growth mode, 4x leverage)"
   },
   "goal": "UK (LSE) long-only swing trades placed after the close. Main goal: $1,000,000 by 1 Jan 2028 (Jelly's call). 2027 checkpoints: +20% (\u2248$118k), then +50% (\u2248$148k). About 50+ trades, every rule followed; never more than 10% below the account's high (if hit, pause and review). Risk per trade 1-5%, graded by setup quality (rule 19).",
   "trades": [
@@ -185,14 +185,10 @@
   "screener": {
     "url": "https://www.tradingview.com/screener/yBvP4HdQ/",
     "filters": [
-      "Index: FTSE 100 + FTSE 250",
-      "Common stock only",
-      "Price 0-10% above SMA 200",
-      "Price 0-10% above SMA 50",
-      "RSI(14) 40-55",
-      "1-week performance -5% to 0%",
-      "Average volume (10 day) above 500K",
-      "ATR % (14) above 2%"
+      "claude US breakouts: US common stock, avg volume (10D) > 500K",
+      "New 52-week high, price above SMA 50 and SMA 200",
+      "ATR(14) > 3% of price",
+      "Check by hand: volume >= 1.5x the 20-day average, SMA 50 rising, S&P 500 above its SMA 50. US daily bars complete at 21:00 UK - use the last completed bar"
     ]
   },
   "rules": [
@@ -283,17 +279,17 @@
     },
     {
       "step": "18. Holidays",
-      "rule": "No new entries from 22 Dec to 2 Jan, or in similar low-volume weeks. Open trades keep their stops.",
-      "why": "Thin markets mean wide spreads, random moves and swept stops"
+      "rule": "LIFTED 21 Dec 2026 for growth mode: the backtest traded straight through holidays and the volume rule (1.5x average) already filters thin-volume breakouts.",
+      "why": "Was: no entries 22 Dec - 2 Jan"
     },
     {
       "step": "19. Graded risk",
-      "rule": "Aggressive growth mode (Jelly, 21 Dec: aim $1M in a year; max 5% risk). Breakouts that meet rule 20 (incl. ATR >= 3%, market filter): risk 5% of the CURRENT account (compounding). TD9/MACD (rule 21): 2%. Position value can never exceed available cash (no margin), so usually 1-2 positions at a time; total open risk max 10%. Brake: if the account falls 25% below its high, halve risk (2.5%) until a new high - a drawdown that deep is a sign the edge may have changed.",
+      "rule": "Aggressive growth mode (Jelly, 21 Dec: aim $1M in a year; max 5% risk). Breakouts that meet rule 20 (incl. ATR >= 3%, market filter): risk 5% of the CURRENT account (compounding). TD9/MACD (rule 21): 2%. Account stock leverage set to 4x (Jelly approved 21 Dec): up to 6 positions at once, total open risk max 30%, total position value max 3.5x the account (keeps a margin buffer). Brake: if the account falls 25% below its high, halve risk (2.5%) until a new high - a drawdown that deep is a sign the edge may have changed.",
       "why": "5% is close to the growth-optimal (Kelly) bet for an edge of about +0.8R per trade; Jelly's cap is 5%. Expect big swings: losing streaks of 6-10 trades happen"
     },
     {
       "step": "20. NEW main strategy (from Jan 2027)",
-      "rule": "Breakout (stocks with ATR(14) at least 3% of price only): daily close above the prior 52-week high, volume at least 1.5x the 20-day average, price above a rising SMA 50, and the FTSE 250 above its SMA 50 (market filter). Buy stop just above the breakout day's high. Stop 2 ATR below entry. No target: trail the stop 4 ATR below the highest close, only moving it up. Replaces the pullback rules (4-5, 8, 13-14, 16).",
+      "rule": "Breakout (stocks with ATR(14) at least 3% of price only): daily close above the prior 52-week high, volume at least 1.5x the 20-day average, price above a rising SMA 50, and that market's index above its SMA 50 (FTSE 250 for UK, S&P 500 for US). Markets: UK (all LSE incl. AIM, primary listings only) + US (Jelly approved 21 Dec). Buy stop just above the breakout day's high. Stop 2 ATR below entry. No target: trail the stop 4 ATR below the highest close, only moving it up. Replaces the pullback rules (4-5, 8, 13-14, 16).",
       "why": "Backtest 21 Dec: +0.59R per trade on 20 large caps and +0.28R on 20 unseen FTSE 250 stocks; the pullback system had no edge"
     },
     {
@@ -308,7 +304,7 @@
     },
     {
       "step": "23. Position limit",
-      "rule": "Max 5 open positions (each breakout position is about 15-25% of the account at 1% risk, and there is no margin). If there are more signals than slots, take the ones with the highest volume vs average and the strongest close (near the day's high).",
+      "rule": "Max 6 open positions (4x leverage). If there are more signals than slots, take the ones with the highest volume vs average and the strongest close (near the day's high). UK and US positions count together.",
       "why": "Backtest showed up to 10 open at once from just 20 stocks; the full FTSE universe will give more signals than cash"
     }
   ],
@@ -327,13 +323,13 @@
     }
   ],
   "screener2": {
-    "name": "claude breakouts (main screener from Jan 2027)",
+    "name": "claude breakouts (UK)",
     "url": "https://www.tradingview.com/screener/Al2sbebg/",
     "filters": [
-      "FTSE 100 + FTSE 250, common stock, avg volume (10D) > 500K, ATR% > 2%",
-      "New 52-week high today",
-      "Price above SMA 50 and SMA 200",
-      "Check by hand: volume at least 1.5x the 20-day average, SMA 50 rising (the volume filter crashes the screener)"
+      "UK common stock (all LSE incl. AIM - skip 0xxx foreign secondary listings), avg volume (10D) > 500K",
+      "New 52-week high, price above SMA 50 and SMA 200",
+      "ATR(14) > 3% of price",
+      "Check by hand: volume >= 1.5x the 20-day average, SMA 50 rising, FTSE 250 above its SMA 50"
     ]
   },
   "goal_path": {
