@@ -1,0 +1,185 @@
+//@version=6
+indicator("Claude robust v6", overlay = false, dynamic_requests = true)
+
+startT  = input.time(timestamp("2015-01-01"), "Start")
+endT    = input.time(timestamp("2020-12-31"), "End")
+costPct = input.float(0.3, "Round-trip cost %")
+symList = input.string("LSE:RR.,LSE:BA.,LSE:BARC,LSE:STAN,LSE:IAG,LSE:ANTO,LSE:GLEN,LSE:AZN,LSE:SVS,LSE:JUP,LSE:RKT,LSE:ICG,LSE:LAND,LSE:BYIT,LSE:GSK,LSE:ULVR,LSE:LGEN,LSE:HSBA,LSE:TSCO,LSE:SHEL", "Symbols")
+
+// Final breakout rules: close > prior 52w high, volume >= 1.5x 20d avg, above rising SMA 50, FTSE 250 above SMA 50.
+// Buy stop above breakout-day high (3 days), stop 2 ATR, trail 4 ATR below highest close.
+f_bo(bool mktUp) =>
+    atr    = ta.atr(14)
+    sma50  = ta.sma(close, 50)
+    hi252  = ta.highest(high, 252)
+    volAvg = ta.sma(volume, 20)
+    var bool  pend = false
+    var float pLvl = na
+    var int   pLeft = 0
+    var float a = na
+    var float e = na
+    var float s = na
+    var float r = na
+    var float hc = na
+    var float R = 0.0
+    var int   N = 0
+    var int   W = 0
+    var float GW = 0.0
+    var float GL = 0.0
+    var float big = 0.0
+    bool done = false
+    live = time >= startT and time <= endT
+    if not na(e)
+        hc := math.max(hc, close)
+        float x = na
+        if low <= s
+            x := math.min(open, s)
+        else if close < hc - 4 * a or time > endT
+            x := close
+        if not na(x)
+            res = (x - e) / r - costPct / 100 * e / r
+            R += res
+            N += 1
+            W += res > 0 ? 1 : 0
+            GW += res > 0 ? res : 0
+            GL += res <= 0 ? res : 0
+            big := math.max(big, res)
+            e := na
+            done := true
+    else if pend and high >= pLvl
+        e := math.max(open, pLvl)
+        s := e - 2 * a
+        r := 2 * a
+        hc := e
+        pend := false
+        if low <= s
+            res = (s - e) / r - costPct / 100 * e / r
+            R += res
+            N += 1
+            GL += res
+            e := na
+            done := true
+    else if pend
+        pLeft -= 1
+        if pLeft <= 0
+            pend := false
+    if na(e) and not pend and not done and live and close > hi252[1] and volume > 1.5 * volAvg and close > sma50 and sma50 > sma50[10] and mktUp
+        pend := true
+        a := atr
+        pLvl := high + syminfo.mintick
+        pLeft := 3
+    [R, N, W, GW, GL, big]
+
+f_td(bool mktUp) =>
+    atr   = ta.atr(14)
+    ema21 = ta.ema(close, 21)
+    sma200 = ta.sma(close, 200)
+    low10 = ta.lowest(low, 10)
+    [m, sg, hh] = ta.macd(close, 12, 26, 9)
+    up = ta.crossover(m, sg)
+    var int td = 0
+    td := close < close[4] ? td + 1 : 0
+    ago = ta.barssince(td == 9)
+    var float p = na
+    var int   pn = 0
+    var float e = na
+    var float s = na
+    var float t = na
+    var float r = na
+    var int   b = 0
+    var float R = 0.0
+    var int   N = 0
+    var int   W = 0
+    bool done = false
+    live = time >= startT and time <= endT
+    if not na(e)
+        b += 1
+        float x = na
+        if low <= s
+            x := math.min(open, s)
+        else if high >= t
+            x := math.max(open, t)
+        else if b >= 15 or time > endT
+            x := close
+        if not na(x)
+            res = (x - e) / r - costPct / 100 * e / r
+            R += res
+            N += 1
+            W += res > 0 ? 1 : 0
+            e := na
+            done := true
+    else if not na(p)
+        if high >= p
+            e := math.max(open, p)
+            b := 0
+            r := e - s
+            t := e + 1.5 * r
+            p := na
+            if low <= s
+                res = (s - e) / r - costPct / 100 * e / r
+                R += res
+                N += 1
+                e := na
+                done := true
+        else
+            pn -= 1
+            if pn <= 0
+                p := na
+    if na(e) and na(p) and not done and live and ago <= 6 and up and close > ema21 and close > sma200 and mktUp
+        ee = high + syminfo.mintick
+        ss = low10 - 0.5 * atr
+        if ee > ss
+            p := ee
+            s := ss
+            pn := 3
+    [R, N, W]
+
+f_all() =>
+    mkt = request.security("FTSE:MCX", "D", close > ta.sma(close, 50), lookahead = barmerge.lookahead_off)
+    [r1, n1, w1, gw, gl, bg] = f_bo(mkt)
+    [r2, n2, w2] = f_td(mkt)
+    [r1, n1, w1, gw, gl, bg, r2, n2, w2]
+
+var syms = str.split(symList, ",")
+float[] tot = array.new_float(9, 0.0)
+float bigMax = 0.0
+for sym in syms
+    [x1, x2, x3, x4, x5, x6, x7, x8, x9] = request.security(sym, "D", f_all(), ignore_invalid_symbol = true, lookahead = barmerge.lookahead_off)
+    vals = array.from(x1, x2, x3, x4, x5, x6, x7, x8, x9)
+    for k = 0 to 8
+        array.set(tot, k, array.get(tot, k) + nz(array.get(vals, k)))
+    bigMax := math.max(bigMax, nz(x6))
+
+// portfolio-level drawdown and longest losing run (in R, combined breakout + TD)
+eq = array.get(tot, 0) + array.get(tot, 6)
+var float peak = 0.0
+var float maxDD = 0.0
+peak := math.max(peak, eq)
+maxDD := math.max(maxDD, peak - eq)
+// R made per calendar year
+var float yStart = 0.0
+var float[] yr = array.new_float(12, 0.0)
+yi = year - year(startT)
+if year != year[1]
+    yStart := eq[1]
+if yi >= 0 and yi < 12
+    array.set(yr, yi, eq - yStart)
+
+wN = array.get(tot, 2)
+lN = array.get(tot, 1) - wN
+plot(array.get(tot, 0), "BO total R")
+plot(array.get(tot, 1), "BO trades")
+plot(wN, "BO wins")
+plot(wN > 0 ? array.get(tot, 3) / wN : 0, "BO avg win R")
+plot(lN > 0 ? array.get(tot, 4) / lN : 0, "BO avg loss R")
+plot(bigMax, "BO biggest win R")
+plot(array.get(tot, 6), "TD total R")
+plot(array.get(tot, 7), "TD trades")
+plot(array.get(tot, 8), "TD wins")
+plot(maxDD, "max drawdown R")
+plot(array.get(yr, 0), "year1 R")
+plot(array.get(yr, 1), "year2 R")
+plot(array.get(yr, 2), "year3 R")
+plot(array.get(yr, 3), "year4 R")
+plot(array.get(yr, 4), "year5 R")
+plot(array.get(yr, 5), "year6 R")
