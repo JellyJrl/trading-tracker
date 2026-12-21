@@ -1,0 +1,121 @@
+//@version=6
+indicator("Claude robust v7", overlay = false, dynamic_requests = true)
+
+startT  = input.time(timestamp("2015-01-01"), "Start")
+endT    = input.time(timestamp("2020-12-31"), "End")
+costPct = input.float(0.3, "Round-trip cost %")
+symList = input.string("LSE:RR.,LSE:BA.,LSE:BARC,LSE:STAN,LSE:IAG,LSE:ANTO,LSE:GLEN,LSE:AZN,LSE:SVS,LSE:JUP,LSE:RKT,LSE:ICG,LSE:LAND,LSE:BYIT,LSE:GSK,LSE:ULVR,LSE:LGEN,LSE:HSBA,LSE:TSCO,LSE:SHEL", "Symbols")
+
+// Final breakout rules: close > prior 52w high, volume >= 1.5x 20d avg, above rising SMA 50, FTSE 250 above SMA 50.
+// Buy stop above breakout-day high (3 days), stop 2 ATR, trail 4 ATR below highest close.
+f_bo(bool mktUp, float minAtr, float maxAtr, bool pyr) =>
+    atr    = ta.atr(14)
+    sma50  = ta.sma(close, 50)
+    hi252  = ta.highest(high, 252)
+    volAvg = ta.sma(volume, 20)
+    atrPct = atr / close * 100
+    var bool  pend = false
+    var float pLvl = na
+    var int   pLeft = 0
+    var float a = na
+    var float e = na
+    var float e2 = na
+    var bool  added = false
+    var float s = na
+    var float r = na
+    var float hc = na
+    var float R = 0.0
+    var int   N = 0
+    var int   W = 0
+    var float GW = 0.0
+    var float GL = 0.0
+    var float big = 0.0
+    bool done = false
+    live = time >= startT and time <= endT
+    if not na(e)
+        hc := math.max(hc, close)
+        float x = na
+        if low <= s
+            x := math.min(open, s)
+        else if close < hc - 4 * a or time > endT
+            x := close
+        if not na(x)
+            res = (x - e) / r - costPct / 100 * e / r
+            if added
+                res += (x - e2) / r - costPct / 100 * e2 / r
+            R += res
+            N += 1
+            W += res > 0 ? 1 : 0
+            GW += res > 0 ? res : 0
+            GL += res <= 0 ? res : 0
+            big := math.max(big, res)
+            e := na
+            added := false
+            done := true
+        else if pyr and not added and high >= e + 2 * r
+            added := true
+            e2 := math.max(open, e + 2 * r)
+            s := math.max(s, e + r)
+    else if pend and high >= pLvl
+        e := math.max(open, pLvl)
+        s := e - 2 * a
+        r := 2 * a
+        hc := e
+        pend := false
+        added := false
+        if low <= s
+            res = (s - e) / r - costPct / 100 * e / r
+            R += res
+            N += 1
+            GL += res
+            e := na
+            done := true
+    else if pend
+        pLeft -= 1
+        if pLeft <= 0
+            pend := false
+    bandOk = (minAtr <= 0 or atrPct >= minAtr) and (maxAtr <= 0 or atrPct < maxAtr)
+    if na(e) and not pend and not done and live and close > hi252[1] and volume > 1.5 * volAvg and close > sma50 and sma50 > sma50[10] and mktUp and bandOk
+        pend := true
+        a := atr
+        pLvl := high + syminfo.mintick
+        pLeft := 3
+    [R, N, W, GW, GL, big]
+
+f_all() =>
+    mkt = request.security("FTSE:MCX", "D", close > ta.sma(close, 50), lookahead = barmerge.lookahead_off)
+    [r1, n1, w1, g1, l1, b1] = f_bo(mkt, 0.0, 0.0, false)
+    [r2, n2, w2, g2, l2, b2] = f_bo(mkt, 3.0, 0.0, false)
+    [r3, n3, w3, g3, l3, b3] = f_bo(mkt, 0.0, 3.0, false)
+    [r4, n4, w4, g4, l4, b4] = f_bo(mkt, 0.0, 0.0, true)
+    [r5, n5, w5, g5, l5, b5] = f_bo(mkt, 3.0, 0.0, true)
+    [r1, n1, w1, r2, n2, w2, r3, n3, w3, r4, n4, w4, r5, n5, w5, g5, l5, b5]
+
+var syms = str.split(symList, ",")
+float[] tot = array.new_float(18, 0.0)
+float bigMax = 0.0
+for sym in syms
+    [x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16, x17, x18] = request.security(sym, "D", f_all(), ignore_invalid_symbol = true, lookahead = barmerge.lookahead_off)
+    vals = array.from(x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16, x17, x18)
+    for k = 0 to 17
+        array.set(tot, k, array.get(tot, k) + nz(array.get(vals, k)))
+    bigMax := math.max(bigMax, nz(x18))
+
+plot(array.get(tot, 0), "base R")
+plot(array.get(tot, 1), "N")
+plot(array.get(tot, 2), "W")
+plot(array.get(tot, 3), "ATR>=3 R")
+plot(array.get(tot, 4), "N")
+plot(array.get(tot, 5), "W")
+plot(array.get(tot, 6), "ATR<3 R")
+plot(array.get(tot, 7), "N")
+plot(array.get(tot, 8), "W")
+plot(array.get(tot, 9), "pyramid R")
+plot(array.get(tot, 10), "N")
+plot(array.get(tot, 11), "W")
+plot(array.get(tot, 12), "ATR>=3+pyr R")
+plot(array.get(tot, 13), "N")
+plot(array.get(tot, 14), "W")
+plot(array.get(tot, 14) > 0 ? array.get(tot, 15) / array.get(tot, 14) : 0, "avg win R")
+plot(array.get(tot, 13) - array.get(tot, 14) > 0 ? array.get(tot, 16) / (array.get(tot, 13) - array.get(tot, 14)) : 0, "avg loss R")
+plot(bigMax, "biggest R")
