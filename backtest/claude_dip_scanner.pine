@@ -1,0 +1,84 @@
+//@version=6
+// Claude dip scanner - tonight's setups for the dip-buying plan, one batch of symbols at a time (tools/scan.js feeds the batches).
+// Setup on the last COMPLETED day: close above SMA 200, ATR(14) 3-10% of price, RSI(2) < 30, six-month gain >= 0, liquid.
+// The number of setups each day (last 250 days) is also reported, because the plan only trades when setups are at least 1.5x normal.
+indicator("Claude dip scanner", overlay = false, dynamic_requests = true, calc_bars_count = 5)
+
+symList = input.string("NASDAQ:NVDA,NASDAQ:AAPL,NYSE:KO", "Symbols")
+ctry    = input.string("US", "Country")
+minAtr  = input.float(3.0, "Min ATR %")
+maxAtr  = input.float(10.0, "Max ATR %")
+maxRsi  = input.float(30.0, "Max RSI(2)")
+minVal  = input.float(7.0, "Min daily value (10^x)")
+
+f_live() =>
+    closed = time_close <= timenow
+    atr    = ta.atr(14)
+    ap     = atr / close * 100
+    sma200 = ta.sma(close, 200)
+    rsi2   = ta.rsi(close, 2)
+    dv     = math.log10(math.max(ta.sma(volume, 20) * close, 1))
+    mom6   = (close / close[126] - 1) * 100
+    s      = syminfo.country == ctry and close > sma200 and ap >= minAtr and ap <= maxAtr and rsi2 < maxRsi and mom6 >= 0 and dv >= minVal
+    // last 250 completed days of yes/no packed into five 50-bit words, newest day = lowest bit of the first word
+    var float p0 = 0.0
+    var float p1 = 0.0
+    var float p2 = 0.0
+    var float p3 = 0.0
+    var float p4 = 0.0
+    B = math.pow(2, 49)
+    if closed
+        n0 = p0 * 2 + (s ? 1 : 0)
+        c0 = math.floor(n0 / B)
+        n1 = p1 * 2 + c0
+        c1 = math.floor(n1 / B)
+        n2 = p2 * 2 + c1
+        c2 = math.floor(n2 / B)
+        n3 = p3 * 2 + c2
+        c3 = math.floor(n3 / B)
+        n4 = p4 * 2 + c3
+        c4 = math.floor(n4 / B)
+        p0 := n0 - c0 * B
+        p1 := n1 - c1 * B
+        p2 := n2 - c2 * B
+        p3 := n3 - c3 * B
+        p4 := n4 - c4 * B
+    [closed ? (s ? 1 : 0) : (s[1] ? 1 : 0), closed ? close : close[1], closed ? atr : atr[1], closed ? rsi2 : rsi2[1], closed ? mom6 : mom6[1], closed ? dv : dv[1], closed ? time : time[1], close, p0, p1, p2, p3, p4]
+
+var syms = str.split(symList, ",")
+int[] cnt = array.new_int(245, 0)
+string sig = ""
+int nSig = 0
+int valid = 0
+float tRef = 0.0
+varip bool sent = false
+bool go = barstate.islast and not sent
+f_bits(int[] c, float word, int start) =>
+    float v = word
+    for k = 0 to 48
+        h = math.floor(v / 2)
+        if v - h * 2 > 0.5
+            array.set(c, start + k, array.get(c, start + k) + 1)
+        v := h
+for sym in syms
+    [g, c, a, r, m, d, t, now, p0, p1, p2, p3, p4] = request.security(sym, "D", f_live(), ignore_invalid_symbol = true, calc_bars_count = 520, lookahead = barmerge.lookahead_on)
+    if go and not na(c)
+        valid += 1
+        tRef := math.max(tRef, nz(t))
+        f_bits(cnt, nz(p0), 0)
+        f_bits(cnt, nz(p1), 49)
+        f_bits(cnt, nz(p2), 98)
+        f_bits(cnt, nz(p3), 147)
+        f_bits(cnt, nz(p4), 196)
+        if nz(g) > 0
+            nSig += 1
+            sig += sym + ":" + str.tostring(c, "#.####") + ":" + str.tostring(a, "#.####") + ":" + str.tostring(r, "#") + ":" + str.tostring(m, "#") + ":" + str.tostring(d, "#.#") + ":" + str.format_time(int(t), "yyyyMMdd", "UTC") + ":" + str.tostring(now, "#.####") + ";"
+if go
+    sent := true
+    string b = ""
+    for k = 0 to 244
+        b += (k > 0 ? "," : "") + str.tostring(array.get(cnt, k))
+    log.info("B|" + array.get(syms, 0) + "|" + b)
+    log.info("S|" + array.get(syms, 0) + "|" + sig)
+    log.info("END|" + array.get(syms, 0) + "|" + str.tostring(valid) + "|" + str.tostring(nSig) + "|" + str.format_time(int(tRef), "yyyyMMdd", "UTC"))
+plot(barstate.islast ? nSig : na, "setups")
