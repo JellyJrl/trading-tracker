@@ -1,0 +1,111 @@
+//@version=6
+// Fair test 5: the dip plan, unchanged, on any country's index members. Every order it would have placed, filled or not, goes to Pine Logs.
+// Setup at the close: above SMA 200, ATR >= 3% of price, RSI(2) < 30, higher than six months ago.
+// Order: buy limit 1 ATR below that close, next day only. Target +1 ATR, stop -3 ATR, sold at the open after 10 trading days.
+indicator("Claude fair test 5", overlay = false, dynamic_requests = true, calc_bars_count = 40)
+
+startT  = input.time(timestamp("2015-01-01"), "Start")
+endT    = input.time(timestamp("2020-12-31"), "End")
+ctry    = input.string("US", "Countries")
+minAtr  = input.float(3.0, "Min ATR %")
+symList = input.string("NASDAQ:AAPL,NASDAQ:NVDA", "Symbols")
+bars    = input.int(3600, "Bars of history")
+
+type Pos
+    float  e
+    float  a
+    int    b
+    int    t
+    string f
+    bool   x
+
+T0 = timestamp("UTC", 2003, 1, 1, 0, 0)
+i(float v) => str.tostring(math.round(nz(v)))
+day(int t) => math.floor((t + 14400000 - T0) / 86400000)   // calendar day of the session, the same number for every market
+
+f_exp() =>
+    var int tf = time
+    atr    = ta.atr(14)
+    ap     = atr / close * 100
+    sma200 = ta.sma(close, 200)
+    rsi2   = ta.rsi(close, 2)
+    volAvg = ta.sma(volume, 20)
+    mom6   = (close / close[126] - 1) * 100
+    has    = tf <= startT and str.contains(ctry, syminfo.country)
+    sig    = has and time >= startT and time <= endT and close > sma200 and ap >= minAtr and rsi2 < 30 and mom6 >= 0
+    var Pos[]  ps = array.new<Pos>()
+    var string out = ""
+    var int    nS = 0
+    var int    nF = 0
+    var bool   pend = false
+    var float  pl = na
+    var float  pa = na
+    var int    pt = na
+    var string pf = ""
+    int m = array.size(ps)
+    if m > 0
+        for j = m - 1 to 0
+            Pos p = array.get(ps, j)
+            float x = na
+            if p.x
+                x := open
+            else if low <= p.e - 3 * p.a
+                x := math.min(open, p.e - 3 * p.a)
+            else if high >= p.e + p.a
+                x := math.max(open, p.e + p.a)
+            else if bar_index - p.b >= 10
+                p.x := true
+            if not na(x)
+                out += p.f + ":" + i((x / p.e - 1) * 10000) + ":" + i(day(time) - p.t) + ";"
+                array.remove(ps, j)
+    if pend
+        pend := false
+        if low < pl
+            nF += 1
+            e = math.min(open, pl)
+            if low <= e - 3 * pa
+                out += pf + ":" + i(-3 * pa / e * 10000) + ":" + i(day(time) - pt) + ";"
+            else
+                array.push(ps, Pos.new(e, pa, bar_index, pt, pf, false))
+        else
+            out += pf + ";"
+    if sig
+        nS += 1
+        pend := true
+        pl := close - atr
+        pa := atr
+        pt := day(time)
+        pf := i(pt) + ":" + i(rsi2) + ":" + i(ap * 10) + ":" + i(mom6) + ":" + i(math.log10(math.max(volAvg * close, 1)) * 10)
+    string opn = ""
+    m := array.size(ps)
+    if m > 0
+        for j = 0 to m - 1
+            Pos p = array.get(ps, j)
+            opn += p.f + ":" + i((close / p.e - 1) * 10000) + ":" + i(day(time) - p.t) + ";"
+    [out, opn, nS, nF, has ? 1 : 0]
+
+var syms = str.split(symList, ",")
+int valid = 0
+int tS = 0
+int tF = 0
+int sq = 0
+string buf = ""
+bool lastB = barstate.islastconfirmedhistory
+for sym in syms
+    [x, y, nS, nF, ok] = request.security(sym, "D", f_exp(), ignore_invalid_symbol = true, calc_bars_count = bars)
+    if lastB
+        valid += nz(ok) > 0 ? 1 : 0
+        tS += nz(nS)
+        tF += nz(nF)
+        if nz(nS) > 0
+            buf += "~" + sym + "|" + x + (na(y) ? "" : y)
+            while str.length(buf) > 3400
+                log.info("T|" + array.get(syms, 0) + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
+                buf := str.substring(buf, 3400)
+                sq += 1
+if lastB
+    if str.length(buf) > 0
+        log.info("T|" + array.get(syms, 0) + "|" + str.tostring(sq) + "|" + buf)
+        sq += 1
+    log.info("END|" + str.tostring(year(startT)) + "|" + array.get(syms, 0) + "|" + str.tostring(valid) + "|" + str.tostring(tS) + "|" + str.tostring(tF) + "|" + str.tostring(sq))
+plot(lastB ? tF : na, "fills")
