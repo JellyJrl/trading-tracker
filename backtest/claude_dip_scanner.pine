@@ -1,6 +1,7 @@
 //@version=6
 // Claude dip scanner - tonight's setups for the dip-buying plan, one batch of symbols at a time (tools/scan.js feeds the batches).
 // Setup on the last COMPLETED day: close above SMA 200, ATR(14) 3-10% of price, RSI(2) < 30, six-month gain >= 0, liquid.
+// Set the last input to 1 when scanning shortly before the US close.
 // The number of setups each day (last 250 days) is also reported, because the plan only trades when setups are at least 1.5x normal.
 indicator("Claude dip scanner", overlay = false, dynamic_requests = true, calc_bars_count = 5)
 
@@ -10,9 +11,10 @@ minAtr  = input.float(3.0, "Min ATR %")
 maxAtr  = input.float(10.0, "Max ATR %")
 maxRsi  = input.float(30.0, "Max RSI(2)")
 minVal  = input.float(7.0, "Min daily value (10^x)")
+live    = input.int(0, "Use today's unfinished bar (1 = yes)", minval = 0, maxval = 1)
 
 f_live() =>
-    closed = time_close <= timenow
+    closed = time_close <= timenow or live == 1
     atr    = ta.atr(14)
     ap     = atr / close * 100
     sma200 = ta.sma(close, 200)
