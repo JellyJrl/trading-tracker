@@ -1,0 +1,54 @@
+//@version=6
+// Fair test 6: simple trend rules on whole markets (indexes, big coins), exported as daily returns so they can be combined with the dip plan.
+// The close decides, the change happens at the next open, and a cost is taken on every change. No leverage here; that is added afterwards.
+indicator("Claude fair test 6", overlay = false, dynamic_requests = true, calc_bars_count = 40)
+
+tag     = input.string("a", "Tag")
+symList = input.string("SP:SPX,NASDAQ:NDX", "Symbols")
+rule    = input.int(200, "Trend rule: SMA length (0 = always in, 2010 = 20-day high in, 10-day low out)")
+costPct = input.float(0.1, "Cost per change %")
+bars    = input.int(6500, "Bars of history")
+
+T0 = timestamp("UTC", 1990, 1, 1, 0, 0)
+f_ser() =>
+    sma = ta.sma(close, math.max(rule, 1))
+    h20 = ta.highest(high, 20)
+    l10 = ta.lowest(low, 10)
+    var int pos = 0
+    var string out = ""
+    var int last = 0
+    prev = pos
+    want = rule == 0 ? 1 : rule == 2010 ? (close[1] > h20[2] ? 1 : close[1] < l10[2] ? 0 : prev) : close[1] > sma[1] ? 1 : 0
+    now  = not na(close[1]) and (rule == 0 or rule == 2010 or not na(sma[1])) ? want : 0
+    float r = 0.0
+    if prev == 1 and now == 1
+        r := close / close[1] - 1
+    else if prev == 0 and now == 1
+        r := close / open - 1 - costPct / 100
+    else if prev == 1 and now == 0
+        r := open / close[1] - 1 - costPct / 100
+    pos := now
+    if prev == 1 or now == 1
+        dn = math.floor((time + 14400000 - T0) / 86400000)
+        out += str.tostring(dn - last) + ":" + str.tostring(math.round(r * 10000)) + ";"
+        last := dn
+    [out, pos]
+
+var syms = str.split(symList, ",")
+int sq = 0
+string buf = ""
+bool lastB = barstate.islastconfirmedhistory
+for sym in syms
+    [x, p] = request.security(sym, "D", f_ser(), ignore_invalid_symbol = true, calc_bars_count = bars)
+    if lastB
+        buf += "~" + sym + "|" + str.tostring(nz(p)) + "|" + (na(x) ? "" : x)
+        while str.length(buf) > 3400
+            log.info("T|" + tag + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
+            buf := str.substring(buf, 3400)
+            sq += 1
+if lastB
+    if str.length(buf) > 0
+        log.info("T|" + tag + "|" + str.tostring(sq) + "|" + buf)
+        sq += 1
+    log.info("END|" + tag + "|" + str.tostring(sq))
+plot(lastB ? sq : na, "pieces")
