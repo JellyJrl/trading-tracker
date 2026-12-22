@@ -13,10 +13,10 @@
     "since": "2026-12-22",
     "steps": [
       "Stock dips: each evening, count how many strong stocks are having a sharp dip. Only buy when a market (US or UK) has at least 1.5x its normal count, which means the whole market has sold off.",
-      "Take the 5 dipping stocks that have risen most over six months (at least +20%). Leave a buy order one average day's range (1 ATR) below the last close, for the next day only.",
+      "Take the 5 dipping stocks that have risen most over six months (at least +20%). Leave a buy order one average day's range (1 ATR) below the last close, which expires after the next trading day.",
       "Sell when it bounces one day's range. The stop sits three days' range below the entry. Sell after 10 trading days if neither is hit. Risk 5% of the account on each, never more than 8 at once.",
-      "Coins: while Bitcoin's daily close is above its 50-day average, hold 25% of the account in it, with a stop 10% under the entry. Same for Ether.",
-      "Gold: while gold's daily close is above its 200-day average, hold gold worth 100% of the account, with a stop 5% under the entry.",
+      "Coins: while Bitcoin is above its 50-day average at the evening check, hold 25% of the account in it, with a stop 10% under the entry. Same for Ether.",
+      "Gold: while gold is above its 200-day average at the evening check, hold gold worth 100% of the account, with a stop 5% under the entry.",
       "India would be a strong extra market for the stock dips, but the paper account refuses Indian stocks on delayed data. TradingView offers a free NSE real-time agreement, which may fix it."
     ],
     "why": "One stock dipping alone is usually bad news about that company, and buying it earned roughly nothing. When everything drops together, strong stocks tend to bounce within days. Coins and gold make their money at other times and use cash that would otherwise sit idle."
@@ -49,30 +49,30 @@
     "trends": [
       [
         "Bitcoin",
-        "44,989",
+        "46,837",
         "50-day",
         "58,935",
-        "-24%",
+        "-21%",
         "No position"
       ],
       [
         "Ether",
-        "1,485",
+        "1,521",
         "50-day",
         "1,722",
-        "-14%",
+        "-12%",
         "No position"
       ],
       [
         "Gold",
-        "3,618",
+        "3,599",
         "200-day",
         "4,280",
-        "-15%",
+        "-16%",
         "No position"
       ]
     ],
-    "note": "Setups must be at least 1.5x normal. A coin or gold is only held while its last daily close is above its average."
+    "note": "Setups must be at least 1.5x normal. A coin or gold is only held while its evening price is above its average."
   },
   "trades": [
     {
@@ -550,7 +550,7 @@
     },
     {
       "step": "4. Entry",
-      "rule": "Buy limit 1 ATR below the last close, good for the next trading day only.",
+      "rule": "Buy limit 1 ATR below the last close. Good till date: it expires by itself at the end of the next trading day.",
       "why": "Best depth at account level in every period. Shallower orders fill all at once on day one of a sell-off"
     },
     {
@@ -575,12 +575,12 @@
     },
     {
       "step": "9. Coins",
-      "rule": "Check the last daily close of Bitcoin and Ether (the two biggest coins each January; review on 1 Jan). Above its 50-day average: hold 25% of the account in that coin, sized when it is bought and not topped up. Below: sell at the next session. Stop 10% below the entry. After a stop, wait for a close below the average and then a fresh close above it.",
+      "rule": "At the evening check, compare the price of Bitcoin and Ether (the two biggest coins each January; review on 1 Jan) with its 50-day average. Above: hold 25% of the account in that coin, sized when it is bought and not topped up. Below: sell straight away. Stop 10% below the entry. After a stop, wait until it has been below the average at an evening check and is above it again.",
       "why": "Adds +24% a year on its own at times when the stock part is quiet. The stop cost almost nothing in the test. More than 25% per coin only made the drops deeper"
     },
     {
       "step": "10. Gold",
-      "rule": "Check gold's last daily close (TVC:GOLD). Above its 200-day average: hold OANDA:XAUUSD worth 100% of the account, sized when it is bought. Below: sell at the next session. Stop 5% below the entry, so 5% at risk. After a stop, wait for a close below the average and then a fresh close above it.",
+      "rule": "At the evening check, compare gold (TVC:GOLD) with its 200-day average. Above: hold OANDA:XAUUSD worth 100% of the account, sized when it is bought. Below: sell straight away. Stop 5% below the entry, so 5% at risk. After a stop, wait until it has been below the average at an evening check and is above it again.",
       "why": "Only needs 2% of the margin and moves differently from stocks. Lifted the plan from +30% to +37% a year in 2003-17 and helped in 2018-26 too"
     },
     {

@@ -234,7 +234,7 @@ function render(d) {
     <tr><th>Market</th><th class="num">Setups</th><th class="num">Normal</th><th class="num">Ratio</th><th>Decision</th></tr>
     ${d.market_check.rows.map(r => `<tr><td class="sym">${esc(r[0])}</td><td class="num">${esc(r[1])}</td><td class="num">${esc(r[2])}</td><td class="num">${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join("")}
   </table>${d.market_check.trends ? `<table>
-    <tr><th>Trend</th><th class="num">Close</th><th class="num">Average</th><th class="num">Gap</th><th>Decision</th></tr>
+    <tr><th>Trend</th><th class="num">Price</th><th class="num">Average</th><th class="num">Gap</th><th>Decision</th></tr>
     ${d.market_check.trends.map(r => `<tr><td class="sym">${esc(r[0])}</td><td class="num">${esc(r[1])}</td><td class="num">${esc(r[3])}</td><td class="num">${esc(r[4])}</td><td>${esc(r[5])}</td></tr>`).join("")}
   </table>` : ""}<p class="note pad" style="padding-top:10px">${fmtDate(d.market_check.date)}. ${esc(d.market_check.note)}</p>`;
   document.getElementById("scanner").innerHTML = list(d.scanner.points);
