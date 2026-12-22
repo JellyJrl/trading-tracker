@@ -43,6 +43,7 @@ A scheduled task runs this at 9:10pm UK every weekday, after the US close. Anyon
 - New stock orders are only for a market that traded today and has not opened again since. After a day with no trading (weekend, holiday) its orders are already in, so leave them alone.
 - Late start: once a market has opened again (UK 8:00, US 14:30, UK time) place no new stock orders there. Do the records and the trends as usual.
 - Never cancel a working buy order just because it is a day old. Orders carry their own expiry.
+- Never click the red SELL and blue BUY boxes at the top left of the chart. They trade instantly, with no ticket. Place orders only from the order ticket (Trade button, top right).
 
 **1. Catch up.** Read Positions, Orders, Order history and Trade history. Compare them with the Trading Log and record every fill, exit and expired order, with the P&L the account shows. Check that every open position still has its stop and target (coins and gold: stop only).
 
