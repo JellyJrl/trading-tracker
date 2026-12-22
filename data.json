@@ -26,7 +26,7 @@
     "rows": [
       [
         "US (S&P 1500)",
-        "43",
+        "42",
         "101",
         "0.4x",
         "No new orders"
@@ -482,6 +482,10 @@
       [
         "Months, 2018-2026",
         "68% made money. Typical month +4.6%, best +38%, worst -19%."
+      ],
+      [
+        "How often it trades",
+        "Stock orders go in on about two evenings a week, in bursts. Only about 1 in 8 fills, which still makes roughly 60 stock trades a year. The longest quiet spell since 2021 was six weeks."
       ],
       [
         "Each part alone, 2018-2026",

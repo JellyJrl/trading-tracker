@@ -6,7 +6,8 @@
 //   scanOrders(98417.99, 1.30)             account size in USD and GBPUSD -> the order tickets for US and UK
 //   scanOrders(98417.99, 1.30, 0.0108)     same with India added (give INRUSD). Only once the paper account accepts NSE stocks
 const zz = ms => new Promise(r => setTimeout(r, ms));
-window.scanIns = () => [...document.querySelectorAll('input')].filter(i => i.type !== 'checkbox' && i.offsetParent !== null);
+// only the boxes in the scanner's own settings window, never the order panel's price and share boxes
+window.scanIns = () => [...document.querySelectorAll('[data-name="indicator-properties-dialog"] input')].filter(i => i.type !== 'checkbox' && i.offsetParent !== null);
 window.scanPut = (inp, v) => { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; inp.focus(); set.call(inp, String(v)); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true })); inp.blur(); };
 // Pine logs vanish about a second after they appear, so record them the moment they are drawn.
 window.scanCap = new Map(); if (window.scanObs) window.scanObs.disconnect();
