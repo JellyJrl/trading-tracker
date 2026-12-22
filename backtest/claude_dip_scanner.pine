@@ -52,8 +52,8 @@ f_trend() =>
     closed = time_close <= timenow
     sma50  = ta.sma(close, 50)
     [closed ? close : close[1], closed ? sma50 : sma50[1], close]
-[btc, btcAvg, btcNow] = request.security("BITSTAMP:BTCUSD", "D", f_trend(), lookahead = barmerge.lookahead_on)
-[eth, ethAvg, ethNow] = request.security("BITSTAMP:ETHUSD", "D", f_trend(), lookahead = barmerge.lookahead_on)
+[btc, btcAvg, btcNow] = request.security("BITSTAMP:BTCUSD", "D", f_trend(), lookahead = barmerge.lookahead_on, calc_bars_count = 120)
+[eth, ethAvg, ethNow] = request.security("BITSTAMP:ETHUSD", "D", f_trend(), lookahead = barmerge.lookahead_on, calc_bars_count = 120)
 
 var syms = str.split(symList, ",")
 int[] cnt = array.new_int(245, 0)
