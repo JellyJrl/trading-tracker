@@ -11,7 +11,7 @@ endT    = input.time(timestamp("2020-12-31"), "End")
 mktSym  = input.string("SP:SPX", "Market filter symbol")
 ctry    = input.string("US", "Country")
 minAtr  = input.float(3.0, "Min ATR %")
-minMom  = input.float(20.0, "Min 6-month gain %")
+minMom  = input.float(0.0, "Min 6-month gain %")
 symList = input.string("NASDAQ:AAPL,NASDAQ:NVDA", "Symbols")
 bars    = input.int(3600, "Bars of history")
 depth   = input.float(1.0, "Limit depth (ATR)")
@@ -112,7 +112,7 @@ f_exp() =>
     if m > 0
         for j = 0 to m - 1
             opn += f_res(array.get(ps, j), close, time)
-    [out + opn, nS, nF, has ? 1 : 0]
+    [out, opn, nS, nF, has ? 1 : 0]
 
 var syms = str.split(symList, ",")
 int valid = 0
@@ -122,13 +122,13 @@ int sq = 0
 string buf = ""
 bool lastB = barstate.islastconfirmedhistory
 for sym in syms
-    [x, nS, nF, ok] = request.security(sym, "D", f_exp(), ignore_invalid_symbol = true, calc_bars_count = bars)
+    [x, y, nS, nF, ok] = request.security(sym, "D", f_exp(), ignore_invalid_symbol = true, calc_bars_count = bars)
     if lastB
         valid += nz(ok) > 0 ? 1 : 0
         tS += nz(nS)
         tF += nz(nF)
         if nz(nS) > 0
-            buf += "~" + sym + "|" + x
+            buf += "~" + sym + "|" + x + (na(y) ? "" : y)
             while str.length(buf) > 3400
                 log.info("T|" + array.get(syms, 0) + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
                 buf := str.substring(buf, 3400)
