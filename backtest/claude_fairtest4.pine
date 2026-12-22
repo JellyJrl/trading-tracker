@@ -1,0 +1,165 @@
+//@version=6
+// Fair test 4: the contest-winner style (fast movers, tight stops, let winners run) on index members AS THEY STOOD at the start date.
+// Results are in R (1R = the distance from entry to stop). Entries are buy stops; signal exits happen at the NEXT OPEN.
+// Same-day stops: mode 0 counts any touch of the stop on the entry day as a loss (harsh, the low may have come first);
+// mode 1 counts it only if the stock opened above the trigger or closed below the stop (kind). The truth lies between the two.
+indicator("Claude fair test 4", overlay = false, dynamic_requests = true, calc_bars_count = 40)
+
+startT  = input.time(timestamp("2015-01-01"), "Start")
+endT    = input.time(timestamp("2020-12-31"), "End")
+mktSym  = input.string("SP:SPX", "Market filter symbol")
+ctry    = input.string("US", "Country")
+opt     = input.float(3.0, "Min ATR %")
+costPct = input.float(0.3, "Round-trip cost %")
+symList = input.string("NASDAQ:AAPL,NASDAQ:NVDA", "Symbols")
+bars    = input.int(3600, "Bars of history")
+
+f_b(bool setup, float lvlIn, float dist, bool trail, int vd, int kind, bool ok) =>
+    var bool  pend = false
+    var int   left = 0
+    var float lvl = na
+    var float ds = na
+    var float e  = na
+    var float s0 = na
+    var int   b0 = na
+    var bool  xp = false
+    var float n = 0.0
+    var float w = 0.0
+    var float d = 0.0
+    var float s = 0.0
+    var float q = 0.0
+    float x = na
+    if not na(e)
+        if xp
+            x := open
+        else if low <= s0
+            x := math.min(open, s0)
+        else if trail
+            xp := true
+    else if pend
+        left -= 1
+        if high >= lvl
+            e := math.max(open, lvl)
+            s0 := e - ds
+            b0 := bar_index
+            pend := false
+            if low <= s0 and (kind == 0 or open >= lvl or close <= s0)
+                x := s0
+            else if trail
+                xp := true
+        else if left <= 0
+            pend := false
+    if not na(x)
+        r = math.min((x - e) / ds, 20) - costPct / 100 * e / ds   // single gains capped at 20R
+        n += 1
+        w += r > 0 ? 1 : 0
+        d += bar_index - b0
+        s += r
+        q += r * r
+        e := na
+        xp := false
+    if na(e) and not pend and ok and setup
+        pend := true
+        left := vd
+        lvl := lvlIn + syminfo.mintick
+        ds := dist
+    u = na(e) ? 0.0 : math.min((close - e) / ds, 20) - costPct / 100 * e / ds
+    [(n + (na(e) ? 0 : 1)) * 1e9 + (w + (u > 0 ? 1 : 0)) * 1e5 + d, s + u, q + u * u]
+
+f_all() =>
+    mk50 = request.security(mktSym, "D", close > ta.sma(close, 50), lookahead = barmerge.lookahead_off)
+    var int tf = time
+    has    = tf <= startT and syminfo.country == ctry
+    ok     = has and time >= startT and time <= endT
+    atr    = ta.atr(14)
+    ap     = atr / close * 100
+    sma10  = ta.sma(close, 10)
+    sma20  = ta.sma(close, 20)
+    sma50  = ta.sma(close, 50)
+    volAvg = ta.sma(volume, 20)
+    hi5    = ta.highest(high, 5)
+    lo5    = ta.lowest(low, 5)
+    hi10   = ta.highest(high, 10)
+    lo10   = ta.lowest(low, 10)
+    hi252  = ta.highest(high, 252)
+    mom1   = (close / close[21] - 1) * 100
+    mom3   = (close / close[63] - 1) * 100
+    mom6   = (close / close[126] - 1) * 100
+    up50   = close > sma20 and sma20 > sma50
+    rng    = (hi10 - lo10) / atr
+    rng5   = (hi5 - lo5) / atr
+    T3     = mom3 >= 30 and ap >= opt and up50 and rng <= 3.2
+    EP     = open >= close[1] * 1.08 and volume >= 3 * volAvg and close >= open
+    [p0, s0, q0] = f_b(T3, hi10, 1.0 * atr, close < sma20, 3, 0, ok)   // base: 3m>=30%, tight 10d, 1 ATR stop, trail SMA20
+    [p1, s1, q1] = f_b(T3, hi10, 1.0 * atr, close < sma10, 3, 0, ok)   // trail SMA10
+    [p2, s2, q2] = f_b(T3, hi10, 1.0 * atr, close < sma50, 3, 0, ok)   // trail SMA50
+    [p3, s3, q3] = f_b(T3, hi10, 1.0 * atr, close < sma20, 3, 1, ok)   // same-day stop judged by the close
+    [p4, s4, q4] = f_b(T3, hi10, 0.5 * atr, close < sma20, 3, 0, ok)   // 0.5 ATR stop
+    [p5, s5, q5] = f_b(T3, hi10, 0.5 * atr, close < sma20, 3, 1, ok)   // 0.5 ATR stop, judged by the close
+    [p6, s6, q6] = f_b(T3, hi10, 1.5 * atr, close < sma20, 3, 0, ok)   // 1.5 ATR stop
+    [p7, s7, q7] = f_b(T3, hi10, 2.0 * atr, close < sma20, 3, 0, ok)   // 2 ATR stop
+    [p8, s8, q8] = f_b(T3 and rng <= 2.2, hi10, 1.0 * atr, close < sma20, 3, 0, ok)   // very tight base (2 ATR)
+    [p9, s9, q9] = f_b(T3 and mom3 >= 60, hi10, 1.0 * atr, close < sma20, 3, 0, ok)   // 3m>=60%
+    [p10, s10, q10] = f_b(T3 and mom6 >= 100, hi10, 1.0 * atr, close < sma20, 3, 0, ok)   // 6m>=100%
+    [p11, s11, q11] = f_b(T3 and ap >= 4, hi10, 1.0 * atr, close < sma20, 3, 0, ok)   // ATR>=4%
+    [p12, s12, q12] = f_b(T3 and mk50, hi10, 1.0 * atr, close < sma20, 3, 0, ok)   // market above SMA50
+    [p13, s13, q13] = f_b(T3 and mk50, hi10, 1.0 * atr, close < sma50, 3, 0, ok)   // market above SMA50, trail SMA50
+    [p14, s14, q14] = f_b(T3 and hi10 >= hi252, hi10, 1.0 * atr, close < sma20, 3, 0, ok)   // base at the 52w high
+    [p15, s15, q15] = f_b(mom1 >= 25 and ap >= 3 and up50 and rng5 <= 2.2, hi5, 1.0 * atr, close < sma10, 3, 0, ok)   // 1m>=25%, 5d flag, trail SMA10
+    [p16, s16, q16] = f_b(mom3 >= 30 and ap >= 3 and up50 and low <= sma20 * 1.01 and close > sma20, high, 1.0 * atr, close < sma20, 3, 0, ok)   // pullback to SMA20 then turn up
+    [p17, s17, q17] = f_b(EP, high, math.max(high - low, 0.5 * atr), close < sma20, 5, 0, ok)   // news gap 8%+ 3x vol: buy break of gap day high, stop at its low, trail SMA20
+    [p18, s18, q18] = f_b(EP, high, math.max(high - low, 0.5 * atr), close < sma50, 5, 0, ok)   // news gap: trail SMA50
+    [p19, s19, q19] = f_b(EP and mom3[1] <= 10, high, math.max(high - low, 0.5 * atr), close < sma50, 5, 0, ok)   // news gap on a neglected stock (3m<=10% before)
+    [p20, s20, q20] = f_b(EP, high, 1.0 * atr, close < sma50, 5, 0, ok)   // news gap: 1 ATR stop, trail SMA50
+    [p21, s21, q21] = f_b(EP and mk50, high, math.max(high - low, 0.5 * atr), close < sma50, 5, 0, ok)   // news gap, market above SMA50
+    [p22, s22, q22] = f_b(EP and open >= close[1] * 1.15, high, math.max(high - low, 0.5 * atr), close < sma50, 5, 0, ok)   // news gap 15%+
+    [has ? 1 : 0, p0, s0, q0, p1, s1, q1, p2, s2, q2, p3, s3, q3, p4, s4, q4, p5, s5, q5, p6, s6, q6, p7, s7, q7, p8, s8, q8, p9, s9, q9, p10, s10, q10, p11, s11, q11, p12, s12, q12, p13, s13, q13, p14, s14, q14, p15, s15, q15, p16, s16, q16, p17, s17, q17, p18, s18, q18, p19, s19, q19, p20, s20, q20, p21, s21, q21, p22, s22, q22]
+
+var syms = str.split(symList, ",")
+int NV = 23
+float[] tot = array.new_float(NV * 5, 0.0)
+int valid = 0
+f_add(float[] t, int k, float p, float s, float q) =>
+    pp = nz(p)
+    nn = math.floor(pp / 1e9)
+    ww = math.floor((pp - nn * 1e9) / 1e5)
+    dd = pp - nn * 1e9 - ww * 1e5
+    array.set(t, k * 5, array.get(t, k * 5) + nn)
+    array.set(t, k * 5 + 1, array.get(t, k * 5 + 1) + ww)
+    array.set(t, k * 5 + 2, array.get(t, k * 5 + 2) + dd)
+    array.set(t, k * 5 + 3, array.get(t, k * 5 + 3) + nz(s))
+    array.set(t, k * 5 + 4, array.get(t, k * 5 + 4) + nz(q))
+bool lastB = barstate.islastconfirmedhistory
+for sym in syms
+    [okv, p0, s0, q0, p1, s1, q1, p2, s2, q2, p3, s3, q3, p4, s4, q4, p5, s5, q5, p6, s6, q6, p7, s7, q7, p8, s8, q8, p9, s9, q9, p10, s10, q10, p11, s11, q11, p12, s12, q12, p13, s13, q13, p14, s14, q14, p15, s15, q15, p16, s16, q16, p17, s17, q17, p18, s18, q18, p19, s19, q19, p20, s20, q20, p21, s21, q21, p22, s22, q22] = request.security(sym, "D", f_all(), ignore_invalid_symbol = true, calc_bars_count = bars)
+    if lastB
+        valid += nz(okv) > 0 ? 1 : 0
+        f_add(tot, 0, p0, s0, q0)
+        f_add(tot, 1, p1, s1, q1)
+        f_add(tot, 2, p2, s2, q2)
+        f_add(tot, 3, p3, s3, q3)
+        f_add(tot, 4, p4, s4, q4)
+        f_add(tot, 5, p5, s5, q5)
+        f_add(tot, 6, p6, s6, q6)
+        f_add(tot, 7, p7, s7, q7)
+        f_add(tot, 8, p8, s8, q8)
+        f_add(tot, 9, p9, s9, q9)
+        f_add(tot, 10, p10, s10, q10)
+        f_add(tot, 11, p11, s11, q11)
+        f_add(tot, 12, p12, s12, q12)
+        f_add(tot, 13, p13, s13, q13)
+        f_add(tot, 14, p14, s14, q14)
+        f_add(tot, 15, p15, s15, q15)
+        f_add(tot, 16, p16, s16, q16)
+        f_add(tot, 17, p17, s17, q17)
+        f_add(tot, 18, p18, s18, q18)
+        f_add(tot, 19, p19, s19, q19)
+        f_add(tot, 20, p20, s20, q20)
+        f_add(tot, 21, p21, s21, q21)
+        f_add(tot, 22, p22, s22, q22)
+if lastB
+    string o = ""
+    for k = 0 to NV - 1
+        o += "|" + str.tostring(array.get(tot, k * 5)) + "," + str.tostring(array.get(tot, k * 5 + 1)) + "," + str.tostring(array.get(tot, k * 5 + 2)) + "," + str.tostring(array.get(tot, k * 5 + 3), "#.##") + "," + str.tostring(array.get(tot, k * 5 + 4), "#.#")
+    log.info("END|" + str.tostring(year(startT)) + "|" + array.get(syms, 0) + "|" + str.tostring(valid) + o)
+plot(lastB ? valid : na, "valid symbols")
