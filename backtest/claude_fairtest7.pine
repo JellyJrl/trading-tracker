@@ -1,0 +1,135 @@
+//@version=6
+// Fair test 7: the dip plan with three buy depths side by side (limit at the close, 0.5 ATR lower, 1 ATR lower), next day only.
+// Each fill: target +1 ATR, stop -3 ATR, sold at the open after 10 trading days. Every order goes to Pine Logs ("x" = not filled).
+indicator("Claude fair test 7", overlay = false, dynamic_requests = true, calc_bars_count = 40)
+
+startT  = input.time(timestamp("2015-01-01"), "Start")
+endT    = input.time(timestamp("2020-12-31"), "End")
+ctry    = input.string("US", "Countries")
+minAtr  = input.float(3.0, "Min ATR %")
+symList = input.string("NASDAQ:AAPL,NASDAQ:NVDA", "Symbols")
+bars    = input.int(3600, "Bars of history")
+
+type Sig
+    string  f
+    int     t
+    int     b
+    float   a
+    float[] e
+    float[] r
+    float[] d
+    bool[]  x
+    int     left
+
+T0 = timestamp("UTC", 2003, 1, 1, 0, 0)
+i(float v) => str.tostring(math.round(nz(v)))
+day(int t) => math.floor((t + 14400000 - T0) / 86400000)
+f_out(Sig s, float c, int now) =>
+    string o = s.f
+    for k = 0 to 2
+        if na(array.get(s.e, k))
+            o += ":x"
+        else
+            rr = array.get(s.r, k)
+            o += ":" + i(na(rr) ? (c / array.get(s.e, k) - 1) * 10000 : rr) + "/" + i(na(rr) ? now - s.t : array.get(s.d, k))
+    o + ";"
+
+f_exp() =>
+    var int tf = time
+    atr    = ta.atr(14)
+    ap     = atr / close * 100
+    sma200 = ta.sma(close, 200)
+    rsi2   = ta.rsi(close, 2)
+    volAvg = ta.sma(volume, 20)
+    mom6   = (close / close[126] - 1) * 100
+    has    = tf <= startT and str.contains(ctry, syminfo.country)
+    sig    = has and time >= startT and time <= endT and close > sma200 and ap >= minAtr and rsi2 < 30 and mom6 >= 0
+    var Sig[]  ss = array.new<Sig>()
+    var string out = ""
+    var int    nS = 0
+    var int    nF = 0
+    var bool   pend = false
+    var float  pc = na
+    var float  pa = na
+    var int    pt = na
+    var string pf = ""
+    int m = array.size(ss)
+    if m > 0
+        for j = m - 1 to 0
+            Sig s = array.get(ss, j)
+            for k = 0 to 2
+                e = array.get(s.e, k)
+                if not na(e) and na(array.get(s.r, k))
+                    float x = na
+                    if array.get(s.x, k)
+                        x := open
+                    else if low <= e - 3 * s.a
+                        x := math.min(open, e - 3 * s.a)
+                    else if high >= e + s.a
+                        x := math.max(open, e + s.a)
+                    else if bar_index - s.b >= 10
+                        array.set(s.x, k, true)
+                    if not na(x)
+                        array.set(s.r, k, (x / e - 1) * 10000)
+                        array.set(s.d, k, day(time) - s.t)
+                        s.left -= 1
+            if s.left <= 0
+                out += f_out(s, close, day(time))
+                array.remove(ss, j)
+    if pend
+        pend := false
+        Sig s = Sig.new(pf, pt, bar_index, pa, array.new<float>(3, na), array.new<float>(3, na), array.new<float>(3, na), array.new<bool>(3, false), 0)
+        for k = 0 to 2
+            pl = pc - 0.5 * k * pa
+            if low < pl
+                e = math.min(open, pl)
+                array.set(s.e, k, e)
+                if low <= e - 3 * pa
+                    array.set(s.r, k, -3 * pa / e * 10000)
+                    array.set(s.d, k, day(time) - pt)
+                else
+                    s.left += 1
+        nF += na(array.get(s.e, 2)) ? 0 : 1
+        if s.left > 0
+            array.push(ss, s)
+        else
+            out += f_out(s, close, day(time))
+    if sig
+        nS += 1
+        pend := true
+        pc := close
+        pa := atr
+        pt := day(time)
+        pf := i(pt) + ":" + i(rsi2) + ":" + i(ap * 10) + ":" + i(mom6) + ":" + i(math.log10(math.max(volAvg * close, 1)) * 10)
+    string opn = ""
+    m := array.size(ss)
+    if m > 0
+        for j = 0 to m - 1
+            opn += f_out(array.get(ss, j), close, day(time))
+    [out, opn, nS, nF, has ? 1 : 0]
+
+var syms = str.split(symList, ",")
+int valid = 0
+int tS = 0
+int tF = 0
+int sq = 0
+string buf = ""
+bool lastB = barstate.islastconfirmedhistory
+for sym in syms
+    [x, y, nS, nF, ok] = request.security(sym, "D", f_exp(), ignore_invalid_symbol = true, calc_bars_count = bars)
+    if lastB
+        valid += nz(ok) > 0 ? 1 : 0
+        tS += nz(nS)
+        tF += nz(nF)
+        if nz(nS) > 0
+            buf += "~" + sym + "|" + x + (na(y) ? "" : y)
+            while str.length(buf) > 3400
+                log.info("T|" + array.get(syms, 0) + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
+                buf := str.substring(buf, 3400)
+                sq += 1
+if lastB
+    if str.length(buf) > 0
+        log.info("T|" + array.get(syms, 0) + "|" + str.tostring(sq) + "|" + buf)
+        sq += 1
+    log.info("END|" + str.tostring(year(startT)) + "|" + array.get(syms, 0) + "|" + str.tostring(valid) + "|" + str.tostring(tS) + "|" + str.tostring(tF) + "|" + str.tostring(sq))
+plot(lastB ? tF : na, "fills")
