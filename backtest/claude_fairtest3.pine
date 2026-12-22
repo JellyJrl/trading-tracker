@@ -1,0 +1,141 @@
+//@version=6
+// Fair test 3: every order the dip-buying plan would have placed, filled or not, written to Pine Logs
+// so the whole account can be simulated order by order (slots, risk caps, leverage, crash days when everything fills).
+// Setup at the close: above SMA 200, ATR >= 3% of price, RSI(2) < 30, six-month gain >= the input.
+// Order: buy limit 1 ATR below that close, good for the next day only. Stop 3 ATR below the fill, 10-day time limit.
+// Four exits are recorded for each fill: +1 ATR target, close above SMA 5 (sell next open), +1.5 ATR target, +2 ATR target.
+indicator("Claude fair test 3", overlay = false, dynamic_requests = true, calc_bars_count = 40)
+
+startT  = input.time(timestamp("2015-01-01"), "Start")
+endT    = input.time(timestamp("2020-12-31"), "End")
+mktSym  = input.string("SP:SPX", "Market filter symbol")
+ctry    = input.string("US", "Country")
+minAtr  = input.float(3.0, "Min ATR %")
+minMom  = input.float(20.0, "Min 6-month gain %")
+symList = input.string("NASDAQ:AAPL,NASDAQ:NVDA", "Symbols")
+bars    = input.int(3600, "Bars of history")
+depth   = input.float(1.0, "Limit depth (ATR)")
+
+type Pos
+    float   e
+    float   a
+    int     b
+    int     t
+    string  f
+    float[] r
+    float[] d
+    bool[]  x
+
+i(float v) => str.tostring(math.round(nz(v)))
+
+f_res(Pos p, float c, int now) =>
+    string o = p.f
+    for k = 0 to 3
+        rr = array.get(p.r, k)
+        dd = array.get(p.d, k)
+        o += ":" + i(na(rr) ? (c / p.e - 1) * 10000 : rr) + ":" + i(na(dd) ? (now - p.t) / 86400000 : dd)
+    o + ";"
+
+f_exp() =>
+    [mk50, mk200] = request.security(mktSym, "D", [close > ta.sma(close, 50), close > ta.sma(close, 200)], lookahead = barmerge.lookahead_off)
+    var int tf = time
+    atr    = ta.atr(14)
+    ap     = atr / close * 100
+    sma5   = ta.sma(close, 5)
+    sma200 = ta.sma(close, 200)
+    rsi2   = ta.rsi(close, 2)
+    volAvg = ta.sma(volume, 20)
+    mom6   = (close / close[126] - 1) * 100
+    has    = tf <= startT and syminfo.country == ctry
+    sig    = has and time >= startT and time <= endT and close > sma200 and ap >= minAtr and rsi2 < 30 and mom6 >= minMom
+    var Pos[]  ps = array.new<Pos>()
+    var string out = ""
+    var int    nS = 0
+    var int    nF = 0
+    var bool   pend = false
+    var float  pl = na
+    var float  pa = na
+    var int    pt = na
+    var string pf = ""
+    int m = array.size(ps)
+    if m > 0
+        for j = m - 1 to 0
+            Pos p = array.get(ps, j)
+            st = p.e - 3 * p.a
+            bool all = true
+            for k = 0 to 3
+                if na(array.get(p.r, k))
+                    tg = k == 0 ? p.e + p.a : k == 2 ? p.e + 1.5 * p.a : k == 3 ? p.e + 2 * p.a : 1e12
+                    float x = na
+                    if array.get(p.x, k)
+                        x := open
+                    else if low <= st
+                        x := math.min(open, st)
+                    else if high >= tg
+                        x := math.max(open, tg)
+                    else if bar_index - p.b >= 10 or (k == 1 and close > sma5)
+                        array.set(p.x, k, true)
+                    if na(x)
+                        all := false
+                    else
+                        array.set(p.r, k, (x / p.e - 1) * 10000)
+                        array.set(p.d, k, (time - p.t) / 86400000)
+            if all
+                out += f_res(p, close, time)
+                array.remove(ps, j)
+    if pend
+        pend := false
+        if low < pl
+            nF += 1
+            e = math.min(open, pl)
+            Pos p = Pos.new(e, pa, bar_index, pt, pf, array.new<float>(4, na), array.new<float>(4, na), array.new<bool>(4, false))
+            if low <= e - 3 * pa
+                for k = 0 to 3
+                    array.set(p.r, k, -3 * pa / e * 10000)
+                    array.set(p.d, k, (time - pt) / 86400000)
+                out += f_res(p, close, time)
+            else
+                array.set(p.x, 1, close > sma5)
+                array.push(ps, p)
+        else
+            out += pf + ";"
+    if sig
+        nS += 1
+        pend := true
+        pl := close - depth * atr
+        pa := atr
+        pt := time
+        // signal day : RSI2 : ATR% x10 : 6-month gain % : log10(daily value) x10 : market flags (2 = above SMA 200, 1 = above SMA 50)
+        pf := i((time - timestamp(2003, 1, 1)) / 86400000) + ":" + i(rsi2) + ":" + i(ap * 10) + ":" + i(mom6) + ":" + i(math.log10(math.max(volAvg * close, 1)) * 10) + ":" + i((mk200 ? 2 : 0) + (mk50 ? 1 : 0))
+    string opn = ""
+    m := array.size(ps)
+    if m > 0
+        for j = 0 to m - 1
+            opn += f_res(array.get(ps, j), close, time)
+    [out + opn, nS, nF, has ? 1 : 0]
+
+var syms = str.split(symList, ",")
+int valid = 0
+int tS = 0
+int tF = 0
+int sq = 0
+string buf = ""
+bool lastB = barstate.islastconfirmedhistory
+for sym in syms
+    [x, nS, nF, ok] = request.security(sym, "D", f_exp(), ignore_invalid_symbol = true, calc_bars_count = bars)
+    if lastB
+        valid += nz(ok) > 0 ? 1 : 0
+        tS += nz(nS)
+        tF += nz(nF)
+        if nz(nS) > 0
+            buf += "~" + sym + "|" + x
+            while str.length(buf) > 3400
+                log.info("T|" + array.get(syms, 0) + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
+                buf := str.substring(buf, 3400)
+                sq += 1
+if lastB
+    if str.length(buf) > 0
+        log.info("T|" + array.get(syms, 0) + "|" + str.tostring(sq) + "|" + buf)
+        sq += 1
+    log.info("END|" + str.tostring(year(startT)) + "|" + array.get(syms, 0) + "|" + str.tostring(valid) + "|" + str.tostring(tS) + "|" + str.tostring(tF) + "|" + str.tostring(sq))
+plot(lastB ? tF : na, "fills")
