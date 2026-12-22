@@ -1,0 +1,144 @@
+//@version=6
+// Fair test of the breakout rules (rule 20) on lists nobody hand-picked:
+// index members AS THEY STOOD at the start date, including companies that later failed or were bought.
+// Three exits are compared from identical entries:
+//   mode 0 = sell at the same close that breaks the trail (what the old backtests assumed - not possible in an evening session)
+//   mode 1 = sell at the NEXT OPEN after a close below the trail
+//   mode 2 = resting trailing stop, raised each evening (the live plan)
+// Every trade of modes 1 and 2 is written to Pine Logs so the account can be simulated trade by trade.
+indicator("Claude fair test", overlay = false, dynamic_requests = true, precision = 2)
+
+startT  = input.time(timestamp("2015-01-01"), "Start")
+endT    = input.time(timestamp("2020-12-31"), "End")
+mktSym  = input.string("SP:SPX", "Market filter symbol")
+ctry    = input.string("US", "Country")
+minAtr  = input.float(3.0, "Min ATR %")
+costPct = input.float(0.3, "Round-trip cost %")
+symList = input.string("LSE:GAW,LSE:JET2", "Symbols")
+
+i(float v) => str.tostring(math.round(nz(v)))
+
+f_sim(int mode, bool mk, bool okS) =>
+    atr    = ta.atr(14)
+    sma50  = ta.sma(close, 50)
+    hi252  = ta.highest(high, 252)
+    volAvg = ta.sma(volume, 20)
+    mom    = nz(close / close[126] - 1) * 100
+    strg   = high > low ? (close - low) / (high - low) * 100 : 50.0
+    sig    = close > hi252[1] and volume > 1.5 * volAvg and close > sma50 and sma50 > sma50[10] and atr / close * 100 >= minAtr
+    live   = time >= startT and time <= endT
+    var bool   pend = false
+    var float  lvl = na
+    var int    left = 0
+    var float  a = na
+    var string feat = ""
+    var float  e = na
+    var float  s = na
+    var float  r = na
+    var float  hc = na
+    var int    t0 = na
+    var bool   exitP = false
+    var float  totR = 0.0
+    var int    n = 0
+    var int    w = 0
+    var string out = ""
+    bool  done = false
+    float x = na
+    if not na(e)
+        if exitP
+            x := open
+        else
+            st = mode == 2 ? math.max(s, hc - 4 * a) : s
+            if low <= st
+                x := math.min(open, st)
+            else
+                hc := math.max(hc, close)
+                if time > endT
+                    x := close
+                else if close < hc - 4 * a
+                    if mode == 0
+                        x := close
+                    if mode == 1
+                        exitP := true
+    else if pend and high >= lvl
+        e := math.max(open, lvl)
+        r := 2 * a
+        s := e - r
+        hc := math.max(e, close)
+        t0 := time
+        pend := false
+        if low <= s
+            x := s
+    else if pend
+        left := left - 1
+        if left <= 0
+            pend := false
+    if not na(x)
+        g   = (x - e) / r
+        res = g - costPct / 100 * e / r
+        totR := totR + res
+        n := n + 1
+        w := w + (res > 0 ? 1 : 0)
+        if mode > 0
+            // entry day : days held : gross R x100 : entry/risk x10 : features
+            out := out + i((t0 - timestamp(2015, 1, 1)) / 86400000) + ":" + i((time - t0) / 86400000) + ":" + i(g * 100) + ":" + i(e / r * 10) + feat + ";"
+        e := na
+        exitP := false
+        done := true
+    if na(e) and not pend and not done and live and okS and mk and sig
+        pend := true
+        a := atr
+        lvl := high + syminfo.mintick
+        left := 3
+        // volume ratio x10 : ATR% x10 : 6-month momentum % : close strength % : log10(daily value) x10 : % above old high x10
+        feat := ":" + i(volume / volAvg * 10) + ":" + i(atr / close * 1000) + ":" + i(mom) + ":" + i(strg) + ":" + i(math.log10(math.max(volAvg * close, 1)) * 10) + ":" + i((close / hi252[1] - 1) * 1000)
+    // a trade still open when a company's data ends is marked at its last price
+    openR = na(e) ? 0.0 : (close - e) / r - costPct / 100 * e / r
+    [totR + openR, n + (na(e) ? 0 : 1), w + (openR > 0 ? 1 : 0), out + (na(e) or mode == 0 ? "" : i((t0 - timestamp(2015, 1, 1)) / 86400000) + ":" + i((time - t0) / 86400000) + ":" + i((close - e) / r * 100) + ":" + i(e / r * 10) + feat + ";")]
+
+f_all() =>
+    mk = request.security(mktSym, "D", close > ta.sma(close, 50), lookahead = barmerge.lookahead_off)
+    var int tf = time
+    okS = tf <= startT and syminfo.country == ctry
+    [r0, n0, w0, x0] = f_sim(0, mk, okS)
+    [r1, n1, w1, x1] = f_sim(1, mk, okS)
+    [r2, n2, w2, x2] = f_sim(2, mk, okS)
+    [r0, n0, w0, r1, n1, w1, r2, n2, w2, x1, x2, okS ? 1 : 0]
+
+var syms = str.split(symList, ",")
+float[] tot = array.new_float(9, 0.0)
+int valid = 0
+string buf = ""
+bool lastB = barstate.islastconfirmedhistory
+if lastB
+    log.info("HDR|" + str.tostring(year(startT)) + "|" + array.get(syms, 0) + "|" + str.tostring(array.size(syms)))
+for sym in syms
+    [r0, n0, w0, r1, n1, w1, r2, n2, w2, x1, x2, ok] = request.security(sym, "D", f_all(), ignore_invalid_symbol = true, calc_bars_count = 3600)
+    if lastB
+        array.set(tot, 0, array.get(tot, 0) + nz(r0))
+        array.set(tot, 1, array.get(tot, 1) + nz(n0))
+        array.set(tot, 2, array.get(tot, 2) + nz(w0))
+        array.set(tot, 3, array.get(tot, 3) + nz(r1))
+        array.set(tot, 4, array.get(tot, 4) + nz(n1))
+        array.set(tot, 5, array.get(tot, 5) + nz(w1))
+        array.set(tot, 6, array.get(tot, 6) + nz(r2))
+        array.set(tot, 7, array.get(tot, 7) + nz(n2))
+        array.set(tot, 8, array.get(tot, 8) + nz(w2))
+        valid += nz(ok) > 0 ? 1 : 0
+        if nz(n1) + nz(n2) > 0
+            buf += "~" + sym + "|" + (na(x1) ? "" : x1) + "|" + (na(x2) ? "" : x2)
+            if str.length(buf) > 3000
+                log.info("TRD" + buf)
+                buf := ""
+if lastB
+    if str.length(buf) > 0
+        log.info("TRD" + buf)
+    log.info("END|" + str.tostring(year(startT)) + "|" + array.get(syms, 0) + "|" + str.tostring(valid) + "|" + str.tostring(array.get(tot, 0), "#.##") + "|" + str.tostring(array.get(tot, 1)) + "|" + str.tostring(array.get(tot, 2)) + "|" + str.tostring(array.get(tot, 3), "#.##") + "|" + str.tostring(array.get(tot, 4)) + "|" + str.tostring(array.get(tot, 5)) + "|" + str.tostring(array.get(tot, 6), "#.##") + "|" + str.tostring(array.get(tot, 7)) + "|" + str.tostring(array.get(tot, 8)))
+
+plot(lastB ? valid : na, "valid symbols")
+plot(lastB ? array.get(tot, 0) : na, "close-exit R")
+plot(lastB ? array.get(tot, 1) : na, "N")
+plot(lastB ? array.get(tot, 3) : na, "next-open R")
+plot(lastB ? array.get(tot, 4) : na, "N")
+plot(lastB ? array.get(tot, 6) : na, "resting-stop R")
+plot(lastB ? array.get(tot, 7) : na, "N")
