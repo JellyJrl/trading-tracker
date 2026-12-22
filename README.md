@@ -29,7 +29,7 @@ Jelly and Claude's paper trading test on TradingView. Live site: https://jellyjr
 4. Run `await scanLists()`, then `scanRun('US')` (about a minute) and `scanRun('GB')` (about 15 seconds). Read them with `scanShow('US')` and `scanShow('GB')`.
 5. `scanOrders(balance, GBPUSD)` prints the order tickets. It prints nothing on a quiet evening, which is most of them.
 6. Before the US close, set the scanner input "Use today's unfinished bar" to 1. Press Cancel on the settings afterwards so nothing is saved.
-7. Update the Trading Log sheet and `data.json` with the same facts.
+7. Update the Trading Log sheet and `data.json` with the same facts. Tabs: Trades (orders), Sessions (each evening's setup counts and decision), Rules, Fair test, Goal path. "Old rules and tests" is an archive.
 
 ## Testing
 
