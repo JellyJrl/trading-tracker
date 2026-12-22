@@ -1,6 +1,6 @@
 //@version=6
 // Claude dip scanner - tonight's setups for the dip-buying plan, one batch of symbols at a time (tools/scan.js feeds the batches).
-// It also reports whether Bitcoin and Ether closed above their 50-day average, which decides the crypto trend positions.
+// It also reports whether Bitcoin and Ether closed above their 50-day average and gold above its 200-day average, which decides the trend positions.
 // Setup on the last COMPLETED day: close above SMA 200, ATR(14) 3-10% of price, RSI(2) < 30, six-month gain >= 0, liquid.
 // Set the last input to 1 when scanning shortly before the US close.
 // The number of setups each day (last 250 days) is also reported, because the plan only trades when setups are at least 1.5x normal.
@@ -48,12 +48,13 @@ f_live() =>
         p4 := n4 - c4 * B
     [closed ? (s ? 1 : 0) : (s[1] ? 1 : 0), closed ? close : close[1], closed ? atr : atr[1], closed ? rsi2 : rsi2[1], closed ? mom6 : mom6[1], closed ? dv : dv[1], closed ? time : time[1], close, p0, p1, p2, p3, p4]
 
-f_trend() =>
+f_trend(simple int len) =>
     closed = time_close <= timenow
-    sma50  = ta.sma(close, 50)
-    [closed ? close : close[1], closed ? sma50 : sma50[1], close]
-[btc, btcAvg, btcNow] = request.security("BITSTAMP:BTCUSD", "D", f_trend(), lookahead = barmerge.lookahead_on, calc_bars_count = 120)
-[eth, ethAvg, ethNow] = request.security("BITSTAMP:ETHUSD", "D", f_trend(), lookahead = barmerge.lookahead_on, calc_bars_count = 120)
+    avg    = ta.sma(close, len)
+    [closed ? close : close[1], closed ? avg : avg[1], close]
+[btc, btcAvg, btcNow] = request.security("BITSTAMP:BTCUSD", "D", f_trend(50), lookahead = barmerge.lookahead_on, calc_bars_count = 120)
+[eth, ethAvg, ethNow] = request.security("BITSTAMP:ETHUSD", "D", f_trend(50), lookahead = barmerge.lookahead_on, calc_bars_count = 120)
+[au, auAvg, auNow] = request.security("TVC:GOLD", "D", f_trend(200), lookahead = barmerge.lookahead_on, calc_bars_count = 260)
 
 var syms = str.split(symList, ",")
 int[] cnt = array.new_int(245, 0)
@@ -90,6 +91,6 @@ if go
         b += (k > 0 ? "," : "") + str.tostring(array.get(cnt, k))
     log.info("B|" + array.get(syms, 0) + "|" + b)
     log.info("S|" + array.get(syms, 0) + "|" + sig)
-    log.info("C|" + str.tostring(btc, "#.##") + "|" + str.tostring(btcAvg, "#.##") + "|" + str.tostring(btcNow, "#.##") + "|" + str.tostring(eth, "#.##") + "|" + str.tostring(ethAvg, "#.##") + "|" + str.tostring(ethNow, "#.##"))
+    log.info("C|" + str.tostring(btc, "#.##") + "|" + str.tostring(btcAvg, "#.##") + "|" + str.tostring(btcNow, "#.##") + "|" + str.tostring(eth, "#.##") + "|" + str.tostring(ethAvg, "#.##") + "|" + str.tostring(ethNow, "#.##") + "|" + str.tostring(au, "#.##") + "|" + str.tostring(auAvg, "#.##") + "|" + str.tostring(auNow, "#.##"))
     log.info("END|" + array.get(syms, 0) + "|" + str.tostring(valid) + "|" + str.tostring(nSig) + "|" + str.format_time(int(tRef), "yyyyMMdd", "UTC"))
 plot(barstate.islast ? nSig : na, "setups")

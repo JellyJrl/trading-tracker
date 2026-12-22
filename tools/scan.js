@@ -2,7 +2,7 @@
 // Paste the whole file into the browser tool in one go, then:
 //   await scanLists()                      current S&P 1500, FTSE 350 and India (NSE) members, from Wikipedia
 //   scanRun('US'); scanRun('GB')           one at a time, about 60 s and 12 s; poll scanShow('US') and so on (scanRun('IN') takes 75 s)
-//   scanCrypto()                           Bitcoin and Ether against their 50-day averages
+//   scanTrends()                           Bitcoin and Ether against their 50-day averages, gold against its 200-day average
 //   scanOrders(98417.99, 1.30)             account size in USD and GBPUSD -> the order tickets for US and UK
 //   scanOrders(98417.99, 1.30, 0.0108)     same with India added (give INRUSD). Only once the paper account accepts NSE stocks
 const zz = ms => new Promise(r => setTimeout(r, ms));
@@ -39,7 +39,7 @@ window.scanRun = async ctry => {
   const past = r.days.slice(1).sort((a, b) => a - b); r.normal = Math.max(1, past[Math.floor(past.length / 2)]); r.breadth = +(r.days[0] / r.normal).toFixed(2); r.done = true;
 };
 window.scanShow = c => { const r = scanRes[c]; return { done: !!r.done, prog: r.prog + '/' + r.of, valid: r.valid, setups: r.days[0], normal: r.normal, breadth: r.breadth, last10: r.days.slice(0, 10).join(','), day: (r.sig[0] || {}).day, err: r.err }; };
-window.scanCrypto = () => { const c = [...scanCap.keys()].filter(x => x.startsWith('C|')).pop(); if (!c) return 'run a scan first'; const v = c.split('|').slice(1).map(Number); return ['BTC', 'ETH'].map((n, i) => { const [cl, av, now] = v.slice(i * 3, i * 3 + 3); return `${n} closed ${cl} vs 50-day average ${av}: ${cl > av ? 'ON - hold a position' : 'off - no position'} (${(100 * (cl / av - 1)).toFixed(1)}%), now ${now}`; }); };
+window.scanTrends = () => { const c = [...scanCap.keys()].filter(x => x.startsWith('C|')).pop(); if (!c) return 'run a scan first'; const v = c.split('|').slice(1).map(Number); return [['Bitcoin', 50], ['Ether', 50], ['Gold', 200]].map(([n, len], i) => { const [cl, av, now] = v.slice(i * 3, i * 3 + 3); return `${n} closed ${cl} vs ${len}-day average ${av}: ${cl > av ? 'ON - hold a position' : 'off - no position'} (${(100 * (cl / av - 1)).toFixed(1)}%), now ${now}`; }); };
 // the 5 strongest stocks from markets with at least 1.5x their normal number of setups; 5% of the account at risk on each
 window.scanOrders = (equity, gbpusd, inrusd, need = 1.5, risk = 0.05, max = 5) => Object.entries(scanRes).filter(([m, r]) => r.done && r.breadth >= need && (m !== 'IN' || inrusd)).map(([, r]) => r).flatMap(r => r.sig).filter(x => x.mom >= 20).sort((a, b) => b.mom - a.mom).slice(0, max).map(x => { const lim = x.close - x.atr, fx = x.mkt === 'GB' ? gbpusd / 100 : x.mkt === 'IN' ? inrusd : 1, sh = Math.floor(equity * risk / (3 * x.atr * fx)); return `${x.sym}: buy limit ${lim.toFixed(2)}, target ${x.close.toFixed(2)}, stop ${(lim - 3 * x.atr).toFixed(2)}, ${sh} shares (value $${Math.round(sh * lim * fx)}, risk $${Math.round(sh * 3 * x.atr * fx)}) | up ${x.mom}% in 6m, ATR ${(100 * x.atr / x.close).toFixed(1)}%, now ${x.now}`; });
 'scan ready';
