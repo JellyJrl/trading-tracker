@@ -50,6 +50,16 @@
   .why { color: var(--muted); font-size: 13px; }
   footer { margin-top: 40px; color: var(--muted); font-size: 12px; }
   .empty { padding: 16px; color: var(--muted); }
+  ol.plan { margin: 0; padding: 14px 18px 6px 38px; } ol.plan li { margin: 6px 0; }
+  .pad { padding: 0 18px 14px; margin: 0; }
+  .years { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; padding: 14px 16px; }
+  .years div { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; text-align: center; font-variant-numeric: tabular-nums; }
+  .years span { display: block; color: var(--muted); font-size: 12px; }
+  details.panel { padding: 0; } details.panel summary { cursor: pointer; padding: 14px 16px; color: var(--muted); }
+  h3 { font-size: 14px; margin: 0; padding: 14px 16px 4px; }
+  .grid2 > div { min-width: 0; }
+  details.panel { overflow-x: auto; }
+  .warn { color: var(--amber); padding: 0 16px 12px; margin: 0; }
 </style>
 </head>
 <body>
@@ -64,11 +74,28 @@
   <h2>Equity</h2>
   <div class="panel chart"><svg id="equity" viewBox="0 0 1000 220" preserveAspectRatio="none"></svg></div>
 
-  <h2>Path to $1M</h2>
-  <div class="panel scroll" id="goalpath"></div>
+  <h2>The plan</h2>
+  <div class="panel" id="plan"></div>
+
+  <div class="grid2">
+    <div>
+      <h2>Tonight's market check</h2>
+      <div class="panel scroll" id="check"></div>
+    </div>
+    <div>
+      <h2>Scanner</h2>
+      <div class="panel" id="scanner"></div>
+    </div>
+  </div>
 
   <h2>Open trades and working orders</h2>
   <div class="panel scroll" id="open"></div>
+
+  <h2>How the plan did over 24 years</h2>
+  <div class="panel scroll" id="fair"></div>
+
+  <h2>Path to $1M</h2>
+  <div class="panel scroll" id="goalpath"></div>
 
   <h2>Results by setup</h2>
   <div class="panel scroll" id="bysetup"></div>
@@ -76,25 +103,11 @@
   <h2>Trade history</h2>
   <div class="panel scroll" id="history"></div>
 
-  <div class="grid2">
-    <div>
-      <h2>Watchlist</h2>
-      <div class="panel" id="watchlist"></div>
-    </div>
-    <div>
-      <h2>Screener</h2>
-      <div class="panel" id="screener"></div>
-    </div>
-  </div>
-
-  <h2>Portfolio simulation</h2>
-  <div class="panel" id="psim"></div>
-
-  <h2>Backtests</h2>
-  <div class="panel" id="backtests"></div>
-
   <h2>Rules</h2>
   <div class="panel scroll" id="rules"></div>
+
+  <h2>Old tests</h2>
+  <details class="panel" id="old"></details>
 
   <footer>Paper trading on TradingView. Not financial advice. Data lives in <code>data.json</code>.</footer>
 </main>
@@ -107,6 +120,7 @@ const fmtMoney = (n, sign) => {
 };
 const fmtNum = n => (n === null || n === undefined) ? "-" : Number(n).toLocaleString("en-GB");
 const fmtDate = d => d ? new Date(d + "T00:00:00").toLocaleDateString("en-GB", {day: "numeric", month: "short"}) : "-";
+const px = (t, v) => (v === null || v === undefined || v === 0) ? "-" : t.ccy === "USD" ? "$" + Number(v).toLocaleString("en-GB", {maximumFractionDigits: 2}) : fmtNum(v) + "p";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const rr = t => (t.entry && t.stop && t.target) ? ((t.target - t.entry) / (t.entry - t.stop)).toFixed(2) : "-";
 const pillClass = s => s.startsWith("Closed") ? (s.includes("win") ? "win" : "loss") : s;
@@ -147,7 +161,7 @@ function render(d) {
   const span = Math.max(hi - lo, 1000);
   const step = [250, 500, 1000, 2500, 5000, 10000, 25000].find(s => span / s <= 4) || 50000;
   lo = Math.floor((lo - step / 2) / step) * step; hi = Math.ceil((hi + step / 2) / step) * step;
-  const W = 1000, H = 220, L = 70, R = 15, T = 15, B = 30;
+  const W = 1000, H = 220, L = 70, R = 30, T = 15, B = 30;
   const x = i => L + (pts.length === 1 ? 0 : i * (W - L - R) / (pts.length - 1));
   const y = v => T + (hi - v) * (H - T - B) / (hi - lo);
   let g = "";
@@ -173,7 +187,7 @@ function render(d) {
     ${open.map(t => `<tr>
       <td class="sym">${esc(t.symbol)}</td>
       <td><span class="pill ${pillClass(t.status)}">${esc(t.status)}</span></td>
-      <td class="num">${fmtNum(t.fill ?? t.entry)}p</td><td class="num">${fmtNum(t.stop)}p</td><td class="num">${fmtNum(t.target)}p</td>
+      <td class="num">${px(t, t.fill ?? t.entry)}</td><td class="num">${px(t, t.stop)}</td><td class="num">${px(t, t.target)}</td>
       <td class="num">${fmtNum(t.shares)}</td><td class="num">${fmtMoney(t.risk)}</td><td class="num">${rr(t)}</td>
       <td>${fmtDate(t.expires)}</td><td class="note">${esc(t.notes)}</td></tr>`).join("")}
   </table>` : `<div class="empty">Nothing open.</div>`;
@@ -185,8 +199,8 @@ function render(d) {
     ${hist.map(t => `<tr>
       <td>${fmtDate(t.placed)}</td><td class="sym">${esc(t.symbol)}</td><td class="note" style="min-width:0;white-space:nowrap">${esc(t.setup || "-")}</td>
       <td><span class="pill ${pillClass(t.status)}">${esc(t.status)}</span></td>
-      <td class="num">${t.entry ? fmtNum(t.entry) + "p" : "-"}</td><td class="num">${t.stop ? fmtNum(t.stop) + "p" : "-"}</td><td class="num">${t.target ? fmtNum(t.target) + "p" : "-"}</td>
-      <td class="num">${t.exit ? fmtNum(t.exit) + "p" : "-"}</td>
+      <td class="num">${px(t, t.entry)}</td><td class="num">${px(t, t.stop)}</td><td class="num">${px(t, t.target)}</td>
+      <td class="num">${px(t, t.exit)}</td>
       <td class="num ${t.pnl > 0 ? "pos" : t.pnl < 0 ? "neg" : ""}">${t.pnl === null ? "-" : fmtMoney(t.pnl, true)}</td>
       <td class="lesson">${esc(t.lesson || t.notes)}</td></tr>`).join("")}
   </table>`;
@@ -209,25 +223,33 @@ function render(d) {
     }).join("")}
   </table>`;
 
-  document.getElementById("watchlist").innerHTML = `<table>
-    ${d.watchlist.map(w => `<tr><td class="sym">${esc(w.symbol)}</td><td class="note">${esc(w.why)}</td></tr>`).join("")}
+  const kv = rows => `<table>${rows.map(r => `<tr><td class="sym" style="white-space:normal;min-width:150px;max-width:300px">${esc(r[0])}</td><td class="note">${esc(r[1])}</td></tr>`).join("")}</table>`;
+  const list = a => `<ul class="plain">${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+
+  document.getElementById("plan").innerHTML = `<ol class="plan">${d.plan.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol><p class="note pad">${esc(d.plan.why)}</p>`;
+  document.getElementById("check").innerHTML = `<table>
+    <tr><th>Market</th><th class="num">Setups</th><th class="num">Normal</th><th class="num">Ratio</th><th>Decision</th></tr>
+    ${d.market_check.rows.map(r => `<tr><td class="sym">${esc(r[0])}</td><td class="num">${esc(r[1])}</td><td class="num">${esc(r[2])}</td><td class="num">${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join("")}
+  </table><p class="note pad" style="padding-top:10px">${fmtDate(d.market_check.date)}. Needs 1.5x. ${esc(d.market_check.note)}</p>`;
+  document.getElementById("scanner").innerHTML = list(d.scanner.points);
+
+  const ft = d.fair_test;
+  document.getElementById("fair").innerHTML = `<p class="note pad" style="padding-top:14px">${esc(ft.intro)}</p><table>
+    <tr><th>Period</th><th>Companies tested</th><th class="num">Per year</th><th class="num">Worst drop</th><th class="num">Win rate</th><th class="num">Trades a year</th></tr>
+    ${ft.periods.map(r => `<tr><td class="sym" style="white-space:nowrap">${esc(r[0])}</td><td class="note">${esc(r[1])}</td><td class="num pos">${esc(r[2])}</td><td class="num neg">${esc(r[3])}</td><td class="num">${esc(r[4])}</td><td class="num">${esc(r[5])}</td></tr>`).join("")}
+  </table><h3>Year by year</h3><div class="years">${ft.years.map(y => `<div><span>${y[0]}</span><b class="${y[1] >= 0 ? "pos" : "neg"}">${y[1] >= 0 ? "+" : ""}${y[1]}%</b></div>`).join("")}</div>
+  ${kv(ft.facts)}<h3>What this can't tell us</h3>${list(ft.limits)}`;
+
+  const bal2 = d.account.balance;
+  document.getElementById("goalpath").innerHTML = `<p class="note pad" style="padding-top:14px">${esc(d.goal_path.note)}</p><table>
+    <tr><th>End of</th><th class="num">Goal: profit in month</th><th class="num">Goal: balance</th><th class="num">Typical tested pace</th><th></th></tr>
+    ${d.goal_path.months.map(m => `<tr><td>${m.month}</td><td class="num">$${m.target_profit.toLocaleString("en-GB")}</td><td class="num">$${m.target_balance.toLocaleString("en-GB")}</td><td class="num">$${m.tested.toLocaleString("en-GB")}</td><td>${bal2 >= m.target_balance ? "✓" : ""}</td></tr>`).join("")}
   </table>`;
-  if (d.goal_path) {
-    const bal = d.account.balance;
-    document.getElementById("goalpath").innerHTML = `<p class="note" style="margin:0 0 8px">Needs about ${d.goal_path.monthly_pct}% a month, compounding from $${Math.round(d.goal_path.start).toLocaleString("en-GB")}. Each month's dollar target grows as the account grows.</p><table>
-      <tr><th>Month</th><th>Target profit</th><th>Target balance</th><th></th></tr>
-      ${d.goal_path.months.map(m => `<tr><td>${m.month}</td><td>$${m.target_profit.toLocaleString("en-GB")}</td><td>$${m.target_balance.toLocaleString("en-GB")}</td><td>${bal >= m.target_balance ? "✓" : ""}</td></tr>`).join("")}
-    </table>`;
-  }
-  if (d.portfolio_sim) {
-    document.getElementById("psim").innerHTML = `<p class="note" style="margin:0 0 8px">${esc(d.portfolio_sim.note)}</p><table>${d.portfolio_sim.rows.map(r => `<tr><td class="sym" style="white-space:normal;max-width:300px">${esc(r[0])}</td><td class="note">${esc(r[1])}</td></tr>`).join("")}</table><p class="note" style="margin:10px 0 0"><b>Decision:</b> ${esc(d.portfolio_sim.decision)}</p>`;
-  }
-  if (d.backtests) {
-    document.getElementById("backtests").innerHTML = `<table>${d.backtests.map(b => `<tr><td class="sym" style="white-space:normal;max-width:320px">${esc(b.name)}<br><span class="note">${esc(b.period)}</span></td><td class="note">${esc(b.result)}</td></tr>`).join("")}</table>` + (d.backtest_note ? `<p class="note" style="margin:10px 0 0">${esc(d.backtest_note)}</p>` : "");
-  }
-  document.getElementById("screener").innerHTML =
-    `<ul class="plain">${d.screener.filters.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` +
-    (d.screener2 ? `<h3 style="margin:14px 0 6px;font-size:14px">${esc(d.screener2.name)}</h3><ul class="plain">${d.screener2.filters.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : "");
+
+  const ol = d.old;
+  document.getElementById("old").innerHTML = `<summary>Breakout, TD9 and pullback tests on hand-picked stocks (not reliable)</summary><p class="warn">${esc(ol.note)}</p>
+    <h3>Account simulations</h3>${kv(ol.portfolio_sim.rows)}<h3>Strategy tests</h3>${kv(ol.backtests.map(b => [b.name + " (" + b.period + ")", b.result]))}
+    <h3>Retired rules</h3>${kv(ol.rules.map(r => [r.step, r.rule]))}`;
 
   document.getElementById("rules").innerHTML = `<table>
     <tr><th>Step</th><th>Rule</th><th>Why</th></tr>

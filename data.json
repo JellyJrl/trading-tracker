@@ -6,9 +6,41 @@
     "start_date": "2026-11-29",
     "start_balance": 100000,
     "balance": 98417.99,
-    "risk_per_trade_pct": "5 on breakouts, 2 on TD9 (growth mode, 4x leverage)"
+    "risk_per_trade_pct": "5 per order, max 6 at once"
   },
-  "goal": "UK (LSE) long-only swing trades placed after the close. Main goal: $1,000,000 by 1 Jan 2028 (Jelly's call). 2027 checkpoints: +20% (\u2248$118k), then +50% (\u2248$148k). About 50+ trades, every rule followed; never more than 10% below the account's high (if hit, pause and review). Risk per trade 1-5%, graded by setup quality (rule 19).",
+  "goal": "Buying sharp dips in strong US and UK stocks after broad market sell-offs. Jelly's goal: $1,000,000 by 1 Jan 2028.",
+  "plan": {
+    "since": "2026-12-22",
+    "steps": [
+      "Each evening, count how many strong stocks are having a sharp dip. Only buy when that count is at least 1.5x normal, which means the whole market has sold off. Otherwise place nothing.",
+      "From the S&P 1500 and FTSE 350, pick the 4 dipping stocks that have risen most over six months (at least +20%).",
+      "Leave a buy order one average day's range (1 ATR) below the last close, good for the next day only.",
+      "Sell when it bounces one day's range, back to that last close.",
+      "The stop sits three days' range below the entry and is attached from the start.",
+      "Risk 5% of the account on each order, never more than 6 at once. Sell after 10 trading days if neither side is hit."
+    ],
+    "why": "One stock dipping alone is usually bad news about that company, and buying it earned roughly nothing. When everything drops together, strong stocks tend to bounce within days."
+  },
+  "market_check": {
+    "date": "2026-12-22",
+    "rows": [
+      [
+        "US (S&P 1500)",
+        "43",
+        "101",
+        "0.4x",
+        "No new orders"
+      ],
+      [
+        "UK (FTSE 350)",
+        "7",
+        "16",
+        "0.4x",
+        "No new orders"
+      ]
+    ],
+    "note": "Last evenings that qualified: 10, 11, 14 and 15 December in the US, 15 and 16 December in the UK. About one evening in three does."
+  },
   "trades": [
     {
       "placed": "2026-11-29",
@@ -164,175 +196,24 @@
       "setup": "Trend pullback"
     }
   ],
-  "watchlist": [
-    {
-      "symbol": "IPO",
-      "why": "21 Dec: hit a new 52-week high (84.0) on 5x volume but closed 80.7, below the old 81.3 high - failed breakout. Valid if it closes above 84 on 1.5x+ volume"
-    },
-    {
-      "symbol": "VCT",
-      "why": "21 Dec: touched 1,062 but closed 1,044, below the 1,054 high, normal volume. Watch for a close above 1,062 on 1.5x+ volume"
-    },
-    {
-      "symbol": "Filters",
-      "why": "22 Dec: UK on, US off (-1.1%), crypto off (-23.7%). UK screener: EVOK and CNS failed the volume rule; VOX and SUN were penny stocks - screeners now need market cap > \u00a3100M (UK) / $300M (US)"
-    }
-  ],
-  "screener": {
-    "url": "https://www.tradingview.com/screener/yBvP4HdQ/",
-    "filters": [
-      "claude US breakouts: US common stock, market cap > $300M, avg volume (10D) > 500K",
-      "New 52-week high, price above SMA 50 and SMA 200",
-      "ATR(14) > 3% of price",
-      "Check by hand: volume >= 1.5x the 20-day average, SMA 50 rising, S&P 500 above its SMA 50. US daily bars complete at 21:00 UK - use the last completed bar"
-    ]
-  },
-  "rules": [
-    {
-      "step": "1. Fresh list",
-      "rule": "Open the screener link fresh each session before any chart. Never trade off an earlier list.",
-      "why": "3 Dec: picked from the 2 Dec list by mistake"
-    },
-    {
-      "step": "2. Screener filters",
-      "rule": "FTSE 100 + 250, common stock, price 0-10% above SMA 200 and SMA 50, RSI 40-55, 1-week change -5% to 0%, avg volume above 500K, ATR % above 2%.",
-      "why": "Uptrends dipping now that trade and move enough (volume/ATR from Jelly's screeners)"
-    },
-    {
-      "step": "3. Trend check",
-      "rule": "Clear uptrend: higher highs and lows, price above SMA 50/100/200. Skip sideways ranges and long-term downtrends.",
-      "why": "ALFA (range) and 3i (downtrend) rejected 3 Dec"
-    },
-    {
-      "step": "4. Pullback from above",
-      "rule": "Price must be dipping down onto the EMA 21 / MA ribbon from above. Never buy a bounce rising up into the averages from below.",
-      "why": "ICG loss 3 Dec"
-    },
-    {
-      "step": "5. Skip special cases",
-      "rule": "Skip takeover-pinned ranges, big one-day news jumps, wide spreads and very low volume.",
-      "why": "ITRK, MONY, POLN rejected 3 Dec"
-    },
-    {
-      "step": "6. Earnings / dividends",
-      "rule": "Check the next earnings and ex-dividend date. No new entry within 2 weeks of earnings.",
-      "why": "IAG ex-dividend 3 Dec"
-    },
-    {
-      "step": "7. Entry",
-      "rule": "See rule 16: buy stop above a turn day's high, not a limit on the way down.",
-      "why": "Limit orders on dips fill on weakness (ICG, RKT)"
-    },
-    {
-      "step": "8. Stop",
-      "rule": "Below support and at least about 1 ATR under the nearest swing low. Keep stops off round numbers and off the exact swing low, where stops cluster and get swept. Always place the stop with the entry - never 'add it later'.",
-      "why": "LGEN stop only 0.5 ATR under its low; 9 Dec discussion on stop sweeps"
-    },
-    {
-      "step": "9. Target and R:R",
-      "rule": "Take profit just under the next swing high. At least 1.5R, ideally 2R.",
-      "why": "Keeps winners bigger than losers"
-    },
-    {
-      "step": "10. Size",
-      "rule": "Risk about 1% of the account per trade. Check all working orders together fit available funds.",
-      "why": "2 Dec: IAG cut to fit alongside LGEN"
-    },
-    {
-      "step": "11. Log it",
-      "rule": "Log every order the same evening, and a one-line lesson when it closes.",
-      "why": "So we can see what to change"
-    },
-    {
-      "step": "12. Harmonic / ABCD check",
-      "rule": "Check Jelly's ABCD / harmonic layout. If a bearish ABCD projects through the entry, move the entry or skip; keep the stop beyond the deeper level.",
-      "why": "4 Dec: LAND moved from 680/664 to 672/655"
-    },
-    {
-      "step": "13. Momentum check",
-      "rule": "Bullish MA stack (EMA 21 > SMA 50 > SMA 200, all rising). If bearish, skip or wait for a trigger: close above EMA 21/34, MACD cross up, or a break of the last lower high.",
-      "why": "Alcoa / PAHC ground sideways; ICG failed under its ribbon"
-    },
-    {
-      "step": "14. Time stop",
-      "rule": "If a filled trade hasn't moved ~1-1.5 ATR our way within 5-8 trading days, close or reduce it.",
-      "why": "Slow trades tie up money"
-    },
-    {
-      "step": "15. Quality and trend strength",
-      "rule": "Check EPS growth > 0, revenue growth > 0, free cash flow > 0, P/E 5-30, debt/equity < 1, and prefer ADX(14) above 20. Skip on a failed check unless the chart is exceptional.",
-      "why": "Copied from Jelly's screeners, which have made profit"
-    },
-    {
-      "step": "16. Wait for the turn",
-      "rule": "After the pullback reaches support, wait for a turn day (green close, strong lower tail, or close above the prior day's high), then place a buy stop just above that day's high. Cancel if not triggered in ~3 days. Stop below the pullback low (~1 ATR under the swing low); skip if R:R from the buy-stop price is under 1.5.",
-      "why": "Dip limits fill while sellers are in control: ICG and RKT both kept falling after filling (Jelly's point, 9 Dec)"
-    },
-    {
-      "step": "17. Order handling",
-      "rule": "Cancel or change one order at a time; re-read the order list after each click (it re-sorts). After any change, check every open position still has its stop and take profit.",
-      "why": "9 Dec: a cancel landed on RKT's stop; restored straight away"
-    },
-    {
-      "step": "18. Holidays",
-      "rule": "LIFTED 21 Dec 2026 for growth mode: the backtest traded straight through holidays and the volume rule (1.5x average) already filters thin-volume breakouts.",
-      "why": "Was: no entries 22 Dec - 2 Jan"
-    },
-    {
-      "step": "19. Graded risk",
-      "rule": "Aggressive growth mode (Jelly, 21 Dec: aim $1M in a year; max 5% risk). Breakouts that meet rule 20 (incl. ATR >= 3%, market filter): risk 5% of the CURRENT account (compounding). TD9/MACD (rule 21): 2%. Account stock leverage set to 4x (Jelly approved 21 Dec): up to 6 positions at once, total open risk max 30%, total position value max 3.5x the account (keeps a margin buffer). Brake: if the account falls 25% below its high, halve risk (2.5%) until a new high - a drawdown that deep is a sign the edge may have changed.",
-      "why": "5% is close to the growth-optimal (Kelly) bet for an edge of about +0.8R per trade; Jelly's cap is 5%. Expect big swings: losing streaks of 6-10 trades happen"
-    },
-    {
-      "step": "20. NEW main strategy (from Jan 2027)",
-      "rule": "Breakout (stocks with ATR(14) at least 3% of price only): daily close above the prior 52-week high, volume at least 1.5x the 20-day average, price above a rising SMA 50, and that market's index above its SMA 50 (FTSE 250 for UK, S&P 500 for US). Markets: UK (all LSE incl. AIM, primary listings only) + US + major crypto coins (Jelly approved 21 Dec; crypto market filter = BTC above its SMA 50; crypto daily bars close 00:00 UTC). Buy stop just above the breakout day's high. Stop 2 ATR below entry. No target: trail the stop 4 ATR below the highest close, only moving it up. Replaces the pullback rules (4-5, 8, 13-14, 16).",
-      "why": "Backtest 21 Dec: +0.59R per trade on 20 large caps and +0.28R on 20 unseen FTSE 250 stocks; the pullback system had no edge"
-    },
-    {
-      "step": "21. Second setup (Jelly style)",
-      "rule": "TD9 buy setup completed in the last 6 days, MACD crosses up, close above EMA 21 and above SMA 200, and the FTSE 250 above its SMA 50. Buy stop above that day's high; stop 0.5 ATR below the 10-day low; target 1.5R; exit after 15 days if neither is hit.",
-      "why": "Profitable on both test sets (+10.6R and +6.0R), about 2 in 3 win"
-    },
-    {
-      "step": "22. Expect losses",
-      "rule": "About 1 in 3 breakouts win. A run of small losses is normal; never cut a breakout winner early or move its stop down. Risk 1% until 20 live trades confirm the edge, then rule 19 graded risk applies.",
-      "why": "The edge comes from a few big trend winners"
-    },
-    {
-      "step": "23. Position limit",
-      "rule": "Max 6 open positions (4x leverage), UK and US together. If there are more signals than slots, pick in this order: 1) growth companies (revenue growth > 15% a year, or tech / health-tech), 2) highest volume vs average, 3) strongest close (near the day's high).",
-      "why": "Portfolio simulation 21 Dec: dull cyclical stocks gave ~1x with a 58% drawdown; growth stocks drove all the big years"
-    },
-    {
-      "step": "24. Session routine",
-      "rule": "1) Read the 'Claude scanner' pane on the Claude layout: UK / US / crypto market filters (1 = on) and any coin breakouts (value = volume vs average). It uses the last completed daily bar, so in an evening session the UK value is one day behind - check the FTSE 250 chart. 2) Run claude breakouts (UK) and, if the US filter is on, claude US breakouts on the last completed bar. 3) Rank signals by rule 23 and place buy stops with stops (2 ATR). 4) Raise every open position's trailing stop to 4 ATR below its highest close. 5) Update the Trading Log and website.",
-      "why": "One quick routine covering all three markets"
-    }
-  ],
   "setups": [
     {
+      "name": "Sell-off dip",
+      "desc": "The current plan (from 22 Dec 2026)."
+    },
+    {
       "name": "Trend pullback",
-      "desc": "Uptrend (bullish MA stack) dipping from above onto EMA 21 / swing-low support. Claude's main setup."
+      "desc": "Retired. Uptrend (bullish MA stack) dipping from above onto EMA 21 / swing-low support. Claude's main setup."
     },
     {
       "name": "Harmonic reversal",
-      "desc": "Jelly's method: bullish harmonic / ABCD near D, confirmed by TD9 bottom, MACD cross up and EMA reclaim, plus quality fundamentals."
+      "desc": "Retired. Jelly's method: bullish harmonic / ABCD near D, confirmed by TD9 bottom, MACD cross up and EMA reclaim, plus quality fundamentals."
     },
     {
       "name": "Early test",
       "desc": "First batch before the rules existed."
     }
   ],
-  "screener2": {
-    "name": "claude breakouts (UK)",
-    "url": "https://www.tradingview.com/screener/Al2sbebg/",
-    "filters": [
-      "UK common stock, market cap > \u00a3100M (all LSE incl. AIM - skip 0xxx foreign secondary listings), avg volume (10D) > 500K",
-      "New 52-week high, price above SMA 50 and SMA 200",
-      "ATR(14) > 3% of price",
-      "Check by hand: volume >= 1.5x the 20-day average, SMA 50 rising, FTSE 250 above its SMA 50"
-    ]
-  },
   "goal_path": {
     "monthly_pct": 21.31,
     "start": 98417.99,
@@ -340,262 +221,649 @@
       {
         "month": "Jan 2027",
         "target_profit": 20977,
-        "target_balance": 119395
+        "target_balance": 119395,
+        "tested": 100398
       },
       {
         "month": "Feb 2027",
         "target_profit": 25448,
-        "target_balance": 144842
+        "target_balance": 144842,
+        "tested": 102418
       },
       {
         "month": "Mar 2027",
         "target_profit": 30872,
-        "target_balance": 175714
+        "target_balance": 175714,
+        "tested": 104478
       },
       {
         "month": "Apr 2027",
         "target_profit": 37451,
-        "target_balance": 213165
+        "target_balance": 213165,
+        "tested": 106580
       },
       {
         "month": "May 2027",
         "target_profit": 45434,
-        "target_balance": 258599
+        "target_balance": 258599,
+        "tested": 108724
       },
       {
         "month": "Jun 2027",
         "target_profit": 55117,
-        "target_balance": 313716
+        "target_balance": 313716,
+        "tested": 110911
       },
       {
         "month": "Jul 2027",
         "target_profit": 66865,
-        "target_balance": 380582
+        "target_balance": 380582,
+        "tested": 113143
       },
       {
         "month": "Aug 2027",
         "target_profit": 81117,
-        "target_balance": 461698
+        "target_balance": 461698,
+        "tested": 115419
       },
       {
         "month": "Sep 2027",
         "target_profit": 98406,
-        "target_balance": 560104
+        "target_balance": 560104,
+        "tested": 117741
       },
       {
         "month": "Oct 2027",
         "target_profit": 119380,
-        "target_balance": 679484
+        "target_balance": 679484,
+        "tested": 120110
       },
       {
         "month": "Nov 2027",
         "target_profit": 144824,
-        "target_balance": 824308
+        "target_balance": 824308,
+        "tested": 122526
       },
       {
         "month": "Dec 2027",
         "target_profit": 175692,
-        "target_balance": 1000000
+        "target_balance": 1000000,
+        "tested": 124991
       }
-    ]
+    ],
+    "note": "Jelly's goal needs about 21.3% a month. The last column is the pace of a typical year in the 24-year test (+27%). No 12-month stretch in that test came close to 10x; the best was +213%."
   },
-  "backtests": [
-    {
-      "name": "VOLATILITY TEST - breakout only on stocks with ATR >= 3% of price  <- ADOPTED",
-      "period": "60 LSE stocks, 2021-2026 and 2015-2020",
-      "result": "2021-26: +41.9R / 49 trades (+0.86R each, 31% win). 2015-20: +40.0R / 53 (+0.75R each, 40% win). Calm stocks (ATR < 3%): +0.46R and +0.08R. The edge is in volatile/growth stocks"
-    },
-    {
-      "name": "Pyramiding (add a second unit at +2R, stop to +1R)",
-      "period": "same",
-      "result": "2021-26: +102.2R / 155 (+0.66R); 2015-20: +58.4R / 164 (+0.36R) - more total, but only 14% of trades win and it was inconsistent on volatile stocks. Not adopted yet"
-    },
-    {
-      "name": "US TEST - same breakout rules on 20 mixed US stocks (incl. losers like PTON, ZM, INTC)",
-      "period": "2015-2020 and 2021-2026, S&P 500 market filter",
-      "result": "Volatile only (ATR >= 3%): 2015-20 +37.1R / 30 (+1.24R, 57% win, flattered by hindsight); 2021-26 +21.7R / 49 (+0.44R, 35% win). Calm US stocks lost in 2021-26. US gives far more signals per stock than the UK"
-    },
-    {
-      "name": "PROFIT BREAKDOWN - breakout (rules 20-23), 60 stocks",
-      "period": "2021-2026 (tuning period)",
-      "result": "+92.9R / 147 trades, 33% win. Average win +4.0R, average loss -1.0R. At 1% risk that is about +15% a year. TD9/MACD +14.3R / 41, 66% win"
-    },
-    {
-      "name": "OUT-OF-TIME TEST - same rules, never-seen years",
-      "period": "2015-2020",
-      "result": "+42.9R / 156 trades, 28% win. Average win +3.5R, average loss -1.0R (about +7% a year). Large caps lost (-12.5R), growth/AIM stocks made +58.7R. Worst year 2016: -18.7R; worst drawdown about 20R in a set. TD9/MACD -3.0R / 29 (52% win)"
-    },
-    {
-      "name": "Breakout, next-open entry, 4 ATR trail",
-      "period": "Sets A/B/C: 60 LSE stocks incl. AIM, 2021-2026, 0.3% cost",
-      "result": "A +53.5R/91, B +16.8R/61, C +34.5R/64 = +104.9R over 216 trades (+0.49R each)"
-    },
-    {
-      "name": "Breakout, buy-stop entry (as traded live), 4 ATR trail",
-      "period": "Sets A/B/C: 60 LSE stocks incl. AIM, 2021-2026, 0.3% cost",
-      "result": "A +53.8R/81, B +13.8R/48, C +36.6R/49 = +104.1R over 178 trades (+0.59R each)"
-    },
-    {
-      "name": "Breakout, buy-stop entry, 4 ATR trail + FTSE 250 above SMA 50  <- CHOSEN",
-      "period": "Sets A/B/C: 60 LSE stocks incl. AIM, 2021-2026, 0.3% cost",
-      "result": "A +40.4R/59, B +16.5R/44, C +36.0R/44 = +92.9R over 147 trades (+0.63R each)"
-    },
-    {
-      "name": "Loss-cutting test: exit if close falls back below the old high within 5 days",
-      "period": "Sets A/B/C, 60 stocks",
-      "result": "+68.9R / 157 (+0.44R each), 28% wins - worse than base (+92.9R). Rejected"
-    },
-    {
-      "name": "Loss-cutting test: stop to breakeven after +2R",
-      "period": "same",
-      "result": "+67.8R / 150 (+0.45R each), 27% wins - worse. Rejected"
-    },
-    {
-      "name": "Both of the above",
-      "period": "same",
-      "result": "+45.5R / 159 (+0.29R each), 24% wins - worse. Rejected"
-    },
-    {
-      "name": "Sell half at +3R",
-      "period": "same",
-      "result": "+62.2R / 147 (+0.42R each), 33% wins - worse. Rejected"
-    },
-    {
-      "name": "TD9/MACD only above SMA 200  <- ADOPTED",
-      "period": "same",
-      "result": "+14.3R / 41 trades (+0.35R each), 66% wins vs +0.27R and 64% without it. Fewer but better trades - matters because we can only hold 5 positions"
-    },
-    {
-      "name": "Quality filter: tight 20-day base (<15% / <25% range) before the breakout",
-      "period": "Sets A/B/C, 60 stocks",
-      "result": "<15%: +47.7R / 94 (+0.51R); <25%: +82.9R / 132 (+0.63R). Win rate unchanged at 33%, fewer trades. Rejected"
-    },
-    {
-      "name": "Quality filter: relative strength vs FTSE 250 (6 months)",
-      "period": "same",
-      "result": "+87.8R / 144 (+0.61R), 33% wins - no better than base. Rejected"
-    },
-    {
-      "name": "Relative strength without the market filter",
-      "period": "same",
-      "result": "+99.1R / 175 (+0.57R), 35% wins - more trades, lower edge per trade; market filter kept"
-    },
-    {
-      "name": "Win-rate test: half at +1R then breakeven stop",
-      "period": "Sets A/B/C, 60 stocks",
-      "result": "Win rate up from 33% to 55%, but profit down 70%: +26.6R / 159 trades (+0.17R each) vs +92.9R. Rejected"
-    },
-    {
-      "name": "Strong close (top 25% of day's range) + 2x volume",
-      "period": "same",
-      "result": "+44.7R / 74 trades (+0.60R each), 31% wins - same edge, half the trades. Rejected"
-    },
-    {
-      "name": "Tighter stop, 1.5 ATR",
-      "period": "same",
-      "result": "+90.0R / 161 (+0.56R each), 25% wins, weak on set B. Rejected (also makes positions bigger, not smaller)"
-    },
-    {
-      "name": "Breakout, buy-stop entry, 5 ATR trail",
-      "period": "Sets A/B/C: 60 LSE stocks incl. AIM, 2021-2026, 0.3% cost",
-      "result": "A +60.5R/77, B +3.4R/48, C +26.2R/49 = +90.1R over 174 trades (+0.52R each)"
-    },
-    {
-      "name": "TD9 + MACD, 1.5R",
-      "period": "Sets A/B/C: 60 LSE stocks incl. AIM, 2021-2026, 0.3% cost",
-      "result": "A +10.6R/42, B +6.0R/40, C +5.5R/35 = +22.0R over 117 trades (+0.19R each)"
-    },
-    {
-      "name": "TD9 + MACD, 1.5R + FTSE 250 filter  <- CHOSEN",
-      "period": "Sets A/B/C: 60 LSE stocks incl. AIM, 2021-2026, 0.3% cost",
-      "result": "A +9.0R/23, B +6.7R/20, C +1.5R/21 = +17.2R over 64 trades (+0.27R each)"
-    },
-    {
-      "name": "Old pullback system (half + trail / fixed target)",
-      "period": "Set A",
-      "result": "+0.2R / 189 and -20.9R / 221 - no edge, retired"
-    },
-    {
-      "name": "RSI(2) dip-buying",
-      "period": "Set A",
-      "result": "-29.6R / 799 - costs eat it"
-    }
-  ],
-  "backtest_note": "21 Dec 2026, 3 stock sets (60 stocks): the 52-week-high breakout with a buy-stop entry, 4 ATR trail and FTSE 250 market filter made money on every set (about +0.6R per trade overall). Jelly's TD9/MACD with the market filter is a smaller but positive second setup. Across 20 stocks up to 4-10 positions were open at once, so across the full FTSE universe there will be more signals than cash: max 5 positions at a time. Win-rate test (21 Dec): every change that pushed the win rate up (taking half at +1R, tighter filters) cut total profit. The base breakout stays. Loss-cutting test (21 Dec): exiting failed breakouts early, breakeven stops and partial profits all reduced profit - the trend winners need room. TD9/MACD now also needs price above the SMA 200 (66% win rate). Quality-filter test (21 Dec): tight bases and relative strength did not raise the 33% breakout win rate or the profit. After about 25 variants the simple version is still best, so it stays - more tweaking now risks fitting the past instead of the future. Out-of-time test (2015-2020): the breakout still made money but less (+0.28R vs +0.63R per trade), and had a -19R year (2016). That is why risk stays at 1%: at 5% risk a year like 2016 would have lost most of the account. Volatility test (21 Dec): the breakout edge comes from stocks with ATR >= 3% - consistent in both periods (+0.75 to +0.86R per trade). Rules now trade only those.",
-  "plan_to_1m": {
-    "note": "21 Dec 2026 - what it takes to aim for 10x in a year (simulation at 5% risk per trade, assumes the backtest edge holds; real results are usually worse, and losses cluster in crashes)",
-    "rows": [
+  "fair_test": {
+    "date": "2026-12-22",
+    "intro": "Tested on every company in the index at the start of each period, so nobody could pick winners with hindsight. 5% risk per order, max 4 new orders an evening, 0.3% costs on every trade.",
+    "periods": [
       [
-        "1x leverage (1-2 positions, ~16 trades/yr)",
-        "median 1.3-1.4x",
-        "chance of 10x under 1%"
+        "2003-2008",
+        "S&P 500 as of Jan 2003",
+        "+25%",
+        "-16%",
+        "78%",
+        "37"
       ],
       [
-        "2x leverage (~3 positions, ~40 trades/yr)",
-        "median 1.9-2.6x",
-        "chance of 10x 3-9%"
+        "2009-2014",
+        "S&P 500 as of Jan 2009",
+        "+29%",
+        "-21%",
+        "79%",
+        "35"
       ],
       [
-        "4x leverage (~6 positions, ~80 trades/yr; needs US + UK stocks)",
-        "median 3.7-7x",
-        "chance of 10x 20-40%"
-      ]
-    ]
-  },
-  "portfolio_sim": {
-    "note": "21 Dec 2026 - whole-portfolio simulation exactly as traded: breakout rules 20-23, 5% risk per trade compounding, max 6 positions, max 3.5x leverage, strongest-volume signals first, 0.3% costs, 2015-2026. Growth list picked with hindsight, so treat its numbers as an upper bound.",
-    "rows": [
-      [
-        "UK growth/volatile (16 stocks)",
-        "30x over 12 years (~+33%/yr), worst drawdown 29%, 58 trades, 45% win. Best years +137%, +123%, +105%"
+        "2015-2020",
+        "S&P 900 and FTSE 350 as of Jan 2015",
+        "+28%",
+        "-22%",
+        "81%",
+        "42"
       ],
       [
-        "US growth (19 famous movers - hindsight)",
-        "61x, worst drawdown 52%, 98 trades, 42% win; 2020 +196%, 2021 +296%, 2025 -35%"
-      ],
-      [
-        "US neutral (20 ordinary stocks: F, AA, CCL, MU, OXY...)",
-        "~1x, worst drawdown 58% - the strategy only works on stocks that trend"
-      ],
-      [
-        "Same growth list at 3% risk",
-        "16x, drawdown 44% - 5% risk gave ~4x more for only a bit more drawdown"
-      ],
-      [
-        "Revenue growth >15% filter",
-        "Neutral list: 2x, drawdown 14% (much safer). Growth list: 3x (cut the monster winners like GME 2021)"
-      ],
-      [
-        "Revenue >15% OR tech/health-tech",
-        "Neutral 2x / dd 36%; growth 5x / dd 48%"
-      ],
-      [
-        "Skip cyclical sectors",
-        "Neutral ~1x / dd 45%; growth at 3%: 10x vs 16x (also cut Tesla)"
-      ],
-      [
-        "Pyramiding (add at +2R, stop to +1R, within the 5% cap)",
-        "UK: 34x vs 30x but drawdown 52% vs 29%. Mixed US 36: 52x / dd 79% vs 67x / dd 58% without. Rejected - adds use slots and leverage better spent on new breakouts"
-      ],
-      [
-        "Crypto only (16 major coins, BTC market filter)",
-        "48x, drawdown 60%; 2017 +163%, 2018 +11% (filter kept it out of the crash), 2021 +392%"
-      ],
-      [
-        "UK + US + crypto together (36)",
-        "3,204x, drawdown 54%, worst year -11%; 2017 +544%, 2020 +392%, 2021 +465%"
-      ],
-      [
-        "UK + ORDINARY US + crypto (less hindsight)",
-        "983x, drawdown 51%, worst year -20%; 2017 +551%, 2021 +434%, 2024 +141%"
+        "2021-2026",
+        "S&P 1500 and FTSE 350 as of Jan 2021",
+        "+43%",
+        "-16%",
+        "81%",
+        "47"
       ]
     ],
-    "decision": "Keep 5% risk and no hard revenue/sector filter (the 10x years come from rare monster trends). Use growth as a PRIORITY when there are more signals than slots: 1) revenue growth >15% or tech/health-tech, 2) highest volume vs average, 3) strongest close. Pyramiding rejected. Combining markets (UK + US + crypto) is the biggest improvement found: the 6 slots stay filled with whatever is trending. Crypto needs Jelly's OK."
+    "years": [
+      [
+        2003,
+        31
+      ],
+      [
+        2004,
+        17
+      ],
+      [
+        2005,
+        34
+      ],
+      [
+        2006,
+        29
+      ],
+      [
+        2007,
+        38
+      ],
+      [
+        2008,
+        4
+      ],
+      [
+        2009,
+        46
+      ],
+      [
+        2010,
+        10
+      ],
+      [
+        2011,
+        16
+      ],
+      [
+        2012,
+        40
+      ],
+      [
+        2013,
+        26
+      ],
+      [
+        2014,
+        40
+      ],
+      [
+        2015,
+        5
+      ],
+      [
+        2016,
+        36
+      ],
+      [
+        2017,
+        35
+      ],
+      [
+        2018,
+        26
+      ],
+      [
+        2019,
+        15
+      ],
+      [
+        2020,
+        55
+      ],
+      [
+        2021,
+        8
+      ],
+      [
+        2022,
+        27
+      ],
+      [
+        2023,
+        14
+      ],
+      [
+        2024,
+        71
+      ],
+      [
+        2025,
+        20
+      ],
+      [
+        2026,
+        173
+      ]
+    ],
+    "facts": [
+      [
+        "Any 12 months",
+        "Typical +27%. Best tenth +57% or more, worst tenth +9% or less. Worst -14%, best +213%. 3% of stretches lost money."
+      ],
+      [
+        "Average trade",
+        "78% win. Average win +0.34R, average loss -0.66R, held about a week."
+      ],
+      [
+        "Stress tests",
+        "Still up 19-37% a year with double the costs, and 13-27% when 40% of evenings are missed."
+      ],
+      [
+        "Old breakout plan, same lists",
+        "Lost 50% in 2015-2020 and 93% in 2021-2026 at 5% risk."
+      ],
+      [
+        "Jelly's TD9 + MACD setup, same lists",
+        "About breakeven: between -0.21R and +0.08R a trade, 40-51% wins."
+      ],
+      [
+        "52-week highs, 12-month momentum, shorting",
+        "No reliable edge beyond the market itself."
+      ]
+    ],
+    "limits": [
+      "TradingView has price history for only about half (2003) to 72% (2021) of the companies on the lists. The missing ones are mostly companies since taken over, merged or renamed, plus some that went bust.",
+      "Drops are measured on closed trades. The account will swing more than this while trades are open.",
+      "2026 was unusually strong because of the memory-chip rally, and October to December was roughly flat.",
+      "The plan was chosen after more than 100 test variations. It held up in all four periods, but live results are usually weaker than tests."
+    ]
   },
-  "market_status": {
-    "date": "2026-12-22",
-    "uk": "ON (FTSE 250 +0.7% above its SMA 50 at Monday's close)",
-    "us": "OFF (S&P 500 -1.1% below its SMA 50)",
-    "crypto": "OFF (BTC -23.7% below its SMA 50)"
+  "rules": [
+    {
+      "step": "1. Check the market",
+      "rule": "Run the Claude dip scanner on the last completed day. Only place new orders in a market (US or UK) with at least 1.5x its normal number of setups.",
+      "why": "On quiet evenings dips earned about nothing. The broader the sell-off, the better they did: 76-87% wins at 4x normal, in all six test groups"
+    },
+    {
+      "step": "2. What counts as a setup",
+      "rule": "S&P 1500 or FTSE 350 member, close above SMA 200, ATR(14) 3-10% of price, RSI(2) under 30, higher than six months ago, trading at least $10M (US) or £1M (UK) a day.",
+      "why": "Strong, lively, easy to trade, and sharply down for a day or two"
+    },
+    {
+      "step": "3. Which ones to buy",
+      "rule": "Only stocks up at least 20% in six months. Take the 4 with the biggest six-month gain, US and UK together.",
+      "why": "Strong stocks bounced most. Picking at random made far less"
+    },
+    {
+      "step": "4. Entry",
+      "rule": "Buy limit 1 ATR below the last close, good for the next trading day only.",
+      "why": "The deeper entry roughly tripled the profit per trade compared with buying at the open"
+    },
+    {
+      "step": "5. Target and stop",
+      "rule": "Take profit 1 ATR above the entry. Stop loss 3 ATR below it. Both attached when the order is placed.",
+      "why": "Won 75-78% of trades in every US period, and nothing needs watching during the day"
+    },
+    {
+      "step": "6. Time limit",
+      "rule": "If neither is hit after 10 trading days, sell at the next open.",
+      "why": "Bounces come quickly or not at all"
+    },
+    {
+      "step": "7. Size",
+      "rule": "Risk 5% of the current account per order (Jelly's cap). At most 6 orders and positions together, so 30% at risk in total.",
+      "why": "Allowing more at once added some profit but much bigger drops"
+    },
+    {
+      "step": "8. Brake",
+      "rule": "If the account falls 25% below its high, risk 2.5% per order until it makes a new high.",
+      "why": "Worst drop in the tests was 22%, so 25% would mean something has changed"
+    },
+    {
+      "step": "9. Order handling",
+      "rule": "Cancel or change one order at a time and re-read the list after each click. After any change, check every position still has its stop and target.",
+      "why": "9 Dec: a cancel landed on RKT's stop; restored straight away"
+    },
+    {
+      "step": "10. Fair testing",
+      "rule": "Never judge a strategy on hand-picked stocks. Use index members as they stood at the start, then confirm on years that were not used to choose it.",
+      "why": "The breakout plan looked like 30x to 3,204x on picked stocks and lost money on fair lists"
+    },
+    {
+      "step": "11. Log it",
+      "rule": "Log every order the same evening and a one-line lesson when it closes. The website always matches the Trading Log.",
+      "why": "So we can see what to change"
+    }
+  ],
+  "scanner": {
+    "name": "Claude dip scanner",
+    "points": [
+      "Saved Pine script on the Claude layout; checks all 1,848 S&P 1500 and FTSE 350 companies in about a minute",
+      "Counts tonight's setups against the normal number for the past year",
+      "Lists the 4 strongest with entry, target, stop and share count",
+      "Best run after 9pm UK, once the US market has closed"
+    ]
+  },
+  "old": {
+    "note": "These results came from stocks I picked by hand, already knowing which had boomed, so the profits below are not real evidence. The same rules lost money on fair lists. Kept only as a record.",
+    "portfolio_sim": {
+      "note": "21 Dec 2026 - whole-portfolio simulation exactly as traded: breakout rules 20-23, 5% risk per trade compounding, max 6 positions, max 3.5x leverage, strongest-volume signals first, 0.3% costs, 2015-2026. Growth list picked with hindsight, so treat its numbers as an upper bound.",
+      "rows": [
+        [
+          "UK growth/volatile (16 stocks)",
+          "30x over 12 years (~+33%/yr), worst drawdown 29%, 58 trades, 45% win. Best years +137%, +123%, +105%"
+        ],
+        [
+          "US growth (19 famous movers - hindsight)",
+          "61x, worst drawdown 52%, 98 trades, 42% win; 2020 +196%, 2021 +296%, 2025 -35%"
+        ],
+        [
+          "US neutral (20 ordinary stocks: F, AA, CCL, MU, OXY...)",
+          "~1x, worst drawdown 58% - the strategy only works on stocks that trend"
+        ],
+        [
+          "Same growth list at 3% risk",
+          "16x, drawdown 44% - 5% risk gave ~4x more for only a bit more drawdown"
+        ],
+        [
+          "Revenue growth >15% filter",
+          "Neutral list: 2x, drawdown 14% (much safer). Growth list: 3x (cut the monster winners like GME 2021)"
+        ],
+        [
+          "Revenue >15% OR tech/health-tech",
+          "Neutral 2x / dd 36%; growth 5x / dd 48%"
+        ],
+        [
+          "Skip cyclical sectors",
+          "Neutral ~1x / dd 45%; growth at 3%: 10x vs 16x (also cut Tesla)"
+        ],
+        [
+          "Pyramiding (add at +2R, stop to +1R, within the 5% cap)",
+          "UK: 34x vs 30x but drawdown 52% vs 29%. Mixed US 36: 52x / dd 79% vs 67x / dd 58% without. Rejected - adds use slots and leverage better spent on new breakouts"
+        ],
+        [
+          "Crypto only (16 major coins, BTC market filter)",
+          "48x, drawdown 60%; 2017 +163%, 2018 +11% (filter kept it out of the crash), 2021 +392%"
+        ],
+        [
+          "UK + US + crypto together (36)",
+          "3,204x, drawdown 54%, worst year -11%; 2017 +544%, 2020 +392%, 2021 +465%"
+        ],
+        [
+          "UK + ORDINARY US + crypto (less hindsight)",
+          "983x, drawdown 51%, worst year -20%; 2017 +551%, 2021 +434%, 2024 +141%"
+        ]
+      ],
+      "decision": "Keep 5% risk and no hard revenue/sector filter (the 10x years come from rare monster trends). Use growth as a PRIORITY when there are more signals than slots: 1) revenue growth >15% or tech/health-tech, 2) highest volume vs average, 3) strongest close. Pyramiding rejected. Combining markets (UK + US + crypto) is the biggest improvement found: the 6 slots stay filled with whatever is trending. Crypto needs Jelly's OK."
+    },
+    "backtests": [
+      {
+        "name": "VOLATILITY TEST - breakout only on stocks with ATR >= 3% of price  <- ADOPTED",
+        "period": "60 LSE stocks, 2021-2026 and 2015-2020",
+        "result": "2021-26: +41.9R / 49 trades (+0.86R each, 31% win). 2015-20: +40.0R / 53 (+0.75R each, 40% win). Calm stocks (ATR < 3%): +0.46R and +0.08R. The edge is in volatile/growth stocks"
+      },
+      {
+        "name": "Pyramiding (add a second unit at +2R, stop to +1R)",
+        "period": "same",
+        "result": "2021-26: +102.2R / 155 (+0.66R); 2015-20: +58.4R / 164 (+0.36R) - more total, but only 14% of trades win and it was inconsistent on volatile stocks. Not adopted yet"
+      },
+      {
+        "name": "US TEST - same breakout rules on 20 mixed US stocks (incl. losers like PTON, ZM, INTC)",
+        "period": "2015-2020 and 2021-2026, S&P 500 market filter",
+        "result": "Volatile only (ATR >= 3%): 2015-20 +37.1R / 30 (+1.24R, 57% win, flattered by hindsight); 2021-26 +21.7R / 49 (+0.44R, 35% win). Calm US stocks lost in 2021-26. US gives far more signals per stock than the UK"
+      },
+      {
+        "name": "PROFIT BREAKDOWN - breakout (rules 20-23), 60 stocks",
+        "period": "2021-2026 (tuning period)",
+        "result": "+92.9R / 147 trades, 33% win. Average win +4.0R, average loss -1.0R. At 1% risk that is about +15% a year. TD9/MACD +14.3R / 41, 66% win"
+      },
+      {
+        "name": "OUT-OF-TIME TEST - same rules, never-seen years",
+        "period": "2015-2020",
+        "result": "+42.9R / 156 trades, 28% win. Average win +3.5R, average loss -1.0R (about +7% a year). Large caps lost (-12.5R), growth/AIM stocks made +58.7R. Worst year 2016: -18.7R; worst drawdown about 20R in a set. TD9/MACD -3.0R / 29 (52% win)"
+      },
+      {
+        "name": "Breakout, next-open entry, 4 ATR trail",
+        "period": "Sets A/B/C: 60 LSE stocks incl. AIM, 2021-2026, 0.3% cost",
+        "result": "A +53.5R/91, B +16.8R/61, C +34.5R/64 = +104.9R over 216 trades (+0.49R each)"
+      },
+      {
+        "name": "Breakout, buy-stop entry (as traded live), 4 ATR trail",
+        "period": "Sets A/B/C: 60 LSE stocks incl. AIM, 2021-2026, 0.3% cost",
+        "result": "A +53.8R/81, B +13.8R/48, C +36.6R/49 = +104.1R over 178 trades (+0.59R each)"
+      },
+      {
+        "name": "Breakout, buy-stop entry, 4 ATR trail + FTSE 250 above SMA 50  <- CHOSEN",
+        "period": "Sets A/B/C: 60 LSE stocks incl. AIM, 2021-2026, 0.3% cost",
+        "result": "A +40.4R/59, B +16.5R/44, C +36.0R/44 = +92.9R over 147 trades (+0.63R each)"
+      },
+      {
+        "name": "Loss-cutting test: exit if close falls back below the old high within 5 days",
+        "period": "Sets A/B/C, 60 stocks",
+        "result": "+68.9R / 157 (+0.44R each), 28% wins - worse than base (+92.9R). Rejected"
+      },
+      {
+        "name": "Loss-cutting test: stop to breakeven after +2R",
+        "period": "same",
+        "result": "+67.8R / 150 (+0.45R each), 27% wins - worse. Rejected"
+      },
+      {
+        "name": "Both of the above",
+        "period": "same",
+        "result": "+45.5R / 159 (+0.29R each), 24% wins - worse. Rejected"
+      },
+      {
+        "name": "Sell half at +3R",
+        "period": "same",
+        "result": "+62.2R / 147 (+0.42R each), 33% wins - worse. Rejected"
+      },
+      {
+        "name": "TD9/MACD only above SMA 200  <- ADOPTED",
+        "period": "same",
+        "result": "+14.3R / 41 trades (+0.35R each), 66% wins vs +0.27R and 64% without it. Fewer but better trades - matters because we can only hold 5 positions"
+      },
+      {
+        "name": "Quality filter: tight 20-day base (<15% / <25% range) before the breakout",
+        "period": "Sets A/B/C, 60 stocks",
+        "result": "<15%: +47.7R / 94 (+0.51R); <25%: +82.9R / 132 (+0.63R). Win rate unchanged at 33%, fewer trades. Rejected"
+      },
+      {
+        "name": "Quality filter: relative strength vs FTSE 250 (6 months)",
+        "period": "same",
+        "result": "+87.8R / 144 (+0.61R), 33% wins - no better than base. Rejected"
+      },
+      {
+        "name": "Relative strength without the market filter",
+        "period": "same",
+        "result": "+99.1R / 175 (+0.57R), 35% wins - more trades, lower edge per trade; market filter kept"
+      },
+      {
+        "name": "Win-rate test: half at +1R then breakeven stop",
+        "period": "Sets A/B/C, 60 stocks",
+        "result": "Win rate up from 33% to 55%, but profit down 70%: +26.6R / 159 trades (+0.17R each) vs +92.9R. Rejected"
+      },
+      {
+        "name": "Strong close (top 25% of day's range) + 2x volume",
+        "period": "same",
+        "result": "+44.7R / 74 trades (+0.60R each), 31% wins - same edge, half the trades. Rejected"
+      },
+      {
+        "name": "Tighter stop, 1.5 ATR",
+        "period": "same",
+        "result": "+90.0R / 161 (+0.56R each), 25% wins, weak on set B. Rejected (also makes positions bigger, not smaller)"
+      },
+      {
+        "name": "Breakout, buy-stop entry, 5 ATR trail",
+        "period": "Sets A/B/C: 60 LSE stocks incl. AIM, 2021-2026, 0.3% cost",
+        "result": "A +60.5R/77, B +3.4R/48, C +26.2R/49 = +90.1R over 174 trades (+0.52R each)"
+      },
+      {
+        "name": "TD9 + MACD, 1.5R",
+        "period": "Sets A/B/C: 60 LSE stocks incl. AIM, 2021-2026, 0.3% cost",
+        "result": "A +10.6R/42, B +6.0R/40, C +5.5R/35 = +22.0R over 117 trades (+0.19R each)"
+      },
+      {
+        "name": "TD9 + MACD, 1.5R + FTSE 250 filter  <- CHOSEN",
+        "period": "Sets A/B/C: 60 LSE stocks incl. AIM, 2021-2026, 0.3% cost",
+        "result": "A +9.0R/23, B +6.7R/20, C +1.5R/21 = +17.2R over 64 trades (+0.27R each)"
+      },
+      {
+        "name": "Old pullback system (half + trail / fixed target)",
+        "period": "Set A",
+        "result": "+0.2R / 189 and -20.9R / 221 - no edge, retired"
+      },
+      {
+        "name": "RSI(2) dip-buying",
+        "period": "Set A",
+        "result": "-29.6R / 799 - costs eat it"
+      }
+    ],
+    "backtest_note": "21 Dec 2026, 3 stock sets (60 stocks): the 52-week-high breakout with a buy-stop entry, 4 ATR trail and FTSE 250 market filter made money on every set (about +0.6R per trade overall). Jelly's TD9/MACD with the market filter is a smaller but positive second setup. Across 20 stocks up to 4-10 positions were open at once, so across the full FTSE universe there will be more signals than cash: max 5 positions at a time. Win-rate test (21 Dec): every change that pushed the win rate up (taking half at +1R, tighter filters) cut total profit. The base breakout stays. Loss-cutting test (21 Dec): exiting failed breakouts early, breakeven stops and partial profits all reduced profit - the trend winners need room. TD9/MACD now also needs price above the SMA 200 (66% win rate). Quality-filter test (21 Dec): tight bases and relative strength did not raise the 33% breakout win rate or the profit. After about 25 variants the simple version is still best, so it stays - more tweaking now risks fitting the past instead of the future. Out-of-time test (2015-2020): the breakout still made money but less (+0.28R vs +0.63R per trade), and had a -19R year (2016). That is why risk stays at 1%: at 5% risk a year like 2016 would have lost most of the account. Volatility test (21 Dec): the breakout edge comes from stocks with ATR >= 3% - consistent in both periods (+0.75 to +0.86R per trade). Rules now trade only those.",
+    "plan_to_1m": {
+      "note": "21 Dec 2026 - what it takes to aim for 10x in a year (simulation at 5% risk per trade, assumes the backtest edge holds; real results are usually worse, and losses cluster in crashes)",
+      "rows": [
+        [
+          "1x leverage (1-2 positions, ~16 trades/yr)",
+          "median 1.3-1.4x",
+          "chance of 10x under 1%"
+        ],
+        [
+          "2x leverage (~3 positions, ~40 trades/yr)",
+          "median 1.9-2.6x",
+          "chance of 10x 3-9%"
+        ],
+        [
+          "4x leverage (~6 positions, ~80 trades/yr; needs US + UK stocks)",
+          "median 3.7-7x",
+          "chance of 10x 20-40%"
+        ]
+      ]
+    },
+    "rules": [
+      {
+        "step": "1. Fresh list",
+        "rule": "Open the screener link fresh each session before any chart. Never trade off an earlier list.",
+        "why": "3 Dec: picked from the 2 Dec list by mistake"
+      },
+      {
+        "step": "2. Screener filters",
+        "rule": "FTSE 100 + 250, common stock, price 0-10% above SMA 200 and SMA 50, RSI 40-55, 1-week change -5% to 0%, avg volume above 500K, ATR % above 2%.",
+        "why": "Uptrends dipping now that trade and move enough (volume/ATR from Jelly's screeners)"
+      },
+      {
+        "step": "3. Trend check",
+        "rule": "Clear uptrend: higher highs and lows, price above SMA 50/100/200. Skip sideways ranges and long-term downtrends.",
+        "why": "ALFA (range) and 3i (downtrend) rejected 3 Dec"
+      },
+      {
+        "step": "4. Pullback from above",
+        "rule": "Price must be dipping down onto the EMA 21 / MA ribbon from above. Never buy a bounce rising up into the averages from below.",
+        "why": "ICG loss 3 Dec"
+      },
+      {
+        "step": "5. Skip special cases",
+        "rule": "Skip takeover-pinned ranges, big one-day news jumps, wide spreads and very low volume.",
+        "why": "ITRK, MONY, POLN rejected 3 Dec"
+      },
+      {
+        "step": "6. Earnings / dividends",
+        "rule": "Check the next earnings and ex-dividend date. No new entry within 2 weeks of earnings.",
+        "why": "IAG ex-dividend 3 Dec"
+      },
+      {
+        "step": "7. Entry",
+        "rule": "See rule 16: buy stop above a turn day's high, not a limit on the way down.",
+        "why": "Limit orders on dips fill on weakness (ICG, RKT)"
+      },
+      {
+        "step": "8. Stop",
+        "rule": "Below support and at least about 1 ATR under the nearest swing low. Keep stops off round numbers and off the exact swing low, where stops cluster and get swept. Always place the stop with the entry - never 'add it later'.",
+        "why": "LGEN stop only 0.5 ATR under its low; 9 Dec discussion on stop sweeps"
+      },
+      {
+        "step": "9. Target and R:R",
+        "rule": "Take profit just under the next swing high. At least 1.5R, ideally 2R.",
+        "why": "Keeps winners bigger than losers"
+      },
+      {
+        "step": "10. Size",
+        "rule": "Risk about 1% of the account per trade. Check all working orders together fit available funds.",
+        "why": "2 Dec: IAG cut to fit alongside LGEN"
+      },
+      {
+        "step": "11. Log it",
+        "rule": "Log every order the same evening, and a one-line lesson when it closes.",
+        "why": "So we can see what to change"
+      },
+      {
+        "step": "12. Harmonic / ABCD check",
+        "rule": "Check Jelly's ABCD / harmonic layout. If a bearish ABCD projects through the entry, move the entry or skip; keep the stop beyond the deeper level.",
+        "why": "4 Dec: LAND moved from 680/664 to 672/655"
+      },
+      {
+        "step": "13. Momentum check",
+        "rule": "Bullish MA stack (EMA 21 > SMA 50 > SMA 200, all rising). If bearish, skip or wait for a trigger: close above EMA 21/34, MACD cross up, or a break of the last lower high.",
+        "why": "Alcoa / PAHC ground sideways; ICG failed under its ribbon"
+      },
+      {
+        "step": "14. Time stop",
+        "rule": "If a filled trade hasn't moved ~1-1.5 ATR our way within 5-8 trading days, close or reduce it.",
+        "why": "Slow trades tie up money"
+      },
+      {
+        "step": "15. Quality and trend strength",
+        "rule": "Check EPS growth > 0, revenue growth > 0, free cash flow > 0, P/E 5-30, debt/equity < 1, and prefer ADX(14) above 20. Skip on a failed check unless the chart is exceptional.",
+        "why": "Copied from Jelly's screeners, which have made profit"
+      },
+      {
+        "step": "16. Wait for the turn",
+        "rule": "After the pullback reaches support, wait for a turn day (green close, strong lower tail, or close above the prior day's high), then place a buy stop just above that day's high. Cancel if not triggered in ~3 days. Stop below the pullback low (~1 ATR under the swing low); skip if R:R from the buy-stop price is under 1.5.",
+        "why": "Dip limits fill while sellers are in control: ICG and RKT both kept falling after filling (Jelly's point, 9 Dec)"
+      },
+      {
+        "step": "17. Order handling",
+        "rule": "Cancel or change one order at a time; re-read the order list after each click (it re-sorts). After any change, check every open position still has its stop and take profit.",
+        "why": "9 Dec: a cancel landed on RKT's stop; restored straight away"
+      },
+      {
+        "step": "18. Holidays",
+        "rule": "LIFTED 21 Dec 2026 for growth mode: the backtest traded straight through holidays and the volume rule (1.5x average) already filters thin-volume breakouts.",
+        "why": "Was: no entries 22 Dec - 2 Jan"
+      },
+      {
+        "step": "19. Graded risk",
+        "rule": "Aggressive growth mode (Jelly, 21 Dec: aim $1M in a year; max 5% risk). Breakouts that meet rule 20 (incl. ATR >= 3%, market filter): risk 5% of the CURRENT account (compounding). TD9/MACD (rule 21): 2%. Account stock leverage set to 4x (Jelly approved 21 Dec): up to 6 positions at once, total open risk max 30%, total position value max 3.5x the account (keeps a margin buffer). Brake: if the account falls 25% below its high, halve risk (2.5%) until a new high - a drawdown that deep is a sign the edge may have changed.",
+        "why": "5% is close to the growth-optimal (Kelly) bet for an edge of about +0.8R per trade; Jelly's cap is 5%. Expect big swings: losing streaks of 6-10 trades happen"
+      },
+      {
+        "step": "20. NEW main strategy (from Jan 2027)",
+        "rule": "Breakout (stocks with ATR(14) at least 3% of price only): daily close above the prior 52-week high, volume at least 1.5x the 20-day average, price above a rising SMA 50, and that market's index above its SMA 50 (FTSE 250 for UK, S&P 500 for US). Markets: UK (all LSE incl. AIM, primary listings only) + US + major crypto coins (Jelly approved 21 Dec; crypto market filter = BTC above its SMA 50; crypto daily bars close 00:00 UTC). Buy stop just above the breakout day's high. Stop 2 ATR below entry. No target: trail the stop 4 ATR below the highest close, only moving it up. Replaces the pullback rules (4-5, 8, 13-14, 16).",
+        "why": "Backtest 21 Dec: +0.59R per trade on 20 large caps and +0.28R on 20 unseen FTSE 250 stocks; the pullback system had no edge"
+      },
+      {
+        "step": "21. Second setup (Jelly style)",
+        "rule": "TD9 buy setup completed in the last 6 days, MACD crosses up, close above EMA 21 and above SMA 200, and the FTSE 250 above its SMA 50. Buy stop above that day's high; stop 0.5 ATR below the 10-day low; target 1.5R; exit after 15 days if neither is hit.",
+        "why": "Profitable on both test sets (+10.6R and +6.0R), about 2 in 3 win"
+      },
+      {
+        "step": "22. Expect losses",
+        "rule": "About 1 in 3 breakouts win. A run of small losses is normal; never cut a breakout winner early or move its stop down. Risk 1% until 20 live trades confirm the edge, then rule 19 graded risk applies.",
+        "why": "The edge comes from a few big trend winners"
+      },
+      {
+        "step": "23. Position limit",
+        "rule": "Max 6 open positions (4x leverage), UK and US together. If there are more signals than slots, pick in this order: 1) growth companies (revenue growth > 15% a year, or tech / health-tech), 2) highest volume vs average, 3) strongest close (near the day's high).",
+        "why": "Portfolio simulation 21 Dec: dull cyclical stocks gave ~1x with a 58% drawdown; growth stocks drove all the big years"
+      },
+      {
+        "step": "24. Session routine",
+        "rule": "1) Read the 'Claude scanner' pane on the Claude layout: UK / US / crypto market filters (1 = on) and any coin breakouts (value = volume vs average). It uses the last completed daily bar, so in an evening session the UK value is one day behind - check the FTSE 250 chart. 2) Run claude breakouts (UK) and, if the US filter is on, claude US breakouts on the last completed bar. 3) Rank signals by rule 23 and place buy stops with stops (2 ATR). 4) Raise every open position's trailing stop to 4 ATR below its highest close. 5) Update the Trading Log and website.",
+        "why": "One quick routine covering all three markets"
+      }
+    ],
+    "screeners": [
+      {
+        "url": "https://www.tradingview.com/screener/yBvP4HdQ/",
+        "filters": [
+          "claude US breakouts: US common stock, market cap > $300M, avg volume (10D) > 500K",
+          "New 52-week high, price above SMA 50 and SMA 200",
+          "ATR(14) > 3% of price",
+          "Check by hand: volume >= 1.5x the 20-day average, SMA 50 rising, S&P 500 above its SMA 50. US daily bars complete at 21:00 UK - use the last completed bar"
+        ]
+      },
+      {
+        "name": "claude breakouts (UK)",
+        "url": "https://www.tradingview.com/screener/Al2sbebg/",
+        "filters": [
+          "UK common stock, market cap > £100M (all LSE incl. AIM - skip 0xxx foreign secondary listings), avg volume (10D) > 500K",
+          "New 52-week high, price above SMA 50 and SMA 200",
+          "ATR(14) > 3% of price",
+          "Check by hand: volume >= 1.5x the 20-day average, SMA 50 rising, FTSE 250 above its SMA 50"
+        ]
+      }
+    ]
   }
 }
