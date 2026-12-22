@@ -31,6 +31,8 @@ Trends (judged on the price at the evening check, which is the closest match to 
 8. Gold: while TVC:GOLD is above its 200-day average, hold OANDA:XAUUSD worth 100% of the account. Stop 5% under the entry.
 9. Size a trend position when it is bought and do not top it up. After a stop, wait until an evening check has seen the price below the average, then buy once it is above again.
 
+**First review:** after 30 closed stock trades, about six months. The test won 79% of them. Until then the rules stay as they are.
+
 ## The evening check
 
 A scheduled task runs this at 9:10pm UK every weekday, after the US close. Anyone doing it by hand follows the same steps.
@@ -44,7 +46,7 @@ A scheduled task runs this at 9:10pm UK every weekday, after the US close. Anyon
 
 **1. Catch up.** Read Positions, Orders, Order history and Trade history. Compare them with the Trading Log and record every fill, exit and expired order, with the P&L the account shows. Check that every open position still has its stop and target (coins and gold: stop only).
 
-**2. Time limit.** Count trading days after the day a stock filled. On the evening of the 10th, place a market sell so it goes at the next open. If the account refuses it while the market is closed, say so in the summary.
+**2. Time limit.** Count trading days after the day a stock filled. If it is still open on the evening of the 10th, it has to go at the next open. TradingView says the paper account rejects market orders while a market is closed, so move the position's stop to 0.2% below the last price and its target to 0.2% above. One of them is hit soon after the open. Record it as a time-limit exit.
 
 **3. Rates.** Open the **Claude** layout with the pound: https://www.tradingview.com/chart/LtMiocVe/?symbol=FX_IDC%3AGBPUSD and note GBPUSD. Do this before the scan, because opening another symbol reloads the page and clears the results.
 
@@ -59,6 +61,7 @@ A scheduled task runs this at 9:10pm UK every weekday, after the US close. Anyon
 
 - ON and not held: buy at market with a stop attached. Coins: 25% of the account's equity each, stop 10% below. Gold (OANDA:XAUUSD): 100% of equity, stop 5% below.
 - Off and held: close the position.
+- Coins trade all the time. Gold is shut on some holidays: if an order is refused, do it at the next check.
 - If the last trade in it was stopped out, only buy again if an evening check since then has shown it off.
 
 **6. Stock orders.** `scanOrders(equity, GBPUSD)` prints up to 5 tickets, only for markets at 1.5x or more. Most evenings it prints nothing.
