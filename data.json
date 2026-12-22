@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21",
+  "updated": "2026-12-22",
   "account": {
     "name": "TradingView Paper Trading (Claude)",
     "currency": "USD",
@@ -174,18 +174,14 @@
       "why": "21 Dec: touched 1,062 but closed 1,044, below the 1,054 high, normal volume. Watch for a close above 1,062 on 1.5x+ volume"
     },
     {
-      "symbol": "US scan",
-      "why": "US daily bars finish at 21:00 UK - next session scan claude US breakouts on the last completed bar"
-    },
-    {
       "symbol": "Filters",
-      "why": "21 Dec: UK on, US off (S&P 500 needs to close above ~7,430), crypto off (BTC needs to get back above ~58,900). Only UK breakouts can be bought until the others turn on"
+      "why": "22 Dec: UK on, US off (-1.1%), crypto off (-23.7%). UK screener: EVOK and CNS failed the volume rule; VOX and SUN were penny stocks - screeners now need market cap > \u00a3100M (UK) / $300M (US)"
     }
   ],
   "screener": {
     "url": "https://www.tradingview.com/screener/yBvP4HdQ/",
     "filters": [
-      "claude US breakouts: US common stock, avg volume (10D) > 500K",
+      "claude US breakouts: US common stock, market cap > $300M, avg volume (10D) > 500K",
       "New 52-week high, price above SMA 50 and SMA 200",
       "ATR(14) > 3% of price",
       "Check by hand: volume >= 1.5x the 20-day average, SMA 50 rising, S&P 500 above its SMA 50. US daily bars complete at 21:00 UK - use the last completed bar"
@@ -331,7 +327,7 @@
     "name": "claude breakouts (UK)",
     "url": "https://www.tradingview.com/screener/Al2sbebg/",
     "filters": [
-      "UK common stock (all LSE incl. AIM - skip 0xxx foreign secondary listings), avg volume (10D) > 500K",
+      "UK common stock, market cap > \u00a3100M (all LSE incl. AIM - skip 0xxx foreign secondary listings), avg volume (10D) > 500K",
       "New 52-week high, price above SMA 50 and SMA 200",
       "ATR(14) > 3% of price",
       "Check by hand: volume >= 1.5x the 20-day average, SMA 50 rising, FTSE 250 above its SMA 50"
@@ -597,9 +593,9 @@
     "decision": "Keep 5% risk and no hard revenue/sector filter (the 10x years come from rare monster trends). Use growth as a PRIORITY when there are more signals than slots: 1) revenue growth >15% or tech/health-tech, 2) highest volume vs average, 3) strongest close. Pyramiding rejected. Combining markets (UK + US + crypto) is the biggest improvement found: the 6 slots stay filled with whatever is trending. Crypto needs Jelly's OK."
   },
   "market_status": {
-    "date": "2026-12-21",
-    "uk": "ON (FTSE 250 24,568 above its SMA 50 ~24,397)",
-    "us": "OFF (S&P 500 7,335 below its SMA 50 7,429)",
-    "crypto": "OFF (BTC ~44,800, about 22% below its SMA 50 ~58,900)"
+    "date": "2026-12-22",
+    "uk": "ON (FTSE 250 +0.7% above its SMA 50 at Monday's close)",
+    "us": "OFF (S&P 500 -1.1% below its SMA 50)",
+    "crypto": "OFF (BTC -23.7% below its SMA 50)"
   }
 }
