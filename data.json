@@ -6,20 +6,20 @@
     "start_date": "2026-11-29",
     "start_balance": 100000,
     "balance": 98417.99,
-    "risk_per_trade_pct": "5 per order, max 6 at once"
+    "risk_per_trade_pct": "5 per stock order (max 8 at once); crypto trend 37.5% of the account per coin with a 10% stop"
   },
-  "goal": "Buying sharp dips in strong US and UK stocks after broad market sell-offs. Jelly's goal: $1,000,000 by 1 Jan 2028.",
+  "goal": "Two parts: buying sharp dips in strong US and UK stocks after broad sell-offs, and riding Bitcoin and Ether uptrends. Jelly's goal: $1,000,000 as fast as possible.",
   "plan": {
     "since": "2026-12-22",
     "steps": [
-      "Each evening, count how many strong stocks are having a sharp dip. Only buy when that count is at least 1.5x normal, which means the whole market has sold off. Otherwise place nothing.",
-      "From the S&P 1500 and FTSE 350, pick the 4 dipping stocks that have risen most over six months (at least +20%).",
-      "Leave a buy order one average day's range (1 ATR) below the last close, good for the next day only.",
-      "Sell when it bounces one day's range, back to that last close.",
-      "The stop sits three days' range below the entry and is attached from the start.",
-      "Risk 5% of the account on each order, never more than 6 at once. Sell after 10 trading days if neither side is hit."
+      "Stock dips: each evening, count how many strong stocks are having a sharp dip. Only buy when a market (US or UK) has at least 1.5x its normal count, which means the whole market has sold off.",
+      "Take the 5 dipping stocks that have risen most over six months (at least +20%). Leave a buy order one average day's range (1 ATR) below the last close, for the next day only.",
+      "Sell when it bounces one day's range. The stop sits three days' range below the entry. Sell after 10 trading days if neither is hit.",
+      "Risk 5% of the account on each stock order, never more than 8 at once.",
+      "Crypto trend: while Bitcoin's daily close is above its 50-day average, hold 37.5% of the account in it. Same for Ether. Sell when it closes below. Stop 10% under the entry.",
+      "India: tested very well, but the paper account refuses Indian stocks on delayed data. TradingView offers a free NSE real-time agreement, which may fix it. On hold until then."
     ],
-    "why": "One stock dipping alone is usually bad news about that company, and buying it earned roughly nothing. When everything drops together, strong stocks tend to bounce within days."
+    "why": "One stock dipping alone is usually bad news about that company, and buying it earned roughly nothing. When everything drops together, strong stocks tend to bounce within days. The crypto trend makes its money at different times, which smooths the ride."
   },
   "market_check": {
     "date": "2026-12-22",
@@ -37,9 +37,16 @@
         "16",
         "0.4x",
         "No new orders"
+      ],
+      [
+        "India (NSE)",
+        "56",
+        "34",
+        "1.6x",
+        "Qualified, but the paper account refuses it"
       ]
     ],
-    "note": "Last evenings that qualified: 10, 11, 14 and 15 December in the US, 15 and 16 December in the UK. About one evening in three does."
+    "note": "Bitcoin closed 24% below its 50-day average and Ether 14% below, so no crypto position."
   },
   "trades": [
     {
@@ -199,7 +206,11 @@
   "setups": [
     {
       "name": "Sell-off dip",
-      "desc": "The current plan (from 22 Dec 2026)."
+      "desc": "Current plan, part 1 (from 22 Dec 2026)."
+    },
+    {
+      "name": "Crypto trend",
+      "desc": "Current plan, part 2 (from 22 Dec 2026)."
     },
     {
       "name": "Trend pullback",
@@ -222,243 +233,200 @@
         "month": "Jan 2027",
         "target_profit": 20977,
         "target_balance": 119395,
-        "tested": 100398
+        "tested": 103214
       },
       {
         "month": "Feb 2027",
         "target_profit": 25448,
         "target_balance": 144842,
-        "tested": 102418
+        "tested": 108244
       },
       {
         "month": "Mar 2027",
         "target_profit": 30872,
         "target_balance": 175714,
-        "tested": 104478
+        "tested": 113519
       },
       {
         "month": "Apr 2027",
         "target_profit": 37451,
         "target_balance": 213165,
-        "tested": 106580
+        "tested": 119051
       },
       {
         "month": "May 2027",
         "target_profit": 45434,
         "target_balance": 258599,
-        "tested": 108724
+        "tested": 124852
       },
       {
         "month": "Jun 2027",
         "target_profit": 55117,
         "target_balance": 313716,
-        "tested": 110911
+        "tested": 130937
       },
       {
         "month": "Jul 2027",
         "target_profit": 66865,
         "target_balance": 380582,
-        "tested": 113143
+        "tested": 137317
       },
       {
         "month": "Aug 2027",
         "target_profit": 81117,
         "target_balance": 461698,
-        "tested": 115419
+        "tested": 144009
       },
       {
         "month": "Sep 2027",
         "target_profit": 98406,
         "target_balance": 560104,
-        "tested": 117741
+        "tested": 151027
       },
       {
         "month": "Oct 2027",
         "target_profit": 119380,
         "target_balance": 679484,
-        "tested": 120110
+        "tested": 158387
       },
       {
         "month": "Nov 2027",
         "target_profit": 144824,
         "target_balance": 824308,
-        "tested": 122526
+        "tested": 166105
       },
       {
         "month": "Dec 2027",
         "target_profit": 175692,
         "target_balance": 1000000,
-        "tested": 124991
+        "tested": 174200
       }
     ],
-    "note": "Jelly's goal needs about 21.3% a month. The last column is the pace of a typical year in the 24-year test (+27%). No 12-month stretch in that test came close to 10x; the best was +213%."
+    "note": "Jelly's goal needs about 21.3% a month. The tested pace is a typical 12 months of the current plan in the 2018-2026 test (+77%). Nothing tradable came close to 10x in a year. From 165 start dates in that test, $98K typically took 3.2 years to reach $1M (fastest 1.3, slowest 5.0); 70 later start dates are too recent to have got there."
   },
   "fair_test": {
     "date": "2026-12-22",
-    "intro": "Tested on every company in the index at the start of each period, so nobody could pick winners with hindsight. 5% risk per order, max 4 new orders an evening, 0.3% costs on every trade.",
+    "intro": "Stock dips tested on every company in the index at the start of each period, so nobody could pick winners with hindsight. 5% risk per order, max 8 at once, 0.3% costs on every trade.",
     "periods": [
       [
         "2003-2008",
         "S&P 500 as of Jan 2003",
-        "+25%",
-        "-16%",
+        "+27%",
+        "-17%",
         "78%",
-        "37"
+        "50"
       ],
       [
         "2009-2014",
         "S&P 500 as of Jan 2009",
-        "+29%",
-        "-21%",
-        "79%",
-        "35"
+        "+33%",
+        "-38%",
+        "77%",
+        "51"
       ],
       [
         "2015-2020",
         "S&P 900 and FTSE 350 as of Jan 2015",
         "+28%",
-        "-22%",
-        "81%",
-        "42"
+        "-35%",
+        "80%",
+        "55"
       ],
       [
         "2021-2026",
         "S&P 1500 and FTSE 350 as of Jan 2021",
-        "+43%",
-        "-16%",
-        "81%",
-        "47"
+        "+51%",
+        "-17%",
+        "79%",
+        "62"
       ]
     ],
+    "years_title": "Both parts together, year by year (stock dips plus the Bitcoin and Ether trend)",
     "years": [
       [
-        2003,
-        31
-      ],
-      [
-        2004,
-        17
-      ],
-      [
-        2005,
-        34
-      ],
-      [
-        2006,
-        29
-      ],
-      [
-        2007,
-        38
-      ],
-      [
-        2008,
-        4
-      ],
-      [
-        2009,
-        46
-      ],
-      [
-        2010,
-        10
-      ],
-      [
-        2011,
-        16
-      ],
-      [
-        2012,
-        40
-      ],
-      [
-        2013,
-        26
-      ],
-      [
-        2014,
-        40
-      ],
-      [
-        2015,
-        5
-      ],
-      [
-        2016,
-        36
-      ],
-      [
-        2017,
-        35
-      ],
-      [
         2018,
-        26
-      ],
-      [
-        2019,
-        15
-      ],
-      [
-        2020,
-        55
-      ],
-      [
-        2021,
-        8
-      ],
-      [
-        2022,
-        27
-      ],
-      [
-        2023,
         14
       ],
       [
-        2024,
-        71
-      ],
-      [
-        2025,
+        2019,
         20
       ],
       [
+        2020,
+        246
+      ],
+      [
+        2021,
+        145
+      ],
+      [
+        2022,
+        -13
+      ],
+      [
+        2023,
+        91
+      ],
+      [
+        2024,
+        120
+      ],
+      [
+        2025,
+        62
+      ],
+      [
         2026,
-        173
+        296
       ]
     ],
     "facts": [
       [
-        "Any 12 months",
-        "Typical +27%. Best tenth +57% or more, worst tenth +9% or less. Worst -14%, best +213%. 3% of stretches lost money."
+        "Both parts together, 2018-2026",
+        "+87% a year, worst drop 42%, one losing year. Typical 12 months +77%, best tenth +315% or more, worst tenth +4% or less, worst -41%. 9% of 12-month stretches lost money."
       ],
       [
-        "Average trade",
-        "78% win. Average win +0.34R, average loss -0.66R, held about a week."
+        "Stock dips alone",
+        "+34% a year over 24 years with one losing year (2011, -12%)."
+      ],
+      [
+        "Crypto trend alone",
+        "+32% a year at 75% of the account, but a 51% drop and losing years in 2018 and 2022. Coins are the two biggest each January, so no hindsight."
+      ],
+      [
+        "With India added",
+        "+104% a year, no losing year. Its edge was strong in 2021-24 and weaker in 2025-26."
       ],
       [
         "Stress tests",
-        "Still up 19-37% a year with double the costs, and 13-27% when 40% of evenings are missed."
+        "Still +70% a year with double the stock costs and +64% when 40% of evenings are missed. If both parts work half as well live: about +40% a year."
       ],
       [
-        "Old breakout plan, same lists",
+        "Same plan in countries it had never seen",
+        "Made money in 7 of 8 groups (Canada, Australia, Japan, Europe), about half as strong as the US. Adding them made the account worse because they took slots from better trades."
+      ],
+      [
+        "Contest-winner style: tight stops, fast movers",
+        "23 versions tested. Lost in 5 of 6 groups."
+      ],
+      [
+        "Buying at the close instead of lower down",
+        "Better per trade, much worse for the account: every slot fills on day one of a sell-off and falls together."
+      ],
+      [
+        "Old breakout plan",
         "Lost 50% in 2015-2020 and 93% in 2021-2026 at 5% risk."
       ],
       [
-        "Jelly's TD9 + MACD setup, same lists",
+        "Jelly's TD9 + MACD setup",
         "About breakeven: between -0.21R and +0.08R a trade, 40-51% wins."
-      ],
-      [
-        "52-week highs, 12-month momentum, shorting",
-        "No reliable edge beyond the market itself."
       ]
     ],
     "limits": [
       "TradingView has price history for only about half (2003) to 72% (2021) of the companies on the lists. The missing ones are mostly companies since taken over, merged or renamed, plus some that went bust.",
-      "Drops are measured on closed trades. The account will swing more than this while trades are open.",
-      "2026 was unusually strong because of the memory-chip rally, and October to December was roughly flat.",
-      "The plan was chosen after more than 100 test variations. It held up in all four periods, but live results are usually weaker than tests."
+      "Stock drops are measured on closed trades, so the account will swing more than this.",
+      "The combined test covers only nine years, including the 2020-21 crypto boom and an unusually strong 2026 for chip stocks. Neither is likely to repeat on schedule.",
+      "The plan was chosen after several hundred test runs, and small rule changes move single years by 10-20 points. Live results are usually weaker than tests."
     ]
   },
   "rules": [
@@ -474,13 +442,13 @@
     },
     {
       "step": "3. Which ones to buy",
-      "rule": "Only stocks up at least 20% in six months. Take the 4 with the biggest six-month gain, US and UK together.",
+      "rule": "Only stocks up at least 20% in six months. Take the 5 with the biggest six-month gain, US and UK together.",
       "why": "Strong stocks bounced most. Picking at random made far less"
     },
     {
       "step": "4. Entry",
       "rule": "Buy limit 1 ATR below the last close, good for the next trading day only.",
-      "why": "The deeper entry roughly tripled the profit per trade compared with buying at the open"
+      "why": "Best depth at account level in every period. Shallower orders fill all at once on day one of a sell-off"
     },
     {
       "step": "5. Target and stop",
@@ -494,26 +462,36 @@
     },
     {
       "step": "7. Size",
-      "rule": "Risk 5% of the current account per order (Jelly's cap). At most 6 orders and positions together, so 30% at risk in total.",
-      "why": "Allowing more at once added some profit but much bigger drops"
+      "rule": "Risk 5% of the current account per stock order (Jelly's cap). At most 8 orders and positions together, so 40% at risk in total.",
+      "why": "8 at once made about 34% a year over 24 years against 30% for 6, with somewhat bigger drops"
     },
     {
       "step": "8. Brake",
-      "rule": "If the account falls 25% below its high, risk 2.5% per order until it makes a new high.",
-      "why": "Worst drop in the tests was 22%, so 25% would mean something has changed"
+      "rule": "If the account falls 25% below its high, risk 2.5% per stock order until it makes a new high.",
+      "why": "The worst drop in the tests was 42%, so drops this size will happen"
     },
     {
-      "step": "9. Order handling",
+      "step": "9. Crypto trend",
+      "rule": "Check the last daily close of Bitcoin and Ether (the two biggest coins each January; review on 1 Jan). Above its 50-day average: hold 37.5% of the account in that coin. Below: sell at the next session. Stop 10% below the entry.",
+      "why": "Makes money at different times from the stock dips: together +87% a year against +42% for stocks alone in 2018-2026"
+    },
+    {
+      "step": "10. India",
+      "rule": "On hold: the paper account refuses Indian stocks on delayed data. If accepting TradingView's free NSE real-time agreement fixes that, India joins rule 1 as a third market. Stop trading it if it loses money over the first 30 trades.",
+      "why": "Tested +0.14R a trade with 79% wins, but weaker in 2025-26"
+    },
+    {
+      "step": "11. Order handling",
       "rule": "Cancel or change one order at a time and re-read the list after each click. After any change, check every position still has its stop and target.",
       "why": "9 Dec: a cancel landed on RKT's stop; restored straight away"
     },
     {
-      "step": "10. Fair testing",
-      "rule": "Never judge a strategy on hand-picked stocks. Use index members as they stood at the start, then confirm on years that were not used to choose it.",
-      "why": "The breakout plan looked like 30x to 3,204x on picked stocks and lost money on fair lists"
+      "step": "12. Fair testing",
+      "rule": "Never judge a strategy on hand-picked stocks. Use index members as they stood at the start, confirm on years that were not used to choose it, and always run the whole account, not just the average trade.",
+      "why": "Hand-picked tests hid a losing plan. Average-trade results made buying at the close look best when it was one of the worst for the account"
     },
     {
-      "step": "11. Log it",
+      "step": "13. Log it",
       "rule": "Log every order the same evening and a one-line lesson when it closes. The website always matches the Trading Log.",
       "why": "So we can see what to change"
     }
@@ -521,9 +499,10 @@
   "scanner": {
     "name": "Claude dip scanner",
     "points": [
-      "Saved Pine script on the Claude layout; checks all 1,848 S&P 1500 and FTSE 350 companies in about a minute",
+      "Saved Pine script on the Claude layout; checks 1,848 US and UK companies in about a minute, and 1,800 Indian ones when needed",
       "Counts tonight's setups against the normal number for the past year",
-      "Lists the 4 strongest with entry, target, stop and share count",
+      "Lists the 5 strongest with entry, target, stop and share count",
+      "Shows whether Bitcoin and Ether are above their 50-day averages",
       "Best run after 9pm UK, once the US market has closed"
     ]
   },
@@ -864,6 +843,60 @@
           "Check by hand: volume >= 1.5x the 20-day average, SMA 50 rising, FTSE 250 above its SMA 50"
         ]
       }
+    ]
+  },
+  "outlook": {
+    "note": "Every year at the typical +77%, against a more cautious case where the plan works half as well live (+35%). Real years will jump around: in the test a few huge years did much of the work, which is why $1M usually came sooner than this table shows. Estimates, not promises.",
+    "rows": [
+      [
+        "2027",
+        174200,
+        75782,
+        132864,
+        34446
+      ],
+      [
+        "2028",
+        308334,
+        134134,
+        179367,
+        46503
+      ],
+      [
+        "2029",
+        545751,
+        237417,
+        242145,
+        62778
+      ],
+      [
+        "2030",
+        965979,
+        420228,
+        326896,
+        84751
+      ],
+      [
+        "2031",
+        1709782,
+        743804,
+        441310,
+        114414
+      ],
+      [
+        "2032",
+        3026315,
+        1316532,
+        595768,
+        154458
+      ],
+      [
+        "2033",
+        5356577,
+        2330262,
+        804287,
+        208519
+      ]
     ]
   }
 }

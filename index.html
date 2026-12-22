@@ -91,7 +91,7 @@
   <h2>Open trades and working orders</h2>
   <div class="panel scroll" id="open"></div>
 
-  <h2>How the plan did over 24 years</h2>
+  <h2>How the plan did in testing</h2>
   <div class="panel scroll" id="fair"></div>
 
   <h2>Path to $1M</h2>
@@ -237,14 +237,17 @@ function render(d) {
   document.getElementById("fair").innerHTML = `<p class="note pad" style="padding-top:14px">${esc(ft.intro)}</p><table>
     <tr><th>Period</th><th>Companies tested</th><th class="num">Per year</th><th class="num">Worst drop</th><th class="num">Win rate</th><th class="num">Trades a year</th></tr>
     ${ft.periods.map(r => `<tr><td class="sym" style="white-space:nowrap">${esc(r[0])}</td><td class="note">${esc(r[1])}</td><td class="num pos">${esc(r[2])}</td><td class="num neg">${esc(r[3])}</td><td class="num">${esc(r[4])}</td><td class="num">${esc(r[5])}</td></tr>`).join("")}
-  </table><h3>Year by year</h3><div class="years">${ft.years.map(y => `<div><span>${y[0]}</span><b class="${y[1] >= 0 ? "pos" : "neg"}">${y[1] >= 0 ? "+" : ""}${y[1]}%</b></div>`).join("")}</div>
+  </table><h3>${esc(ft.years_title || "Year by year")}</h3><div class="years">${ft.years.map(y => `<div><span>${y[0]}</span><b class="${y[1] >= 0 ? "pos" : "neg"}">${y[1] >= 0 ? "+" : ""}${y[1]}%</b></div>`).join("")}</div>
   ${kv(ft.facts)}<h3>What this can't tell us</h3>${list(ft.limits)}`;
 
   const bal2 = d.account.balance;
   document.getElementById("goalpath").innerHTML = `<p class="note pad" style="padding-top:14px">${esc(d.goal_path.note)}</p><table>
-    <tr><th>End of</th><th class="num">Goal: profit in month</th><th class="num">Goal: balance</th><th class="num">Typical tested pace</th><th></th></tr>
+    <tr><th>End of</th><th class="num">Goal: profit in month</th><th class="num">Goal: balance</th><th class="num">Tested pace</th><th></th></tr>
     ${d.goal_path.months.map(m => `<tr><td>${m.month}</td><td class="num">$${m.target_profit.toLocaleString("en-GB")}</td><td class="num">$${m.target_balance.toLocaleString("en-GB")}</td><td class="num">$${m.tested.toLocaleString("en-GB")}</td><td>${bal2 >= m.target_balance ? "✓" : ""}</td></tr>`).join("")}
-  </table>`;
+  </table>` + (d.outlook ? `<h3>Year by year from here</h3><table>
+    <tr><th>End of</th><th class="num">Tested pace</th><th class="num">Profit that year</th><th class="num">Half as good</th><th class="num">Profit that year</th></tr>
+    ${d.outlook.rows.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td class="num">$${v.toLocaleString("en-GB")}</td>`).join("")}</tr>`).join("")}
+  </table><p class="note pad" style="padding-top:10px">${esc(d.outlook.note)}</p>` : "");
 
   const ol = d.old;
   document.getElementById("old").innerHTML = `<summary>Breakout, TD9 and pullback tests on hand-picked stocks (not reliable)</summary><p class="warn">${esc(ol.note)}</p>
