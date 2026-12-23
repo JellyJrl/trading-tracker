@@ -71,4 +71,15 @@ window.simPlan = () => ({
   'half as good': simWhole({ k: 0.5 }),
   'half as good 2003-2026': simWhole({ k: 0.5, from: 2003 }),
 });
+// Graded risk (23 Dec 2026). Same account, but risk(x) sets the size of each stock order and rank(x) decides which ones get the places.
+// One point each for: up 100%+ in six months, ATR 4%+ of price, sell-off 5x normal or more.
+//                          2003-2017           2018-2026
+//   flat 5% (the plan)     37% a year, -36%    86% a year, -42%
+//   graded 3/4/5/5%        32% a year, -34%    80% a year, -43%
+//   flat 4%                30% a year, -34%    75% a year, -42%
+//   graded 2/3/4/5%        26% a year, -32%    69% a year, -41%
+//   pick by grade, 5%      33% a year, -43%    85% a year, -42%
+//   graded, 12 stocks      33% a year, -36%    77% a year, -56%
+// To rerun: in simWhole use `const f0 = risk(x), ff = hurt ? f0 / 2 : f0` inside the order loop, sort by rank(x), and keep total stock risk at 40%.
+window.simGrade = x => (x.mom >= 100 ? 1 : 0) + (x.ap >= 4 ? 1 : 0) + (x.tb >= 5 ? 1 : 0);
 'account sim ready';
