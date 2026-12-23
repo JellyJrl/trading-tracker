@@ -22,53 +22,46 @@
     "why": "One stock dipping alone is usually bad news about that company, and buying it earned roughly nothing. When everything drops together, strong stocks tend to bounce within days. Coins and gold make their money at other times and use cash that would otherwise sit idle."
   },
   "market_check": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "rows": [
       [
         "US (S&P 1500)",
-        "41",
+        "42",
         "101",
         "0.4x",
         "No new orders"
       ],
       [
         "UK (FTSE 350)",
-        "7",
+        "6",
         "16",
         "0.4x",
         "No new orders"
-      ],
-      [
-        "India (NSE)",
-        "56",
-        "34",
-        "1.6x",
-        "Qualified, but the paper account refuses it"
       ]
     ],
     "trends": [
       [
         "Bitcoin",
-        "47,606",
+        "46,835",
         "50-day",
-        "58,935",
-        "-19%",
+        "58,361",
+        "-20%",
         "No position"
       ],
       [
         "Ether",
-        "1,531",
+        "1,513",
         "50-day",
-        "1,722",
+        "1,708",
         "-11%",
         "No position"
       ],
       [
         "Gold",
-        "3,598",
+        "3,623",
         "200-day",
-        "4,280",
-        "-16%",
+        "4,273",
+        "-15%",
         "No position"
       ]
     ],
