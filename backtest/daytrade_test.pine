@@ -1,14 +1,14 @@
 //@version=6
 // Day trade test: the "first pullback" setup Ross Cameron describes, on 1-minute candles with pre-market.
 // Run it on a chart that trades around the clock (BTCUSD, daily) so pre-market belongs to the right day.
-// Setup: the stock is up at least minUp% on the day at its high, squeezed at least sq% within 15 minutes into that high, then pulled back for 1 to pbMax candles,
-//        giving back no more than 60% of the squeeze. The last candle is red. Buy one cent above that red candle's high. Stop at the low of the pullback.
-// One entry per new high of the day, from 7:00 to 10:00 New York time. If a candle touches the stop and something better, the stop is assumed to come first.
+// Setup: a sharp run-up (a new 30-minute high, at least sqz% above the low of the last 15 minutes) in a stock that is up at least minUp% on the day,
+//        then a pullback of 1 to pbMax candles that gives back no more than 60% of the run. The last candle is red. Buy one cent above that red candle's high. Stop at the low of the pullback.
+// One entry per run-up, from 7:00 to 10:00 New York time. If a candle touches the stop and something better, the stop is assumed to come first.
 // Exits, each tested on every entry:
 //   1 his way: +10%, or the close of the first red or topping-tail candle     2: target of twice the risk
 //   3: +10% target                                                            4: trail under the previous candle
 //   2 and 3 close after 60 candles or at 11:00
-// Output per trade: date : time : which pullback of the day : % up x10 at entry : volume so far (thousands) : entry : risk bp : above VWAP : result bp for exits 1-4 : candles held (exit 1)
+// Output per trade: date : time : which pullback of the day : % up x10 at entry : volume so far (thousands) : entry : risk bp : flags (1 = above VWAP, 2 = run-up made the high of the day) : result bp for exits 1-4 : candles held (exit 1)
 indicator("Day trade test", overlay = false, dynamic_requests = true, calc_bars_count = 400)
 
 tag     = input.string("a", "Tag")
@@ -16,6 +16,7 @@ symList = input.string("NASDAQ:NDRA,NASDAQ:GNLN", "Symbols")
 minUp   = input.float(10, "Min % up")
 sqz     = input.float(5, "Squeeze % into the high")
 pbMax   = input.int(5, "Longest pullback, candles")
+look    = input.int(30, "Run-up must be the highest in this many candles")
 NY = "America/New_York"
 
 type Tr
@@ -74,6 +75,7 @@ f() =>
     d  = year(time, NY) * 10000 + month(time, NY) * 100 + dayofmonth(time, NY)
     hm = hour(time, NY) * 100 + minute(time, NY)
     ll = ta.lowest(low, 15)
+    hh = ta.highest(high, look)[1]
     var int cur = 0
     var float pc = na
     var float rc = na
@@ -83,6 +85,7 @@ f() =>
     var int since = 0
     var float pbl = na
     var float leg = na
+    var float sh = na
     var bool ready = false
     var bool used = false
     var int k = 0
@@ -99,6 +102,7 @@ f() =>
         since := 0
         pbl := na
         leg := na
+        sh := na
         ready := false
         used := false
         k := 0
@@ -121,7 +125,7 @@ f() =>
             k += 1
             used := true
             vw = cv > 0 ? pv / cv : na
-            t = Tr.new(str.tostring(d % 1000000) + ":" + str.tostring(hm) + ":" + str.tostring(k) + ":" + str.tostring(math.round((e / pc - 1) * 1000)) + ":" + str.tostring(math.round(cv / 1000)) + ":" + str.tostring(e, "#.###") + ":" + str.tostring(math.round((1 - s / e) * 10000)) + ":" + (pbl >= vw ? "1" : "0") + ":", e, s, 0, na, na, na, na, 0, na)
+            t = Tr.new(str.tostring(d % 1000000) + ":" + str.tostring(hm) + ":" + str.tostring(k) + ":" + str.tostring(math.round((e / pc - 1) * 1000)) + ":" + str.tostring(math.round(cv / 1000)) + ":" + str.tostring(e, "#.###") + ":" + str.tostring(math.round((1 - s / e) * 10000)) + ":" + str.tostring((pbl >= vw ? 1 : 0) + (sh >= hod ? 2 : 0)) + ":", e, s, 0, na, na, na, na, 0, na)
             manage(t, true, false)
             if not na(t.r1) and not na(t.r2) and not na(t.r3) and not na(t.r4)
                 out += t.m + str.tostring(t.r1) + ":" + str.tostring(t.r2) + ":" + str.tostring(t.r3) + ":" + str.tostring(t.r4) + ":" + str.tostring(t.b1) + ";"
@@ -130,8 +134,9 @@ f() =>
     // then update the day
     cv += nz(volume)
     pv += hlc3 * nz(volume)
-    if na(hod) or high > hod
-        hod := high
+    hod := math.max(nz(hod, high), high)
+    if na(sh) or high > nz(hh, high) or high > sh
+        sh := high
         since := 0
         pbl := na
         leg := ll
@@ -141,7 +146,7 @@ f() =>
         pbl := na(pbl) ? low : math.min(pbl, low)
     if hm >= 930 and hm < 1600
         rc := close
-    ready := not na(pc) and since >= 1 and since <= pbMax and close < open and hod / pc - 1 >= minUp / 100 and hod / leg - 1 >= sqz / 100 and pbl >= hod - 0.6 * (hod - leg) and close >= 1 and close <= 25 and hm < 1000
+    ready := not na(pc) and since >= 1 and since <= pbMax and close < open and sh / pc - 1 >= minUp / 100 and sh / leg - 1 >= sqz / 100 and pbl >= sh - 0.6 * (sh - leg) and close >= 1 and close <= 25 and hm < 1000
     out
 
 var syms = str.split(symList, ",")
