@@ -1,0 +1,163 @@
+//@version=6
+// Opening breakout test: the "stocks in play" day trade published by Zarattini, Barbon and Aziz (2024), on 1-minute candles of the normal session.
+// Run it on a chart that trades every day (BTCUSD, daily).
+// Rules: price over $5, at least 1M shares on a normal day, ATR(14) over $0.50, first 5 minutes' volume at least minRv times the 14-day normal.
+//        Up in the first 5 minutes: buy a break of that 5-minute high. Down: sell short a break of its low. Out at the stop, or at 15:50 New York.
+// Eight versions on every day: orders live from 9:35 / 9:45, each with a stop of 10% / 25% / 50% / 100% of ATR.
+// An entry candle is read the way TradingView does it: open, nearest end, far end, close.
+// Output per day: date : opening volume x10 : direction : normal volume (thousands) : price : ATR in bp of price : result in bp for the eight versions (empty = no entry)
+// Ranking the day's 20 busiest openings and trading costs are done afterwards, across all stocks.
+indicator("Opening breakout test", overlay = false, dynamic_requests = true, calc_bars_count = 400)
+
+tag     = input.string("a", "Tag")
+symList = input.string("NASDAQ:NVDA,NASDAQ:MU", "Symbols")
+minRv   = input.float(2, "Opening volume against normal, at least")
+NY = "America/New_York"
+
+f() =>
+    d  = year(time, NY) * 10000 + month(time, NY) * 100 + dayofmonth(time, NY)
+    hm = hour(time, NY) * 100 + minute(time, NY)
+    var int cur = 0
+    var array<float> tr = array.new<float>()
+    var array<float> ov = array.new<float>()
+    var array<float> dv = array.new<float>()
+    var float pc = na
+    var float dh = na
+    var float dl = na
+    var float lc = na
+    var float vo = 0.0
+    var float v5 = 0.0
+    var float oo = na
+    var float oh = na
+    var float ol = na
+    var float oc = na
+    var float atr = na
+    var int dir = 0
+    var bool judged = false
+    var bool live = false
+    var string head = ""
+    var array<int> st = array.new<int>(8, 0)
+    var array<float> en = array.new<float>(8, na)
+    var array<float> sl = array.new<float>(8, na)
+    var array<float> rs = array.new<float>(8, na)
+    string out = ""
+    if d != cur
+        if cur != 0 and not na(lc)
+            if live
+                string s = ""
+                for i = 0 to 7
+                    if st.get(i) == 1
+                        rs.set(i, dir * (lc / en.get(i) - 1))
+                    s += ":" + (na(rs.get(i)) ? "" : str.tostring(math.round(rs.get(i) * 10000)))
+                out := head + s + ";"
+            if not na(pc)
+                tr.push(math.max(dh, pc) - math.min(dl, pc))
+                if tr.size() > 14
+                    tr.shift()
+            ov.push(v5)
+            dv.push(vo)
+            if ov.size() > 14
+                ov.shift()
+                dv.shift()
+            pc := lc
+        cur := d
+        dh := na
+        dl := na
+        lc := na
+        vo := 0.0
+        v5 := 0.0
+        oo := na
+        oh := na
+        ol := na
+        oc := na
+        dir := 0
+        judged := false
+        live := false
+        st.fill(0)
+        en.fill(na)
+        sl.fill(na)
+        rs.fill(na)
+    if hm >= 930 and hm < 1600
+        if hm < 935
+            oo := na(oo) ? open : oo
+            oh := math.max(nz(oh, high), high)
+            ol := math.min(nz(ol, low), low)
+            oc := close
+            v5 += nz(volume)
+        else
+            if not judged
+                judged := true
+                nv = ov.size() >= 10 ? ov.avg() : na
+                av = dv.size() >= 10 ? dv.avg() : na
+                atr := tr.size() >= 10 ? tr.avg() : na
+                if not na(nv) and nv > 0 and not na(atr) and not na(oo)
+                    if oo > 5 and av >= 1000000 and atr > 0.5 and v5 >= minRv * nv and oc != oo
+                        live := true
+                        dir := oc > oo ? 1 : -1
+                        head := str.tostring(d % 1000000) + ":" + str.tostring(math.round(v5 / nv * 10)) + ":" + str.tostring(dir) + ":" + str.tostring(math.round(av / 1000)) + ":" + str.tostring(oc, "#.##") + ":" + str.tostring(math.round(atr / oc * 10000))
+            if live
+                trig = dir == 1 ? oh + 0.01 : ol - 0.01
+                far  = dir == 1 ? high : low
+                near = dir == 1 ? low : high
+                // 1 when the candle likely went the trade's way first
+                bool wayFirst = math.abs(far - open) <= math.abs(open - near)
+                for i = 0 to 7
+                    if st.get(i) == 1
+                        s = sl.get(i)
+                        if hm >= 1550
+                            rs.set(i, dir * (open / en.get(i) - 1))
+                            st.set(i, 2)
+                        else if dir * (open - s) <= 0
+                            rs.set(i, dir * (open / en.get(i) - 1))
+                            st.set(i, 2)
+                        else if dir * (near - s) <= 0
+                            rs.set(i, dir * (s / en.get(i) - 1))
+                            st.set(i, 2)
+                    else if st.get(i) == 0 and hm >= (i < 4 ? 935 : 945) and hm < 1500
+                        if dir * (far - trig) >= 0
+                            atOpen = dir * (open - trig) >= 0
+                            e = atOpen ? open : trig
+                            k = i % 4 == 0 ? 0.10 : i % 4 == 1 ? 0.25 : i % 4 == 2 ? 0.50 : 1.0
+                            s = e - dir * k * atr
+                            en.set(i, e)
+                            sl.set(i, s)
+                            worst = atOpen or wayFirst ? near : close
+                            if dir * (worst - s) <= 0
+                                rs.set(i, dir * (s / e - 1))
+                                st.set(i, 2)
+                            else
+                                st.set(i, 1)
+        dh := math.max(nz(dh, high), high)
+        dl := math.min(nz(dl, low), low)
+        lc := close
+        vo += nz(volume)
+    out
+
+var syms = str.split(symList, ",")
+var outs = array.new<string>(syms.size(), "")
+var firsts = array.new<int>(syms.size(), 0)
+int sq = 0
+bool lastB = barstate.islast
+varip bool sent = false
+for [i, sym] in syms
+    a = request.security_lower_tf('={"session":"regular","symbol":"' + sym + '"}', "1", f(), ignore_invalid_symbol = true)
+    if a.size() > 0
+        if firsts.get(i) == 0
+            firsts.set(i, year(time, "UTC") % 100 * 10000 + month(time, "UTC") * 100 + dayofmonth(time, "UTC"))
+        j = a.join("")
+        if j != "" and str.length(outs.get(i)) < 40000 - str.length(j)
+            outs.set(i, outs.get(i) + j)
+if lastB and not sent
+    sent := true
+    string buf = ""
+    for [i, sym] in syms
+        buf += "~" + sym + "|" + str.tostring(firsts.get(i)) + "|" + outs.get(i)
+        while str.length(buf) > 3400
+            log.info("T|" + tag + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
+            buf := str.substring(buf, 3400)
+            sq += 1
+    if str.length(buf) > 0
+        log.info("T|" + tag + "|" + str.tostring(sq) + "|" + buf)
+        sq += 1
+    log.info("END|" + tag + "|" + str.tostring(sq) + "|" + str.tostring(syms.size()))
+plot(lastB ? sq : na, "pieces")
