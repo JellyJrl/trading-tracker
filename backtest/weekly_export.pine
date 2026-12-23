@@ -1,0 +1,45 @@
+//@version=6
+// Weekly returns of every symbol, to test slow ideas (monthly rotation and so on) outside TradingView.
+// Output per symbol: first week (weeks since 1 Jan 2001) | weekly change in tenths of a percent, separated by commas
+indicator("Claude weekly export", overlay = false, dynamic_requests = true, calc_bars_count = 40)
+
+tag     = input.string("a", "Tag")
+symList = input.string("AAPL,MSFT", "Symbols")
+ctry    = input.string("US", "Country")
+startT  = input.time(timestamp("2020-01-01"), "Start")
+endT    = input.time(timestamp("2026-12-31"), "End")
+
+T0 = timestamp("UTC", 2001, 1, 1, 0, 0)
+f_w() =>
+    var int    n = 0
+    var int    w0 = 0
+    var float  p = na
+    var string o = ""
+    if str.contains(ctry, syminfo.country) and time >= startT and time <= endT
+        if n == 0
+            w0 := math.round((time - T0) / 604800000)
+        else
+            o += str.tostring(math.round((close / p - 1) * 1000)) + ","
+        p := close
+        n += 1
+    [w0, o]
+
+var syms = str.split(symList, ",")
+int sq = 0
+string buf = ""
+bool lastB = barstate.islastconfirmedhistory
+for sym in syms
+    [w, x] = request.security(sym, "W", f_w(), ignore_invalid_symbol = true, calc_bars_count = 1400)
+    if lastB and not na(x)
+        if x != ""
+            buf += "~" + sym + "|" + str.tostring(w) + "|" + x
+            while str.length(buf) > 3400
+                log.info("T|" + tag + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
+                buf := str.substring(buf, 3400)
+                sq += 1
+if lastB
+    if str.length(buf) > 0
+        log.info("T|" + tag + "|" + str.tostring(sq) + "|" + buf)
+        sq += 1
+    log.info("END|" + tag + "|" + str.tostring(sq) + "|" + str.tostring(syms.size()))
+plot(lastB ? sq : na, "pieces")

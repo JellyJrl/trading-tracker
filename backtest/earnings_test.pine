@@ -1,0 +1,76 @@
+//@version=6
+// Earnings test: what a stock does after it reports, on index members as they stood.
+// The report lands on day b (or after the close of the day before). The two-day reaction is the close of b+1 against the close of b-1, and buying is at the open of b+2, so nothing is known early.
+// Output per report: day (since 1 Jan 2003) : surprise in % of the forecast : surprise in bp of the price : two-day reaction in 0.1% : busiest day's volume x10 the normal : ATR in 0.1% of price
+//   : six-month gain before in % : 1 if above its 200-day average : log10 of normal daily value x10 : change in 0.1% after 5, 10, 20, 40 and 60 days : lowest point within 20 and 60 days in 0.1%
+indicator("Claude earnings test", overlay = false, dynamic_requests = true, calc_bars_count = 40)
+
+tag     = input.string("a", "Tag")
+symList = input.string("AAPL,MSFT", "Symbols")
+ctry    = input.string("US", "Country")
+startT  = input.time(timestamp("2015-01-01"), "Start")
+endT    = input.time(timestamp("2026-12-31"), "End")
+bars    = input.int(3400, "Bars of history")
+
+T0 = timestamp("UTC", 2003, 1, 1, 0, 0)
+i(float v) => na(v) ? "" : str.tostring(math.round(v))
+day(int t) => math.floor((t + 14400000 - T0) / 86400000)
+
+type Ev
+    string h
+    int    b
+    float  e
+    float  lo
+    string r
+
+f_e() =>
+    var string out = ""
+    var Ev[] L = array.new<Ev>()
+    var string pend = ""
+    act = request.earnings(syminfo.tickerid, earnings.actual, barmerge.gaps_on, barmerge.lookahead_off, ignore_invalid_symbol = true)
+    est = request.earnings(syminfo.tickerid, earnings.estimate, barmerge.gaps_on, barmerge.lookahead_off, ignore_invalid_symbol = true)
+    atr    = ta.atr(14)
+    sma200 = ta.sma(close, 200)
+    va     = ta.sma(volume, 20)
+    mom6   = (close / close[126] - 1) * 100
+    if L.size() > 0
+        for j = L.size() - 1 to 0
+            Ev v = L.get(j)
+            v.lo := math.min(v.lo, low)
+            k = bar_index - v.b + 1
+            if k == 5 or k == 10 or k == 20 or k == 40 or k == 60
+                v.r += ":" + i((close / v.e - 1) * 1000)
+            if k == 20 or k == 60
+                v.r += "/" + i((v.lo / v.e - 1) * 1000)
+            if k >= 60
+                out += v.h + v.r + ";"
+                L.remove(j)
+    if pend != ""
+        Ev v = Ev.new(pend, bar_index, open, low, "")
+        L.push(v)
+        pend := ""
+    if not na(act[1]) and time >= startT and time <= endT and str.contains(ctry, syminfo.country)
+        a = act[1]
+        e = est[1]
+        pend := i(day(time[1])) + ":" + i(na(e) ? na : (a - e) / math.max(math.abs(e), 0.01) * 100) + ":" + i(na(e) ? na : (a - e) / close[2] * 10000) + ":" + i((close / close[2] - 1) * 1000) + ":" + i(math.max(volume, volume[1]) / va[2] * 10) + ":" + i(atr[2] / close[2] * 1000) + ":" + i(mom6[2]) + ":" + (close[2] > sma200[2] ? "1" : "0") + ":" + i(math.log10(math.max(va[2] * close[2], 1)) * 10)
+    out
+
+var syms = str.split(symList, ",")
+int sq = 0
+string buf = ""
+bool lastB = barstate.islastconfirmedhistory
+for sym in syms
+    x = request.security(sym, "D", f_e(), ignore_invalid_symbol = true, calc_bars_count = bars)
+    if lastB and not na(x)
+        if x != ""
+            buf += "~" + sym + "|0|" + x
+            while str.length(buf) > 3400
+                log.info("T|" + tag + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
+                buf := str.substring(buf, 3400)
+                sq += 1
+if lastB
+    if str.length(buf) > 0
+        log.info("T|" + tag + "|" + str.tostring(sq) + "|" + buf)
+        sq += 1
+    log.info("END|" + tag + "|" + str.tostring(sq) + "|" + str.tostring(syms.size()))
+plot(lastB ? sq : na, "pieces")
