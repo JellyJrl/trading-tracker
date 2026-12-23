@@ -1,9 +1,10 @@
 //@version=6
-// Opening breakout test: the "stocks in play" day trade published by Zarattini, Barbon and Aziz (2024), on 1-minute candles of the normal session.
+// Opening breakout test: the "stocks in play" day trade published by Zarattini, Barbon and Aziz (2024), on candles of the normal session.
+// 5-minute candles reach back about six months here, 15-minute candles about a year and a half.
 // Run it on a chart that trades every day (BTCUSD, daily).
-// Rules: price over $5, at least 1M shares on a normal day, ATR(14) over $0.50, first 5 minutes' volume at least minRv times the 14-day normal.
-//        Up in the first 5 minutes: buy a break of that 5-minute high. Down: sell short a break of its low. Out at the stop, or at 15:50 New York.
-// Eight versions on every day: orders live from 9:35 / 9:45, each with a stop of 10% / 25% / 50% / 100% of ATR.
+// Rules: price over $5, at least 1M shares on a normal day, ATR(14) over $0.50, opening volume (first 5 or 15 minutes) at least minRv times the 14-day normal.
+//        Up in the opening range: buy a break of its high. Down: sell short a break of its low. Out at the stop, or at 15:45 New York.
+// Eight versions on every day: orders live straight after the opening range / from a later time, each with a stop of 10% / 25% / 50% / 100% of ATR.
 // An entry candle is read the way TradingView does it: open, nearest end, far end, close.
 // Output per day: date : opening volume x10 : direction : normal volume (thousands) : price : ATR in bp of price : result in bp for the eight versions (empty = no entry)
 // Ranking the day's 20 busiest openings and trading costs are done afterwards, across all stocks.
@@ -12,6 +13,9 @@ indicator("Opening breakout test", overlay = false, dynamic_requests = true, cal
 tag     = input.string("a", "Tag")
 symList = input.string("NASDAQ:NVDA,NASDAQ:MU", "Symbols")
 minRv   = input.float(2, "Opening volume against normal, at least")
+tf      = input.string("5", "Candle, minutes")
+orEnd   = input.int(935, "Opening range ends")
+late    = input.int(945, "Later start")
 NY = "America/New_York"
 
 f() =>
@@ -78,7 +82,7 @@ f() =>
         sl.fill(na)
         rs.fill(na)
     if hm >= 930 and hm < 1600
-        if hm < 935
+        if hm < orEnd
             oo := na(oo) ? open : oo
             oh := math.max(nz(oh, high), high)
             ol := math.min(nz(ol, low), low)
@@ -104,7 +108,7 @@ f() =>
                 for i = 0 to 7
                     if st.get(i) == 1
                         s = sl.get(i)
-                        if hm >= 1550
+                        if hm >= 1545
                             rs.set(i, dir * (open / en.get(i) - 1))
                             st.set(i, 2)
                         else if dir * (open - s) <= 0
@@ -113,7 +117,7 @@ f() =>
                         else if dir * (near - s) <= 0
                             rs.set(i, dir * (s / en.get(i) - 1))
                             st.set(i, 2)
-                    else if st.get(i) == 0 and hm >= (i < 4 ? 935 : 945) and hm < 1500
+                    else if st.get(i) == 0 and hm >= (i < 4 ? orEnd : late) and hm < 1500
                         if dir * (far - trig) >= 0
                             atOpen = dir * (open - trig) >= 0
                             e = atOpen ? open : trig
@@ -140,7 +144,7 @@ int sq = 0
 bool lastB = barstate.islast
 varip bool sent = false
 for [i, sym] in syms
-    a = request.security_lower_tf('={"session":"regular","symbol":"' + sym + '"}', "1", f(), ignore_invalid_symbol = true)
+    a = request.security_lower_tf('={"session":"regular","symbol":"' + sym + '"}', tf, f(), ignore_invalid_symbol = true)
     if a.size() > 0
         if firsts.get(i) == 0
             firsts.set(i, year(time, "UTC") % 100 * 10000 + month(time, "UTC") * 100 + dayofmonth(time, "UTC"))
