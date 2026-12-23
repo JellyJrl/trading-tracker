@@ -3,12 +3,14 @@
 // Run it on a chart that trades around the clock (BTCUSD, daily) so pre-market belongs to the right day.
 // Setup: a sharp run-up (a new 30-minute high, at least sqz% above the low of the last 15 minutes) in a stock that is up at least minUp% on the day,
 //        then a pullback of 1 to pbMax candles that gives back no more than 60% of the run. The last candle is red. Buy one cent above that red candle's high. Stop at the low of the pullback.
-// One entry per run-up, from 7:00 to 10:00 New York time. If a candle touches the stop and something better, the stop is assumed to come first.
+// One entry per run-up, from 7:00 to 10:00 New York time. If a later candle touches the stop and something better, the stop is assumed to come first.
+// A 1-minute candle doesn't show whether its low came before or after the entry, so every entry is tested three ways:
+//   0 worst case: the stop counts on the entry candle      1 likely path: open, nearest end, far end, close (TradingView's own rule)      2 best case: the stop can't be hit on the entry candle
 // Exits, each tested on every entry:
 //   1 his way: +10%, or the close of the first red or topping-tail candle     2: target of twice the risk
 //   3: +10% target                                                            4: trail under the previous candle
 //   2 and 3 close after 60 candles or at 11:00
-// Output per trade: date : time : which pullback of the day : % up x10 at entry : volume so far (thousands) : entry : risk bp : flags (1 = above VWAP, 2 = run-up made the high of the day) : result bp for exits 1-4 : candles held (exit 1)
+// Output per trade: way (0-2) : date : time : which pullback of the day : % up x10 at entry : volume so far (thousands) : entry : risk bp : flags (1 = above VWAP, 2 = run-up made the high of the day) : result bp for exits 1-4 : candles held (exit 1)
 indicator("Day trade test", overlay = false, dynamic_requests = true, calc_bars_count = 400)
 
 tag     = input.string("a", "Tag")
@@ -33,15 +35,15 @@ type Tr
 
 bp(float x, float e) => math.round((x / e - 1) * 10000)
 
-manage(Tr t, bool first, bool late) =>
+manage(Tr t, bool first, bool late, bool canStop, bool tgtFirst) =>
     red  = close < open
     tail = high - math.max(open, close) >= 2 * math.abs(close - open) and high - math.max(open, close) >= 0.5 * (high - low) and high > low
     o = first ? t.e : open
-    hitS = low <= t.s
+    hitS = canStop and low <= t.s
     sx = math.min(o, t.s)
     if na(t.r1)
         t.b1 += 1
-        if hitS
+        if hitS and not (tgtFirst and high >= t.e * 1.10)
             t.r1 := bp(sx, t.e)
         else if high >= t.e * 1.10
             t.r1 := bp(math.max(o, t.e * 1.10), t.e)
@@ -49,14 +51,14 @@ manage(Tr t, bool first, bool late) =>
             t.r1 := bp(close, t.e)
     tgt2 = t.e + 2 * (t.e - t.s)
     if na(t.r2)
-        if hitS
+        if hitS and not (tgtFirst and high >= tgt2)
             t.r2 := bp(sx, t.e)
         else if high >= tgt2
             t.r2 := bp(math.max(o, tgt2), t.e)
         else if t.n >= 60 or late
             t.r2 := bp(close, t.e)
     if na(t.r3)
-        if hitS
+        if hitS and not (tgtFirst and high >= t.e * 1.10)
             t.r3 := bp(sx, t.e)
         else if high >= t.e * 1.10
             t.r3 := bp(math.max(o, t.e * 1.10), t.e)
@@ -64,7 +66,7 @@ manage(Tr t, bool first, bool late) =>
             t.r3 := bp(close, t.e)
     if na(t.r4)
         tr = first ? t.s : math.max(t.s, nz(t.pl, t.s))
-        if low <= tr
+        if canStop and low <= tr
             t.r4 := bp(math.min(o, tr), t.e)
         else if late
             t.r4 := bp(close, t.e)
@@ -112,7 +114,7 @@ f() =>
     if T.size() > 0
         for i = T.size() - 1 to 0
             t = T.get(i)
-            manage(t, false, late)
+            manage(t, false, late, true, false)
             if not na(t.r1) and not na(t.r2) and not na(t.r3) and not na(t.r4)
                 out += t.m + str.tostring(t.r1) + ":" + str.tostring(t.r2) + ":" + str.tostring(t.r3) + ":" + str.tostring(t.r4) + ":" + str.tostring(t.b1) + ";"
                 T.remove(i)
@@ -120,17 +122,22 @@ f() =>
     trig = high[1] + 0.01
     if ready and not used and hm >= 700 and hm < 1000 and high >= trig
         e = math.max(open, trig)
-        s = pbl
-        if s < e
+        if pbl < e
             k += 1
             used := true
             vw = cv > 0 ? pv / cv : na
-            t = Tr.new(str.tostring(d % 1000000) + ":" + str.tostring(hm) + ":" + str.tostring(k) + ":" + str.tostring(math.round((e / pc - 1) * 1000)) + ":" + str.tostring(math.round(cv / 1000)) + ":" + str.tostring(e, "#.###") + ":" + str.tostring(math.round((1 - s / e) * 10000)) + ":" + str.tostring((pbl >= vw ? 1 : 0) + (sh >= hod ? 2 : 0)) + ":", e, s, 0, na, na, na, na, 0, na)
-            manage(t, true, false)
-            if not na(t.r1) and not na(t.r2) and not na(t.r3) and not na(t.r4)
-                out += t.m + str.tostring(t.r1) + ":" + str.tostring(t.r2) + ":" + str.tostring(t.r3) + ":" + str.tostring(t.r4) + ":" + str.tostring(t.b1) + ";"
-            else
-                T.push(t)
+            gap = open >= trig
+            upFirst = high - open <= open - low
+            for w = 0 to 2
+                // the low came before the entry: the pullback simply went that much deeper first
+                lowBefore = not gap and (w == 2 or (w == 1 and not upFirst))
+                s = lowBefore ? math.min(pbl, low) : pbl
+                t = Tr.new(str.tostring(w) + ":" + str.tostring(d % 1000000) + ":" + str.tostring(hm) + ":" + str.tostring(k) + ":" + str.tostring(math.round((e / pc - 1) * 1000)) + ":" + str.tostring(math.round(cv / 1000)) + ":" + str.tostring(e, "#.###") + ":" + str.tostring(math.round((1 - s / e) * 10000)) + ":" + str.tostring((pbl >= vw ? 1 : 0) + (sh >= hod ? 2 : 0)) + ":", e, s, 0, na, na, na, na, 0, na)
+                manage(t, true, false, not lowBefore and w < 2, w > 0 and upFirst)
+                if not na(t.r1) and not na(t.r2) and not na(t.r3) and not na(t.r4)
+                    out += t.m + str.tostring(t.r1) + ":" + str.tostring(t.r2) + ":" + str.tostring(t.r3) + ":" + str.tostring(t.r4) + ":" + str.tostring(t.b1) + ";"
+                else
+                    T.push(t)
     // then update the day
     cv += nz(volume)
     pv += hlc3 * nz(volume)
