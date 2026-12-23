@@ -164,7 +164,7 @@ bool lastB = barstate.islast
 varip bool sent = false
 for [i, sym] in syms
     a = request.security_lower_tf('={"session":"extended","symbol":"' + sym + '"}', "1", f(), ignore_invalid_symbol = true)
-    if a.size() > 0
+    if not na(a) and a.size() > 0
         if firsts.get(i) == 0
             firsts.set(i, year(time, "UTC") % 100 * 10000 + month(time, "UTC") * 100 + dayofmonth(time, "UTC"))
         j = a.join("")
