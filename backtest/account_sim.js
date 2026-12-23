@@ -82,4 +82,10 @@ window.simPlan = () => ({
 //   graded, 12 stocks      33% a year, -36%    77% a year, -56%
 // To rerun: in simWhole use `const f0 = risk(x), ff = hurt ? f0 / 2 : f0` inside the order loop, sort by rank(x), and keep total stock risk at 40%.
 window.simGrade = x => (x.mom >= 100 ? 1 : 0) + (x.ap >= 4 ? 1 : 0) + (x.tb >= 5 ? 1 : 0);
+// Odds of $1M within 12 months from $98K, weekly start dates 2018-2025 (23 Dec 2026):
+//                                   hit $1M   typical 12 months   halved at some point   worst drop overall
+//   the plan                        0%        1.8x                0%                     42%
+//   10% risk per stock (80% cap)    5%        2.0x                0%                     49%   (131% a year; 53% a year and a 41% drop in 2003-17)
+//   coins 100% each                 11%       2.5x                20%                    83%
+//   coins 200% each                 17%       3.0x                34%                    99%
 'account sim ready';
