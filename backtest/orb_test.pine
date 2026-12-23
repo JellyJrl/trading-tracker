@@ -8,6 +8,13 @@
 // An entry candle is read the way TradingView does it: open, nearest end, far end, close.
 // Output per day: date : opening volume x10 : direction : normal volume (thousands) : price : ATR in bp of price : result in bp for the eight versions (empty = no entry)
 // Ranking the day's 20 busiest openings and trading costs are done afterwards, across all stocks.
+// Results, 20 busiest openings a day, average per trade before costs / after 0.05% a side:
+//   15-minute range, 15-minute candles, 20 Jun 2025 to 22 Dec 2026, 5,452 trades live at 9:45 and 5,033 live at 10:00
+//     live at 9:45: stop 10% of ATR +0.34% / +0.24%, 25% +0.19% / +0.09%, 50% +0.10% / -0.01%, 100% +0.06% / -0.04%
+//     live at 10:00: stop 10% +0.14% / +0.04%, 25% +0.05% / -0.05%, 50% 0.00% / -0.10%, 100% -0.03% / -0.13%
+//     the 10% stop is an illusion of the candles: on the same 305 trades since 23 Oct, +0.19% on 15-minute candles became -0.01% on one-minute candles
+//   5-minute range, 5-minute candles, 8 Jul to 22 Dec 2026, 1,848 trades live at 9:35: stop 10% +0.29% / +0.19%, 50% +0.16% / +0.06%
+//     same check: on 410 trades the 10% stop went from +0.11% to -0.03% on one-minute candles
 indicator("Opening breakout test", overlay = false, dynamic_requests = true, calc_bars_count = 400)
 
 tag     = input.string("a", "Tag")

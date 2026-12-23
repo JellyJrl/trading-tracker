@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "account": {
     "name": "TradingView Paper Trading (Claude)",
     "currency": "USD",
@@ -335,7 +335,7 @@
     "note": "Jelly's goal needs about 21.3% a month. In testing (2018-2026) this plan never reached $1M within 12 months: the best 12 months made 6.7x and a typical one 1.8x. Bolder versions got there 5% to 17% of the time, mostly by starting just before the 2020 crypto boom, and the boldest halved the account in a third of 12-month stretches. The tested pace is a typical 12 months of the current plan (+81%). $98K typically took 3.6 years to reach $1M (fastest 2.0, slowest 5.1; 173 start dates, and 61 later ones too recent to have got there)."
   },
   "fair_test": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "intro": "Stock dips tested on every company in the index at the start of each period, so nobody could pick winners with hindsight. 5% risk per order, max 8 at once, 0.3% costs on every trade.",
     "periods": [
       [
@@ -534,6 +534,14 @@
       [
         "Jelly's TD9 + MACD setup",
         "About breakeven: between -0.21R and +0.08R a trade, 40-51% wins."
+      ],
+      [
+        "Ross Cameron's day trading rules, followed exactly",
+        "929 trades from Nov 2025 to Dec 2026 on one-minute candles: small stocks at $2-20 with under 20M shares to trade, up 10% or more on 5x normal volume, first pullback, 7:00 to 10:00am New York. Won 33%, average win +4.3%, average loss -2.6%. That is -0.3% a trade with perfect fills and -0.8% after 1 cent a share each way, and 13 of 14 months lost money. His news filter and his own judgement can't be tested."
+      ],
+      [
+        "Opening breakout day trades (published 2024)",
+        "The 20 busiest stocks each morning from June 2025 to Dec 2026, about 5,000 trades. The version Claude is quick enough to trade broke even before costs and lost 0.1% a trade after them. The one with very tight stops looked great on 15-minute candles, but the last two months' trades went from +0.19% to -0.01% each when replayed on one-minute candles."
       ]
     ],
     "limits": [

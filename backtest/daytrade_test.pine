@@ -11,6 +11,11 @@
 //   3: +10% target                                                            4: trail under the previous candle
 //   2 and 3 close after 60 candles or at 11:00
 // Output per trade: way (0-2) : date : time : which pullback of the day : % up x10 at entry : volume so far (thousands) : entry : risk bp : flags (1 = above VWAP, 2 = run-up made the high of the day) : result bp for exits 1-4 : candles held (exit 1)
+// Result, 19 Nov 2025 to 22 Dec 2026, his filters applied afterwards (price $2-20, float under 20M, volume at entry 5x the 50-day average), way 1, exit 1:
+//   929 trades in 351 stocks, 33% wins, +4.27% / -2.56%, -0.33% a trade with perfect fills, -0.76% after 1 cent a share each way, -1.19% after 2 cents.
+//   Worst case for the entry candle -0.93%, best case -0.35%. The other exits did no better. Only Dec 2025 made money after 1 cent a share.
+//   Biggest gainers only (top 3 at the time): -0.55% after 1 cent. Up 10-25%: about breakeven. Up 50% or more: -1.08%.
+//   The day's biggest gainer at the 9:30 open was lower at 11:00 on 67% of 271 days, median -8.4%.
 indicator("Day trade test", overlay = false, dynamic_requests = true, calc_bars_count = 400)
 
 tag     = input.string("a", "Tag")

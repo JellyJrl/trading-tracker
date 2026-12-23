@@ -96,11 +96,13 @@ Rule: never judge a strategy on hand-picked stocks. Use index members as they st
 - `backtest/claude_fairtest6.pine`: simple trend rules on whole markets (indexes and big coins), exported as daily returns to combine with the dips.
 - `backtest/claude_fairtest7.pine`: the dips with three buy depths side by side.
 - `backtest/claude_fairtest8.pine`: the trend rules with a real stop.
+- `backtest/daytrade_scan.pine`, `daytrade_test.pine`: Ross Cameron's day trading rules on small stocks, one-minute candles with pre-market. The stock list is `backtest/data/smallcaps_2026.json`, built from dated lists so stocks that have since disappeared are included.
+- `backtest/orb_test.pine`: the published opening breakout day trade on the busiest stocks (`backtest/data/busy_2026.json`).
 - `backtest/account_sim.js`: the whole plan as one account. Run it in a TradingView tab: `await simLoad(); simPlan()`. The exported data sits in that browser (IndexedDB `claude_tests`), so on another computer the exports have to be run again.
 - `backtest/claude_dip_scanner.pine`: the live scanner, saved in Jelly's TradingView as "Claude dip scanner".
 - Everything else in `backtest/` tested hand-picked stocks and is kept only as a record.
 
-Practical notes: Pine allows about 40 data requests per script, so symbols go through in batches of 36. The chart plan allows 5 indicators, so take the scanner off before adding a test script and reload without saving to get it back. Pine logs disappear about a second after they are drawn, so record them with a MutationObserver. The Pine editor re-indents typed code, so paste it.
+Practical notes: Pine allows about 40 data requests per script, so symbols go through in batches of 36. The chart plan allows 5 indicators, so take the scanner off before adding a test script. The layout saves itself now and then, so reloading may not bring the scanner back: when finished, delete the test script, add "Claude dip scanner" again from Indicators > My scripts and save the layout. An error inside a script shows up as silence in the log pane: check the study's legend for "Runtime error". A very tight stop tested on 5- or 15-minute candles looks far better than it is, so replay a sample on one-minute candles before believing it. Pine logs disappear about a second after they are drawn, so record them with a MutationObserver. The Pine editor re-indents typed code, so paste it.
 
 ## Jelly's preferences
 
