@@ -1,0 +1,83 @@
+//@version=6
+// Day trade scan: finds the days on which a small stock looked like a Ross Cameron candidate by 11:00 New York time.
+// Uses 30-minute candles with pre-market from 4:00. Run it on a chart that trades around the clock (BTCUSD, daily).
+// Output per day: date : previous close : 50-day average volume : volume by 11:00 : highest % up x10 : % up x10 at the end of each half hour from 7:30 to 11:00
+indicator("Day trade scan", overlay = false, dynamic_requests = true, calc_bars_count = 5)
+
+tag     = input.string("a", "Tag")
+symList = input.string("NASDAQ:AAPL,NASDAQ:NVDA", "Symbols")
+minUp   = input.float(10, "Highest % up at least")
+minRv   = input.float(2, "Volume by 11:00 against a normal day")
+bars    = input.int(5600, "Bars")
+NY = "America/New_York"
+
+f() =>
+    d  = year(time, NY) * 10000 + month(time, NY) * 100 + dayofmonth(time, NY)
+    hm = hour(time, NY) * 100 + minute(time, NY)
+    var int cur = 0
+    var float pc = na
+    var float rc = na
+    var float cv = 0.0
+    var float mx = na
+    var bool done = false
+    var array<float> dv = array.new<float>()
+    var array<float> sl = array.new<float>(8, na)
+    var string out = ""
+    if d != cur
+        if cur != 0
+            dv.push(cv)
+            if dv.size() > 50
+                dv.shift()
+            if not na(rc)
+                pc := rc
+        cur := d
+        rc := na
+        cv := 0.0
+        mx := na
+        done := false
+        sl.fill(na)
+    if not done and hm < 1100
+        cv += nz(volume)
+        mx := math.max(nz(mx, high), high)
+        if hm >= 700
+            k = math.floor((hour(time, NY) - 7) * 2 + minute(time, NY) / 30)
+            sl.set(k, close)
+    if not done and hm >= 1030
+        done := true
+        av = dv.size() >= 20 ? dv.avg() : na
+        if not na(pc) and not na(av) and mx / pc - 1 >= minUp / 100 and cv >= minRv * av and mx >= 2 and mx <= 40
+            string s = ""
+            float last = na
+            for i = 0 to 7
+                last := nz(sl.get(i), last)
+                s += (i > 0 ? "," : "") + (na(last) ? "" : str.tostring(math.round((last / pc - 1) * 1000)))
+            out += str.tostring(d % 1000000) + ":" + str.tostring(pc, "#.###") + ":" + str.tostring(math.round(av / 1000)) + ":" + str.tostring(math.round(cv / 1000)) + ":" + str.tostring(math.round((mx / pc - 1) * 1000)) + ":" + s + ";"
+    else if done
+        cv += nz(volume)
+    if hm >= 930 and hm < 1600
+        rc := close
+    [out, syminfo.shares_outstanding_float, dv.size()]
+
+var syms = str.split(symList, ",")
+int sq = 0
+int ok = 0
+string buf = ""
+bool lastB = barstate.islast
+varip bool sent = false
+for sym in syms
+    [x, fl, n] = request.security('={"session":"extended","symbol":"' + sym + '"}', "30", f(), ignore_invalid_symbol = true, calc_bars_count = bars, lookahead = barmerge.lookahead_on)
+    if lastB and not sent
+        ok += nz(n) >= 20 ? 1 : 0
+        if not na(x) and x != ""
+            buf += "~" + sym + "|" + str.tostring(math.round(nz(fl) / 1000)) + "|" + x
+            while str.length(buf) > 3400
+                log.info("T|" + tag + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
+                buf := str.substring(buf, 3400)
+                sq += 1
+if lastB and not sent
+    sent := true
+    if str.length(buf) > 0
+        log.info("T|" + tag + "|" + str.tostring(sq) + "|" + buf)
+        sq += 1
+    log.info("END|" + tag + "|" + str.tostring(sq) + "|" + str.tostring(ok))
+plot(lastB ? sq : na, "pieces")
