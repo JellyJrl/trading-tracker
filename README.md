@@ -87,6 +87,8 @@ If the check could not run, add a Sessions row that says so.
 
 ## Testing
 
+`RESEARCH.md` lists everything tried so far, ideas not tried yet, what counts as better than the plan, and how to run a test. Start there for a research session, and add every result to it.
+
 Rule: never judge a strategy on hand-picked stocks. Use index members as they stood at the start of the period, then confirm on years not used to choose it. Lists come from https://github.com/fja05680/sp500 (S&P 500) and dated Wikipedia revisions (S&P 400, S&P 600, FTSE 100, FTSE 250).
 
 - `backtest/claude_fairtest.pine`: the old breakout rules on fair lists.
