@@ -2,7 +2,7 @@
 // Opening breakout test: the "stocks in play" day trade published by Zarattini, Barbon and Aziz (2024), on candles of the normal session.
 // 5-minute candles reach back about six months here, 15-minute candles about a year and a half.
 // Run it on a chart that trades every day (BTCUSD, daily).
-// Rules: price over $5, at least 1M shares on a normal day, ATR(14) over $0.50, opening volume (first 5 or 15 minutes) at least minRv times the 14-day normal.
+// Rules: price over $5, at least 1M shares on a normal day (TradingView's intraday volume here is one exchange's, roughly 5% of the total, so 50K), ATR(14) over $0.50, opening volume (first 5 or 15 minutes) at least minRv times the 14-day normal.
 //        Up in the opening range: buy a break of its high. Down: sell short a break of its low. Out at the stop, or at 15:45 New York.
 // Eight versions on every day: orders live straight after the opening range / from a later time, each with a stop of 10% / 25% / 50% / 100% of ATR.
 // An entry candle is read the way TradingView does it: open, nearest end, far end, close.
@@ -13,6 +13,7 @@ indicator("Opening breakout test", overlay = false, dynamic_requests = true, cal
 tag     = input.string("a", "Tag")
 symList = input.string("NASDAQ:NVDA,NASDAQ:MU", "Symbols")
 minRv   = input.float(2, "Opening volume against normal, at least")
+minAv   = input.int(50, "Normal volume, thousands, at least")
 tf      = input.string("5", "Candle, minutes")
 orEnd   = input.int(935, "Opening range ends")
 late    = input.int(945, "Later start")
@@ -95,7 +96,7 @@ f() =>
                 av = dv.size() >= 10 ? dv.avg() : na
                 atr := tr.size() >= 10 ? tr.avg() : na
                 if not na(nv) and nv > 0 and not na(atr) and not na(oo)
-                    if oo > 5 and av >= 1000000 and atr > 0.5 and v5 >= minRv * nv and oc != oo
+                    if oo > 5 and av >= minAv * 1000 and atr > 0.5 and v5 >= minRv * nv and oc != oo
                         live := true
                         dir := oc > oo ? 1 : -1
                         head := str.tostring(d % 1000000) + ":" + str.tostring(math.round(v5 / nv * 10)) + ":" + str.tostring(dir) + ":" + str.tostring(math.round(av / 1000)) + ":" + str.tostring(oc, "#.##") + ":" + str.tostring(math.round(atr / oc * 10000))
