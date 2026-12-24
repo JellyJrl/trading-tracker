@@ -71,7 +71,7 @@ f_exp() =>
         ld := pt
     string o1 = ""
     string o2 = ""
-    if time >= timenow - 12 * 86400000
+    if barstate.islast or time >= timenow - 12 * 86400000   // islast: stocks that no longer trade
         array<string> C = L.copy()
         m := array.size(ps)
         if m > 0

@@ -36,7 +36,7 @@ f_d() =>
     string o1 = ""
     string o2 = ""
     string o3 = ""
-    if time >= timenow - 12 * 86400000
+    if barstate.islast or time >= timenow - 12 * 86400000
         int m = L.size()
         int k = math.ceil(m / 3.0)
         if m > 0
