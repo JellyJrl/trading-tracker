@@ -40,7 +40,18 @@ bool lastB = barstate.islastconfirmedhistory
 for sym in syms
     [a, b, n, o, p] = request.security(join and str.contains(sym, "!") ? ticker.modify(sym, backadjustment = backadjustment.on) : sym, "D", f_d(), ignore_invalid_symbol = true, calc_bars_count = bars)
     if lastB
-        buf += "~" + sym + "|" + (na(n) ? "0|none" : str.tostring(a) + "|" + (mode == "probe" ? str.tostring(b) + ":" + str.tostring(n) + ":" + str.tostring(p) : o))
+        buf += "~" + sym + "|" + (na(n) ? "0|none" : str.tostring(a) + "|" + (mode == "probe" ? str.tostring(b) + ":" + str.tostring(n) + ":" + str.tostring(p) : ""))
+        // a string can hold about 40,000 characters, so long histories go out in slices
+        int len = na(n) or mode == "probe" ? 0 : str.length(o)
+        int at = 0
+        while at < len
+            int to = math.min(at + 3000, len)
+            buf += str.substring(o, at, to)
+            at := to
+            while str.length(buf) > 3400
+                log.info("T|" + tag + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
+                buf := str.substring(buf, 3400)
+                sq += 1
         while str.length(buf) > 3400
             log.info("T|" + tag + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
             buf := str.substring(buf, 3400)
