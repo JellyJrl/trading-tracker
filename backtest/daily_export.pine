@@ -15,7 +15,7 @@ bars    = input.int(7000, "Bars of history")
 join    = input.bool(true, "Join futures")
 
 T0 = timestamp("UTC", 2001, 1, 1, 0, 0)
-// Each day's text goes into a list and is joined once, on the last bar. Growing one long text bar by bar runs out of memory
+// Each day's text goes into a list and is joined only on the last few bars. Growing one long text bar by bar runs out of memory
 f_d() =>
     var int           n  = 0
     var int           d0 = 0
@@ -36,7 +36,7 @@ f_d() =>
     string o1 = ""
     string o2 = ""
     string o3 = ""
-    if barstate.islast
+    if time >= timenow - 12 * 86400000
         int m = L.size()
         int k = math.ceil(m / 3.0)
         if m > 0
