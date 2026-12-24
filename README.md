@@ -58,6 +58,7 @@ A scheduled task runs this at 9:10pm UK every weekday, after the US close. Anyon
 
 **3. Load the tool.** Open the **Claude** layout in a new tab: https://www.tradingview.com/chart/LtMiocVe/
 
+- TradingView may show a sale pop-up: close it with its X, never open the offer.
 - The "Claude dip scanner" sits at the bottom of the chart and its log pane opens on the right. If the pane is missing: More on the scanner's legend, then Pine logs. Double-click the legend to open its settings and leave them open.
 - Load `tools/scan.js` by running this in the browser's JavaScript tool. Changing the symbol through the API below keeps it loaded, reloading the page or opening another chart address loses it.
 
@@ -85,7 +86,7 @@ const t = await (await fetch('https://raw.githubusercontent.com/JellyJrl/trading
 - Free places = 8 minus open stock positions and working stock buy orders (the basket doesn't count). Skip stocks already held or ordered. `scanOrders(equity, { max: 12 })` lists more to choose from.
 - All stock positions and orders together must stay under 4x the account's equity, and the account's available margin must cover them. If it doesn't, place fewer orders, best ones first.
 - Brake: if the stock trades since 22 Dec 2026 are 25% below their best running total, use `scanOrders(equity, { risk: 0.025 })`.
-- On the order ticket (Trade button): Limit tab, price, shares, Take profit price on, Stop loss price on, Time in force GTD with the date and time the tool prints, "Fill order outside RTH" off. The tool's time is five minutes after the close in the US and UK, and half an hour after it where prices are delayed. It knows weekends but not holidays: if that market is shut on the printed day, use its next trading day. UK prices are in pence, South African ones in cents. Read the ticket back before pressing Buy.
+- On the order ticket (Trade button): Limit tab, price, shares, Take profit price on, Stop loss price on, Time in force GTD with the date and time the tool prints, "Fill order outside RTH" off. The tool's time is five minutes after the close in the US and UK, and half an hour after it where prices are delayed. It knows weekends but not holidays: if that market is shut on the printed day, use its next trading day (over New Year: all six are shut on 25 December except Thailand, the UK also on 28 December, South Korea and Thailand on 31 December, and all on 1 January). UK prices are in pence, South African ones in cents. Read the ticket back before pressing Buy.
 - One order at a time. Afterwards read the Orders tab and compare every line with the ticket.
 
 **6b. Trend basket.** `await scanFutures()` fetches the prices (30 of 30 symbols). `scanBasket(equity)` lists the 16 markets. Then give it the open basket positions, minus for shorts, for example `scanDo({ ZTH2027: -1, MTNH2027: -4 })`. It answers "basket: nothing to do" or what to open, close or roll. Most evenings it is nothing.
