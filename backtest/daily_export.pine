@@ -3,6 +3,8 @@
 // "probe": first day | last day : number of bars : last price : name          (days since 1 Jan 2001)
 // "data" : first day | change from close to close in hundredths of a percent, comma after each. "+3:" in front means three days since the bar before
 // "oc"   : first day | change overnight / change from open to close, both in hundredths of a percent
+// "ticks": first day | tick size : first price : last price, then the change in ticks, comma after each. For futures, whose joined-up history can go below zero
+// Futures: write the symbol as COMEX:GC1!. With "Join futures" on, the jumps between contracts are taken out, which is what holding and rolling them earns
 indicator("Claude daily export", overlay = false, dynamic_requests = true, calc_bars_count = 40)
 
 tag     = input.string("a", "Tag")
@@ -10,6 +12,7 @@ symList = input.string("OANDA:EURUSD,BINANCE:BTCUSDT", "Symbols")
 mode    = input.string("probe", "Mode")
 startT  = input.time(timestamp("2002-01-01"), "Start")
 bars    = input.int(7000, "Bars of history")
+join    = input.bool(true, "Join futures")
 
 T0 = timestamp("UTC", 2001, 1, 1, 0, 0)
 f_d() =>
@@ -18,12 +21,13 @@ f_d() =>
     var int    pd = 0
     var float  p = na
     var string o = ""
-    if time >= startT and not na(close) and close > 0
+    if time >= startT and not na(close) and (close > 0 or mode == "ticks")
         d = math.round((time - T0) / 86400000)
         if n == 0
             d0 := d
+            o := mode == "ticks" ? str.tostring(syminfo.mintick, "#.##########") + ":" + str.tostring(close, "#.##########") + "," : ""
         else if mode != "probe" and str.length(o) < 40000
-            o += (d - pd != 1 ? "+" + str.tostring(d - pd) + ":" : "") + (mode == "oc" ? str.tostring(math.round((open / p - 1) * 10000)) + "/" + str.tostring(math.round((close / open - 1) * 10000)) : str.tostring(math.round((close / p - 1) * 10000))) + ","
+            o += (d - pd != 1 ? "+" + str.tostring(d - pd) + ":" : "") + (mode == "ticks" ? str.tostring(math.round((close - p) / syminfo.mintick)) : mode == "oc" ? str.tostring(math.round((open / p - 1) * 10000)) + "/" + str.tostring(math.round((close / open - 1) * 10000)) : str.tostring(math.round((close / p - 1) * 10000))) + ","
         p := close
         pd := d
         n += 1
@@ -34,7 +38,7 @@ int sq = 0
 string buf = ""
 bool lastB = barstate.islastconfirmedhistory
 for sym in syms
-    [a, b, n, o, p] = request.security(sym, "D", f_d(), ignore_invalid_symbol = true, calc_bars_count = bars)
+    [a, b, n, o, p] = request.security(join and str.contains(sym, "!") ? ticker.modify(sym, backadjustment = backadjustment.on) : sym, "D", f_d(), ignore_invalid_symbol = true, calc_bars_count = bars)
     if lastB
         buf += "~" + sym + "|" + (na(n) ? "0|none" : str.tostring(a) + "|" + (mode == "probe" ? str.tostring(b) + ":" + str.tostring(n) + ":" + str.tostring(p) : o))
         while str.length(buf) > 3400
