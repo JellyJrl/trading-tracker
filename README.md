@@ -103,7 +103,12 @@ const t = await (await fetch('https://raw.githubusercontent.com/JellyJrl/trading
 - `data.json`: `updated`, `account.balance` (the balance shown in the panel), `market_check` (six rows: US (S&P 1500), UK (FTSE 350), South Korea, Taiwan, Thailand, South Africa, each with setups, normal, ratio and decision, then the three trends) and `trades`. A trade has `placed, symbol, status, status_date, entry, stop, target, shares, risk, fill, exit, pnl, notes, lesson, setup`, plus `expires` for orders, `"side": "short"` for shorts, and `ccy`: `"USD"` for anything priced in dollars, `"pts"` for futures and index CFDs, `"KRW"`, `"TWD"`, `"THB"` or `"ZAc"` for the other countries (leave it out for UK pence). `risk` and `pnl` are always in dollars. Status is Working, Filled, Closed - win, Closed - loss or Cancelled (also used for expired). Setup is Sell-off dip, Coins, Gold or Trend basket. Empty values are `null`.
 - Check `data.json` still parses, commit as JellyJrl (JellyJrl@users.noreply.github.com) and push to `main`. If a push stalls, add `-c push.negotiate=true`. The site updates about a minute later.
 
-**8. Tidy up.** Close the order ticket, press Cancel in the scanner settings, set the chart back to BITSTAMP:BTCUSD, check the scanner is still on it, save the Claude layout, close the tab.
+**8. Watchlist and tidy up.** Jelly made a TradingView watchlist called **Claude** to show what Claude trades. Keep it in step: every open position and working buy order on it, closed and expired ones off, and BITSTAMP:BTCUSD, BITSTAMP:ETHUSD and OANDA:XAUUSD always there, as the ones waiting for a signal. Leave Jelly's other watchlists alone.
+
+- It shares the right-hand pane with the Pine logs, so do it after the scans: top icon on the right edge, and check that the name above the list is Claude.
+- Add: the + above the list, type the symbols with commas between them, Enter. Remove: the bin at the end of a row, which shows when the pointer is on it. The rows move up after each one, so read the name before every click.
+
+Then Close the order ticket, press Cancel in the scanner settings, set the chart back to BITSTAMP:BTCUSD, check the scanner is still on it, save the Claude layout, close the tab.
 
 **9. Tell Jelly** in a few plain sentences: what filled or closed and for how much, what was ordered (symbol, entry, target, stop), the balance, and anything Jelly needs to do.
 
