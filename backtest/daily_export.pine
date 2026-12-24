@@ -15,43 +15,58 @@ bars    = input.int(7000, "Bars of history")
 join    = input.bool(true, "Join futures")
 
 T0 = timestamp("UTC", 2001, 1, 1, 0, 0)
+// Each day's text goes into a list and is joined once, on the last bar. Growing one long text bar by bar runs out of memory
 f_d() =>
-    var int    n = 0
-    var int    d0 = 0
-    var int    pd = 0
-    var float  p = na
-    var string o = ""
+    var int           n  = 0
+    var int           d0 = 0
+    var int           pd = 0
+    var float         p  = na
+    var string        f  = ""
+    var array<string> L  = array.new<string>()
     if time >= startT and not na(close) and (close > 0 or mode == "ticks")
         d = math.round((time - T0) / 86400000)
         if n == 0
             d0 := d
-            o := mode == "ticks" ? str.tostring(syminfo.mintick, "#.##########") + ":" + str.tostring(close, "#.##########") + "," : ""
-        else if mode != "probe" and str.length(o) < 40000
-            o += (d - pd != 1 ? "+" + str.tostring(d - pd) + ":" : "") + (mode == "ticks" ? str.tostring(math.round((close - p) / syminfo.mintick)) : mode == "oc" ? str.tostring(math.round((open / p - 1) * 10000)) + "/" + str.tostring(math.round((close / open - 1) * 10000)) : str.tostring(math.round((close / p - 1) * 10000))) + ","
+            f := mode == "ticks" ? str.tostring(syminfo.mintick, "#.##########") + ":" + str.tostring(close, "#.##########") + "," : ""
+        else if mode != "probe"
+            L.push((d - pd != 1 ? "+" + str.tostring(d - pd) + ":" : "") + (mode == "ticks" ? str.tostring(math.round((close - p) / syminfo.mintick)) : mode == "oc" ? str.tostring(math.round((open / p - 1) * 10000)) + "/" + str.tostring(math.round((close / open - 1) * 10000)) : str.tostring(math.round((close / p - 1) * 10000))))
         p := close
         pd := d
         n += 1
-    [d0, pd, n, o, p]
+    string o1 = ""
+    string o2 = ""
+    string o3 = ""
+    if barstate.islast
+        int m = L.size()
+        int k = math.ceil(m / 3.0)
+        if m > 0
+            o1 := f + L.slice(0, math.min(k, m)).join(",") + ","
+        if m > k
+            o2 := L.slice(k, math.min(2 * k, m)).join(",") + ","
+        if m > 2 * k
+            o3 := L.slice(2 * k, m).join(",") + ","
+    [d0, pd, n, o1, o2, o3, p]
 
 var syms = str.split(symList, ",")
 int sq = 0
 string buf = ""
 bool lastB = barstate.islastconfirmedhistory
 for sym in syms
-    [a, b, n, o, p] = request.security(join and str.contains(sym, "!") ? ticker.modify(sym, backadjustment = backadjustment.on) : sym, "D", f_d(), ignore_invalid_symbol = true, calc_bars_count = bars)
+    [a, b, n, o1, o2, o3, p] = request.security(join and str.contains(sym, "!") ? ticker.modify(sym, backadjustment = backadjustment.on) : sym, "D", f_d(), ignore_invalid_symbol = true, calc_bars_count = bars)
     if lastB
         buf += "~" + sym + "|" + (na(n) ? "0|none" : str.tostring(a) + "|" + (mode == "probe" ? str.tostring(b) + ":" + str.tostring(n) + ":" + str.tostring(p) : ""))
-        // a string can hold about 40,000 characters, so long histories go out in slices
-        int len = na(n) or mode == "probe" ? 0 : str.length(o)
-        int at = 0
-        while at < len
-            int nx = math.min(at + 3000, len)
-            buf += str.substring(o, at, nx)
-            at := nx
-            while str.length(buf) > 3400
-                log.info("T|" + tag + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
-                buf := str.substring(buf, 3400)
-                sq += 1
+        // a text can hold about 40,000 characters and a log line about 4,000, so long histories go out in slices
+        for o in array.from(o1, o2, o3)
+            int len = na(n) or mode == "probe" or na(o) ? 0 : str.length(o)
+            int at = 0
+            while at < len
+                int nx = math.min(at + 3000, len)
+                buf += str.substring(o, at, nx)
+                at := nx
+                while str.length(buf) > 3400
+                    log.info("T|" + tag + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
+                    buf := str.substring(buf, 3400)
+                    sq += 1
         while str.length(buf) > 3400
             log.info("T|" + tag + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
             buf := str.substring(buf, 3400)
