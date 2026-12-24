@@ -1,0 +1,118 @@
+//@version=6
+// The dip plan on any list of stocks, with tools/test_runner.js. Every order it would have placed since the start date is logged.
+// Setup at the close: above SMA 200, ATR between 3% and 10% of price, RSI(2) < 30, higher than six months ago (the plan itself wants +20%, the rest is for counting busy days).
+// Order: buy limit 1 ATR below that close, next day only. Target +1 ATR, stop -3 ATR, sold at the open after 10 trading days.
+// Record per order: days since the last one (the first counts from 1 Jan 2003) : ATR% x10 : six-month gain % : log10 of the 20-day average turnover x10, and if it was filled : result in hundredths of a percent : days held
+indicator("Claude dips any list", overlay = false, dynamic_requests = true, calc_bars_count = 40)
+
+tag     = input.string("a", "Tag")
+symList = input.string("KRX:005930,TWSE:2330", "Symbols")
+startT  = input.time(timestamp("2012-01-01"), "Start")
+bars    = input.int(4000, "Bars of history")
+
+type Pos
+    float  e
+    float  a
+    int    b
+    int    t
+    int    k
+    bool   x
+
+T0 = timestamp("UTC", 2003, 1, 1, 0, 0)
+i(float v) => str.tostring(math.round(nz(v)))
+day(int t) => math.floor((t + 14400000 - T0) / 86400000)
+
+f_exp() =>
+    atr    = ta.atr(14)
+    ap     = atr / close * 100
+    sma200 = ta.sma(close, 200)
+    rsi2   = ta.rsi(close, 2)
+    volAvg = ta.sma(volume, 20)
+    mom6   = (close / close[126] - 1) * 100
+    sig    = time >= startT and close > sma200 and ap >= 3 and ap <= 10 and rsi2 < 30 and mom6 >= 0
+    var Pos[]         ps = array.new<Pos>()
+    var array<string> L  = array.new<string>()
+    var int    ld = 0
+    var bool   pend = false
+    var float  pl = na
+    var float  pa = na
+    var int    pt = na
+    int m = array.size(ps)
+    if m > 0
+        for j = m - 1 to 0
+            Pos p = array.get(ps, j)
+            float x = na
+            if p.x
+                x := open
+            else if low <= p.e - 3 * p.a
+                x := math.min(open, p.e - 3 * p.a)
+            else if high >= p.e + p.a
+                x := math.max(open, p.e + p.a)
+            else if bar_index - p.b >= 10
+                p.x := true
+            if not na(x)
+                L.set(p.k, L.get(p.k) + ":" + i((x / p.e - 1) * 10000) + ":" + i(day(time) - p.t))
+                array.remove(ps, j)
+    if pend
+        pend := false
+        if low < pl
+            e = math.min(open, pl)
+            int k = L.size() - 1
+            if low <= e - 3 * pa
+                L.set(k, L.get(k) + ":" + i(-3 * pa / e * 10000) + ":" + i(day(time) - pt))
+            else
+                array.push(ps, Pos.new(e, pa, bar_index, pt, k, false))
+    if sig
+        pend := true
+        pl := close - atr
+        pa := atr
+        pt := day(time)
+        L.push(i(pt - ld) + ":" + i(ap * 10) + ":" + i(mom6) + ":" + i(math.log10(math.max(nz(volAvg) * close, 1)) * 10))
+        ld := pt
+    string o1 = ""
+    string o2 = ""
+    if time >= timenow - 12 * 86400000
+        array<string> C = L.copy()
+        m := array.size(ps)
+        if m > 0
+            for j = 0 to m - 1
+                Pos p = array.get(ps, j)
+                C.set(p.k, C.get(p.k) + ":" + i((close / p.e - 1) * 10000) + ":" + i(day(time) - p.t))
+        int n = C.size()
+        int h = math.ceil(n / 2.0)
+        if n > 0
+            o1 := C.slice(0, h).join(";") + ";"
+        if n > h
+            o2 := C.slice(h, n).join(";") + ";"
+    [bar_index, o1, o2, L.size(), close]
+
+var syms = str.split(symList, ",")
+int sq = 0
+string buf = ""
+bool lastB = barstate.islastconfirmedhistory
+for sym in syms
+    [nb, o1, o2, n, c] = request.security(sym, "D", f_exp(), ignore_invalid_symbol = true, calc_bars_count = bars)
+    if lastB
+        // bars of history (none = TradingView doesn't know the symbol), then the orders
+        buf += "~" + sym + "|" + (na(nb) ? "none" : str.tostring(nb)) + "|"
+        for o in array.from(o1, o2)
+            int len = na(o) ? 0 : str.length(o)
+            int at = 0
+            while at < len
+                int nx = math.min(at + 3000, len)
+                buf += str.substring(o, at, nx)
+                at := nx
+                while str.length(buf) > 3400
+                    log.info("T|" + tag + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
+                    buf := str.substring(buf, 3400)
+                    sq += 1
+        while str.length(buf) > 3400
+            log.info("T|" + tag + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
+            buf := str.substring(buf, 3400)
+            sq += 1
+if lastB
+    if str.length(buf) > 0
+        log.info("T|" + tag + "|" + str.tostring(sq) + "|" + buf)
+        sq += 1
+    log.info("END|" + tag + "|" + str.tostring(sq) + "|" + str.tostring(syms.size()))
+plot(lastB ? sq : na, "pieces")
