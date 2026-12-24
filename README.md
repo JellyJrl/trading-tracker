@@ -108,7 +108,7 @@ const t = await (await fetch('https://raw.githubusercontent.com/JellyJrl/trading
 - It shares the right-hand pane with the Pine logs, so do it after the scans: top icon on the right edge, and check that the name above the list is Claude.
 - Add: the + above the list, type the symbols with commas between them, Enter. Remove: the bin at the end of a row, which shows when the pointer is on it. The rows move up after each one, so read the name before every click.
 
-Then Close the order ticket, press Cancel in the scanner settings, set the chart back to BITSTAMP:BTCUSD, check the scanner is still on it, save the Claude layout, close the tab.
+Then close the order ticket, press Cancel in the scanner settings, set the chart back to BITSTAMP:BTCUSD, check the scanner is still on it, save the Claude layout, close the tab.
 
 **9. Tell Jelly** in a few plain sentences: what filled or closed and for how much, what was ordered (symbol, entry, target, stop), the balance, and anything Jelly needs to do.
 
