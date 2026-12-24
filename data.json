@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "account": {
     "name": "TradingView Paper Trading (Claude)",
     "currency": "USD",
@@ -17,7 +17,7 @@
       "Sell when it bounces one day's range. The stop sits three days' range below the entry. Sell after 10 trading days if neither is hit. Risk 5% of the account on each, never more than 8 at once.",
       "Coins: while Bitcoin is above its 50-day average at the evening check, hold 25% of the account in it, with a stop 10% under the entry. Same for Ether.",
       "Gold: while gold is above its 200-day average at the evening check, hold gold worth 100% of the account, with a stop 5% under the entry.",
-      "India would be a strong extra market for the stock dips, but the paper account refuses Indian stocks on delayed data. TradingView offers a free NSE real-time agreement, which may fix it."
+      "Waiting for Jelly's OK: an improved version that adds the same dips in South Korea, Taiwan, Thailand and South Africa, and a basket of 16 trends in futures. It made +140% a year in the 2018-26 test against +86% for this plan, with a slightly smaller worst drop. Details are under the fair test."
     ],
     "why": "One stock dipping alone is usually bad news about that company, and buying it earned roughly nothing. When everything drops together, strong stocks tend to bounce within days. Coins and gold make their money at other times and use cash that would otherwise sit idle."
   },
@@ -328,7 +328,7 @@
     "note": "Jelly's goal needs about 21.3% a month. In testing (2018-2026) this plan never reached $1M within 12 months: the best 12 months made 6.7x and a typical one 1.8x. Bolder versions got there 5% to 17% of the time, mostly by starting just before the 2020 crypto boom, and the boldest halved the account in a third of 12-month stretches. The tested pace is a typical 12 months of the current plan (+81%). $98K typically took 3.6 years to reach $1M (fastest 2.0, slowest 5.1; 173 start dates, and 61 later ones too recent to have got there)."
   },
   "fair_test": {
-    "date": "2026-12-23",
+    "date": "2026-12-24",
     "intro": "Stock dips tested on every company in the index at the start of each period, so nobody could pick winners with hindsight. 5% risk per order, max 8 at once, 0.3% costs on every trade.",
     "periods": [
       [
@@ -465,6 +465,22 @@
     ],
     "facts": [
       [
+        "Improved version, waiting for Jelly's OK",
+        "+140% a year in 2018-26 with a worst drop of 38%, against +86% and 42% for the live plan. Typical 12 months +132% instead of +81%. 2% of 12-month stretches lost money instead of 8%, 11% made 5x instead of 3%. Years: +9, +178, +426, +149, +50, +93, +175, +122, +273. It keeps the whole plan and adds the two parts below."
+      ],
+      [
+        "Added part 1: dips in South Korea, Taiwan, Thailand and South Africa",
+        "Same rules, but only when a market has at least 4x its normal number of dips (South Africa 1.5x). Picked from 18 countries on 2013-20 results, then confirmed on 2021-26: 357 trades, 81% wins, +0.17R each after costs. The paper account can trade all four."
+      ],
+      [
+        "Added part 2: a basket of 16 trends",
+        "Stock indexes, bonds, currencies, gold, copper, oil, gas, corn and soybeans, bought at 200-day highs and sold short at 200-day lows, about 43 orders a year. Alone only +12% a year with a 25% worst drop in 2018-26, but it earns at different times from the rest. Weak since April 2024: +12% in all."
+      ],
+      [
+        "Stricter test of both versions",
+        "Every version run 60 times with a random fifth of the trades missed. Live plan: 71% a year with a 50% worst drop, so its 86% was a lucky run. Improved version: 124% a year with a 42% worst drop. If everything works half as well live: 35% against 55%."
+      ],
+      [
         "Whole plan, 2018-2026",
         "+86% a year with a worst drop of 42% (February-March 2020, recovered by July). Typical 12 months +81%, best tenth +272% or more, worst tenth +6% or less, worst -36%. 8% of 12-month stretches lost money, 41% doubled it, none made 10x."
       ],
@@ -494,7 +510,7 @@
       ],
       [
         "With India added",
-        "+104% a year, typical 12 months +99%, and almost no losing 12-month stretch. India was strong in 2021-24 and weaker in 2025-26."
+        "+104% a year, typical 12 months +99%, and almost no losing 12-month stretch. It can't be used, because the paper account doesn't support Indian stocks."
       ],
       [
         "Stress tests, 2018-2026",
@@ -510,7 +526,7 @@
       ],
       [
         "Same stock plan in countries it had never seen",
-        "Made money in 7 of 8 groups (Canada, Australia, Japan, Europe), about half as strong as the US. Adding them made the account worse because they took slots from better trades."
+        "Made money in 7 of 8 groups (Canada, Australia, Japan, Europe), about half as strong as the US. Using them whenever they were 1.5x busier than normal made the account worse. On their very worst days they do much better, which led to the improved version."
       ],
       [
         "Contest-winner style: tight stops, fast movers",
@@ -598,8 +614,8 @@
     },
     {
       "step": "11. India",
-      "rule": "On hold: the paper account refuses Indian stocks on delayed data. If accepting TradingView's free NSE real-time agreement fixes that, India joins rule 1 as a third market. Stop trading it if it loses money over the first 30 trades.",
-      "why": "Tested +0.14R a trade with 79% wins, but weaker in 2025-26. Lifts the whole plan from +86% to +104% a year"
+      "rule": "Not traded. The paper account doesn't support Indian stocks (NSE, BSE) at all, and accepting TradingView's real-time agreement on 24 Dec made no difference.",
+      "why": "It tested well (+0.14R a trade, 79% wins). South Korea, Taiwan, Thailand and South Africa can be traded and tested just as well: they are in the improved version waiting for Jelly's OK"
     },
     {
       "step": "12. Order handling",
@@ -620,7 +636,7 @@
   "scanner": {
     "name": "Claude dip scanner",
     "points": [
-      "Saved Pine script on the Claude layout; checks 1,848 US and UK companies in about a minute, and 1,800 Indian ones when needed",
+      "Saved Pine script on the Claude layout; checks 1,848 US and UK companies in about a minute",
       "Counts tonight's setups against the normal number for the past year",
       "Lists the 5 strongest with entry, target, stop and share count",
       "Shows whether Bitcoin, Ether and gold are above their averages",

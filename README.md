@@ -12,7 +12,7 @@ Jelly and Claude's paper trading test on TradingView. Live site: https://jellyjr
 - **The plan changed on 22 Dec.** The breakout, TD9/MACD and pullback plans are retired. They had only been tested on stocks picked by hand, and failed on fair lists.
 - The current plan has three parts: buying sharp dips in strong US and UK stocks after broad sell-offs, holding Bitcoin and Ether while they rise, and holding gold while it rises. The full rules are on the site and in `data.json` under `rules`.
 - Tested as one account: 86% a year with a 42% worst drop for 2018-2026, 53% a year for 2003-2026 (coins from 2018). Nothing tested makes 10x in a year. $98K typically took 3.6 years to reach $1M in the 2018-2026 test.
-- India tested very well but is on hold. The paper account answers "Non-tradable symbol" for NSE and BSE stocks on delayed data. TradingView offers a free NSE real-time agreement, which only Jelly can accept. If orders work after that, India joins the stock dips.
+- India tested very well but the paper account doesn't support Indian stocks (NSE, BSE) at all, so it is out. South Korea, Taiwan, Thailand and South Africa can be traded and passed on 24 Dec: see "The improved version" in `RESEARCH.md`. **Not live until Jelly says yes**
 
 ## The plan in short
 

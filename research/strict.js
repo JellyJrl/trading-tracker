@@ -1,0 +1,6 @@
+// The market list exactly as a rule set on 2013-20 would have given it, including the ones that later disappointed
+const { dayNo } = require('./plan.js'), { row, fixed } = require('./robust4.js'), { mk } = require('./world4.js'), { basket } = require('./combo10.js'), { FINE } = require('./world3.js');
+Object.assign(fixed, { br: () => 'br5', id1: () => 'id1', tr: () => 'tr5' }); const fresh = t => { let b = null, last = 1e9; return (d, E) => { if (d < last) b = basket({ tgt: t, fine: FINE }); last = d; return b(d, E); }; }; const N = 60;
+row('plan', {}, N); for (const n of [3, 4]) { console.log(`-- from ${n}x, South Africa from 1.5x`);
+  for (const [nm, l] of [['t above 2.5: kr tw th za', ['kr', 'tw', 'th', 'za']], ['five: + jp', ['kr', 'tw', 'th', 'za', 'jp']], ['six: + br', ['kr', 'tw', 'th', 'za', 'jp', 'br']], ['seven: + br id', ['kr', 'tw', 'th', 'za', 'jp', 'br', 'id1']], ['eight: + br id tr', ['kr', 'tw', 'th', 'za', 'jp', 'br', 'id1', 'tr']]]) row(nm, mk(l, n, { za: 1.5 }), N); }
+row('seven from 4x + basket 15%', { ...mk(['kr', 'tw', 'th', 'za', 'jp', 'br', 'id1'], 4, { za: 1.5 }), extra: fresh(.15) }, N); row('five from 4x + basket 15%', { ...mk(['kr', 'tw', 'th', 'za', 'jp'], 4, { za: 1.5 }), extra: fresh(.15) }, N); row('four from 4x + basket 15%', { ...mk(['kr', 'tw', 'th', 'za'], 4, { za: 1.5 }), extra: fresh(.15) }, N);
