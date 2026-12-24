@@ -73,7 +73,7 @@ window.scanBk = [
   ['Euro', 'CME:6E1!', 'Currencies', 'CME_MINI:M6E1!', 12500, 1], ['Yen', 'CME:6J1!', 'Currencies', 'CME_MINI:MJY1!', 1250000, 1], ['Australian dollar', 'CME:6A1!', 'Currencies', 'CME_MINI:M6A1!', 10000, 1], ['Mexican peso', 'CME:6M1!', 'Currencies', 'CME:6M1!', 500000, 1],
   ['Gold', 'COMEX:GC1!', 'Metals', 'COMEX:1OZ1!', 1, 1], ['Copper', 'COMEX:HG1!', 'Metals', 'COMEX_MINI:MHG1!', 2500, 1],
   ['Crude oil', 'NYMEX:CL1!', 'Energy', 'NYMEX:MCL1!', 100, 1], ['Natural gas', 'NYMEX:NG1!', 'Energy', 'NYMEX:MNG1!', 1000, 1],
-  ['Corn', 'CBOT:ZC1!', 'Crops', 'CBOT:MZC1!', 5, 1], ['Soybeans', 'CBOT:ZS1!', 'Crops', 'CBOT:MZS1!', 5, 1]];
+  ['Corn', 'CBOT:ZC1!', 'Crops', 'CBOT_MINI:MZC1!', 5, 1], ['Soybeans', 'CBOT:ZS1!', 'Crops', 'CBOT_MINI:MZS1!', 5, 1]];
 window.scanRead = text => { const H = new Map(); for (const p of text.split('~').filter(Boolean)) { const f = p.split('|'); if (f[1] === 'none') continue; let d = +f[1], v = +f[3]; const tick = +f[2], days = [d], px = [v]; for (const t of (f[6] || '').split(',')) { if (!t) continue; const g = t[0] === '+' && t.includes(':') ? t.slice(1).split(':') : [1, t]; d += +g[0]; v += +g[1] * tick; days.push(d); px.push(v); } H.set(f[0], { days, px, now: +f[4], con: f[5], tick }); } return H; };
 window.scanFutures = async () => {
   const syms = [...new Set(scanBk.flatMap(b => [b[1], b[3]]))], f = syms[0] + '|', I = scanIns(); if (I.length < 8) return 'settings dialog is not open';
