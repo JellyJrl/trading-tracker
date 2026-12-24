@@ -64,7 +64,7 @@ To replay it: `cd research`, then `MORE=new_markets_orders.txt node improved.js`
 | Bitcoin and Ether above their 50-day average | **In the plan.** +24% a year alone |
 | Gold above its 200-day average | **In the plan.** +11% a year alone. Best of 14 markets tried with simple buy-only trend rules |
 | Dips in India | Passed: lifts the plan to +104% a year. Can't be used: the paper account doesn't support NSE or BSE at all. Accepting TradingView's real-time agreement (24 Dec) made no difference |
-| Dips in South Korea, Taiwan, Thailand and South Africa | **Passed, in the improved version.** On their worst days they lift the plan by about 30 points a year in the stricter test |
+| Dips in South Korea, Taiwan, Thailand and South Africa | **In the plan since 24 Dec.** On their worst days they lift the plan by about 30 points a year in the stricter test |
 | Dips in other countries, every listed company as of Feb 2021 | The broader the sell-off, the better they do, nearly everywhere. Good in both halves: Sweden, Norway, Canada, Japan, Germany. Mixed or poor: Hong Kong, China, Saudi Arabia, Israel, Brazil, Turkey, Indonesia, France |
 | All US stocks instead of the S&P 1500 | Worse. Big, established companies bounce more reliably |
 | Fewer orders on mild sell-off days, or keeping places free for worse days | No better than 5 orders a day |
@@ -80,7 +80,7 @@ To replay it: `cd research`, then `MORE=new_markets_orders.txt node improved.js`
 | Jelly's TD9 + MACD | About breakeven |
 | Ross Cameron's first pullback on small stocks | 929 trades, 33% wins, -0.3% a trade before costs, -0.8% after 1 cent a share each way |
 | Opening breakout on the 20 busiest stocks | Breakeven before costs at a speed Claude can manage, -0.1% a trade after them |
-| Trend basket: 12 to 52 currencies, bonds, commodities and stock indexes, 200-day highs and lows | **Passed, in the improved version.** On TradingView's own futures prices to 23 Dec 2026 it lifts the plan from 53% to 68% a year (2003-26) and from 86% to 102% (2018-26) with a slightly smaller worst drop, held as real contracts with $98K. 12, 16, 22, 24 or 52 markets and 150 to 400 days all give similar results. Weak since April 2024 |
+| Trend basket: 12 to 52 currencies, bonds, commodities and stock indexes, 200-day highs and lows | **In the plan since 24 Dec.** On TradingView's own futures prices to 23 Dec 2026 it lifts the plan from 53% to 68% a year (2003-26) and from 86% to 102% (2018-26) with a slightly smaller worst drop, held as real contracts with $98K. 12, 16, 22, 24 or 52 markets and 150 to 400 days all give similar results. Weak since April 2024 |
 | Holding futures for their carry (what a contract earns while nothing happens) | Worked well until 2012, faded since. Adding it to the basket helps only slightly |
 | Betting only on rises in that basket | Same return, but the worst drop grows from about 42% to 48-59%. The falls are what protect the account |
 | Wider coin list: the 10 or 20 most traded coins each month, 20-day breakouts, sized by how much they move | At the same risk no better than Bitcoin and Ether alone (whole plan 82-83% a year either way) |
