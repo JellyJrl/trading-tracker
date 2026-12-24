@@ -22,45 +22,73 @@
     "why": "One stock dipping alone is usually bad news about that company, and buying it earned roughly nothing. When everything drops together, strong stocks tend to bounce within days, in nearly every country tested. Coins, gold and the basket make their money at other times and use cash that would otherwise sit idle."
   },
   "market_check": {
-    "date": "2026-12-23",
+    "date": "2026-12-24",
     "rows": [
       [
         "US (S&P 1500)",
-        "42",
+        "18",
         "101",
-        "0.4x",
+        "0.2x",
         "No new orders"
       ],
       [
         "UK (FTSE 350)",
-        "6",
+        "7",
         "16",
         "0.4x",
+        "No new orders"
+      ],
+      [
+        "South Korea",
+        "12",
+        "16",
+        "0.8x",
+        "No new orders"
+      ],
+      [
+        "Taiwan",
+        "9",
+        "35",
+        "0.3x",
+        "No new orders"
+      ],
+      [
+        "Thailand",
+        "4",
+        "5",
+        "0.8x",
+        "No new orders"
+      ],
+      [
+        "South Africa",
+        "2",
+        "2",
+        "1.0x",
         "No new orders"
       ]
     ],
     "trends": [
       [
         "Bitcoin",
-        "46,835",
+        "48,492",
         "50-day",
-        "58,361",
-        "-20%",
+        "57,754",
+        "-16%",
         "No position"
       ],
       [
         "Ether",
-        "1,513",
+        "1,545",
         "50-day",
-        "1,708",
-        "-11%",
+        "1,693",
+        "-9%",
         "No position"
       ],
       [
         "Gold",
-        "3,623",
+        "3,636",
         "200-day",
-        "4,273",
+        "4,257",
         "-15%",
         "No position"
       ]
