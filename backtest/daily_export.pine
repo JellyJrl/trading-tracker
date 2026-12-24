@@ -45,9 +45,9 @@ for sym in syms
         int len = na(n) or mode == "probe" ? 0 : str.length(o)
         int at = 0
         while at < len
-            int to = math.min(at + 3000, len)
-            buf += str.substring(o, at, to)
-            at := to
+            int nx = math.min(at + 3000, len)
+            buf += str.substring(o, at, nx)
+            at := nx
             while str.length(buf) > 3400
                 log.info("T|" + tag + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
                 buf := str.substring(buf, 3400)
