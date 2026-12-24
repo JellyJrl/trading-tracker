@@ -1,0 +1,49 @@
+//@version=6
+// Daily closes of any list of symbols, written as day-to-day changes, to test slow ideas outside TradingView. Use it with tools/test_runner.js.
+// "probe": first day | last day : number of bars : last price : name          (days since 1 Jan 2001)
+// "data" : first day | change from close to close in hundredths of a percent, comma after each. "+3:" in front means three days since the bar before
+// "oc"   : first day | change overnight / change from open to close, both in hundredths of a percent
+indicator("Claude daily export", overlay = false, dynamic_requests = true, calc_bars_count = 40)
+
+tag     = input.string("a", "Tag")
+symList = input.string("OANDA:EURUSD,BINANCE:BTCUSDT", "Symbols")
+mode    = input.string("probe", "Mode")
+startT  = input.time(timestamp("2002-01-01"), "Start")
+bars    = input.int(7000, "Bars of history")
+
+T0 = timestamp("UTC", 2001, 1, 1, 0, 0)
+f_d() =>
+    var int    n = 0
+    var int    d0 = 0
+    var int    pd = 0
+    var float  p = na
+    var string o = ""
+    if time >= startT and not na(close) and close > 0
+        d = math.round((time - T0) / 86400000)
+        if n == 0
+            d0 := d
+        else if mode != "probe" and str.length(o) < 40000
+            o += (d - pd != 1 ? "+" + str.tostring(d - pd) + ":" : "") + (mode == "oc" ? str.tostring(math.round((open / p - 1) * 10000)) + "/" + str.tostring(math.round((close / open - 1) * 10000)) : str.tostring(math.round((close / p - 1) * 10000))) + ","
+        p := close
+        pd := d
+        n += 1
+    [d0, pd, n, o, p]
+
+var syms = str.split(symList, ",")
+int sq = 0
+string buf = ""
+bool lastB = barstate.islastconfirmedhistory
+for sym in syms
+    [a, b, n, o, p] = request.security(sym, "D", f_d(), ignore_invalid_symbol = true, calc_bars_count = bars)
+    if lastB
+        buf += "~" + sym + "|" + (na(n) ? "0|none" : str.tostring(a) + "|" + (mode == "probe" ? str.tostring(b) + ":" + str.tostring(n) + ":" + str.tostring(p) : o))
+        while str.length(buf) > 3400
+            log.info("T|" + tag + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
+            buf := str.substring(buf, 3400)
+            sq += 1
+if lastB
+    if str.length(buf) > 0
+        log.info("T|" + tag + "|" + str.tostring(sq) + "|" + buf)
+        sq += 1
+    log.info("END|" + tag + "|" + str.tostring(sq) + "|" + str.tostring(syms.size()))
+plot(lastB ? sq : na, "pieces")
