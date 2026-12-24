@@ -2,7 +2,7 @@
 
 **The question:** what is the best way to make $1,000,000 a year starting from $100,000?
 
-**Where it stands (23 Dec 2026):** nothing tested makes 10x in a year reliably. The bar to beat is the live plan: 86% a year with a 42% worst drop for 2018-2026, and 53% a year for 2003-2026. Its best 12 months made 6.7x, a typical 12 months 1.8x.
+**Where it stands (24 Dec 2026):** nothing tested makes 10x in a year reliably. The bar to beat is the live plan: 86% a year with a 42% worst drop for 2018-2026, and 53% a year for 2003-2026. Its best 12 months made 6.7x, a typical 12 months 1.8x.
 
 ## Starting a research session
 
@@ -43,16 +43,30 @@
 | Jelly's TD9 + MACD | About breakeven |
 | Ross Cameron's first pullback on small stocks | 929 trades, 33% wins, -0.3% a trade before costs, -0.8% after 1 cent a share each way |
 | Opening breakout on the 20 busiest stocks | Breakeven before costs at a speed Claude can manage, -0.1% a trade after them |
+| Trend basket: 24 to 48 currencies, bonds, commodities and stock indexes, 200-day breakouts up and down | **Best lead so far, not finished.** On futures prices to March 2024 it lifts the plan from 44% to 68% a year (2003 on) and from 64% to 93% (2018 on) with about the same worst drop. The rule made money in every decade since 1984. On prices without the roll, which is what a paper account sees on CFDs, the gain shrinks to between 6 and 18 points. Since April 2024 currencies were about flat and oil and gas lost, so it still has to pass on 2024-26 |
+| Betting only on rises in that basket | Same return, but the worst drop grows from about 42% to 48-59%. The falls are what protect the account |
+| Wider coin list: the 10 or 20 most traded coins each month, 20-day breakouts, sized by how much they move | At the same risk no better than Bitcoin and Ether alone (whole plan 82-83% a year either way) |
+| Strong coins against weak ones, shorting falling coins, buying dips in coins | Worked until 2021 at best, lost or did nothing since |
+| Monthly rotation into the 5 to 20 strongest US stocks | -25% to +4% a year since late 2021 on every US stock, vanished ones included. The market made 8% |
+| Buying after big jumps or drops on heavy volume | Nothing: 0% to -3% against the market over the next three months. This is the price side of earnings surprises |
+| Short-term losers against winners in big US stocks | Loses after costs at every holding time from 1 to 21 days |
+| Dips in stock indexes | Fine until 2017, about zero since 2018 |
+| Turn of the month in stock indexes | 3% to 5% a year, too small to matter |
+| Selling volatility (VIX futures) while it falls | Good until 2017, about zero since 2018 |
+| Busy-market rule at 1.2x or 1.3x instead of 1.5x | 4 to 13 points a year more with drops 2 to 4 points bigger. Too close to luck to change |
+| More orders a night, or 10 to 16 slots with less risk each | No better than 5 orders and 8 slots |
+
+## A check on the live plan
+
+The TradingView test is missing about a quarter of the companies on its lists, mostly ones that were taken over or went bust. On a separate list of every US stock since 2021 (13,000 names, 6,000 of them since gone) the dip setups still beat the average stock: +0.56% over the next five days on busy days, +0.19% on quiet days, +0.04% for any strong stock. The vanished companies did no worse than the rest, so the missing ones do not flatter the plan.
 
 ## Not tried yet
 
 - **Unlock India.** The biggest known improvement, and it only needs Jelly: open NSE:RELIANCE in TradingView, choose "Get real-time", accept the free agreement, then see if a paper order goes through.
-- **Stronger coins.** Each month hold the 2 or 3 strongest of the 20 biggest coins, using the list as it stood that month so coins that died are included. Same 50-day rule and stop.
-- **Something for quiet evenings.** The stock part sits idle unless a sell-off is on, so anything that earns on calm days adds more than another dip rule.
-- **Earnings surprises.** Buy after results that beat forecasts by a lot and a strong first day, hold one to three months. TradingView has the actual and expected figures (`request.earnings`).
-- **Monthly rotation as one account.** Hold the 5 to 10 strongest S&P 1500 stocks, swap monthly, go to cash when the market is under its 200-day average. Only the average trade has been tested so far.
-- **A wider trend basket.** 20 to 30 futures and currencies, long and short. So far only 14 markets, long only.
-- **Overnight holds.** Buy strong stocks near the close and sell at the next open. Costs are the likely problem.
+- **Finish the trend basket.** Test it to today on symbols the paper account can trade. See first whether it takes real futures (they include the roll) or only CFDs and ETFs. `backtest/daily_export.pine` is ready for this.
+- **Dips in other fast-moving markets like India.** Taiwan, South Korea, Brazil, Turkey, Thailand, Poland, Israel. Check that the paper account can trade them before testing.
+- **Earnings surprises with the actual figures.** Beat by a lot against the forecast, using `request.earnings`. The price reaction alone showed nothing, so expect little.
+- **Overnight holds.** Buy near the close and sell at the next open. Costs are the likely problem.
 
 Tempting but not real: betting against small stocks that spike. The day's biggest gainer at the opening bell was lower by 11am on 67% of 271 days, but brokers rarely have those shares to lend, and the worst one went up another 149% in that time. A paper account would hide both problems.
 
@@ -65,6 +79,9 @@ Tempting but not real: betting against small stocks that spike. The day's bigges
 - To run a script over a long list, change the symbols in its settings first and a tag second, and only read log lines carrying that tag.
 - A stop much smaller than the candle looks far better in a test than it is. Replay a sample on one-minute candles.
 - Finished results are kept in Jelly's Chrome (IndexedDB `claude_tests`, store `kv`): `r7`, `r5`, `coins`, `idx`, `stops` for the plan, `dt_scan`, `dt_trades3`, `dt_orb5b`, `dt_orb15`, `dt_orb1` for day trading.
+- A paper account pays no interest and no roll on CFDs. Futures prices include the roll, so a test on them makes commodity and bond trends look better than the paper account will.
+- Most slow ideas can be tested without TradingView: see `research/README.md`. `research/plan.js` replays the whole plan in seconds.
+- To copy a big result out of the browser, return it as plain text in pieces (`trText`, `trPart` in `tools/test_runner.js`). Encoded data is blocked.
 - Stock lists as they stood: https://github.com/fja05680/sp500 (S&P 500), dated Wikipedia revisions (other indexes), https://github.com/rreichel3/US-Stock-Symbols (every US stock, dated copies).
 
 ## Sessions
@@ -73,3 +90,4 @@ Tempting but not real: betting against small stocks that spike. The day's bigges
 |---|---|---|
 | 22 Dec 2026 | Fair lists, 60-plus stock strategies, trend rules, other countries, the whole plan as one account | The current plan |
 | 23 Dec 2026 | Grading by setup, bolder versions, Ross Cameron's day trading, opening breakouts | Plan unchanged |
+| 24 Dec 2026 | Trend basket, wider coins, stock rotation, jumps, reversals, index dips, volatility, order limits, a check of the dips with vanished companies included | One lead: the trend basket. Needs TradingView to finish |
