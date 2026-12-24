@@ -1,5 +1,6 @@
 //@version=6
 // Claude dip scanner - tonight's setups for the dip-buying plan, one batch of symbols at a time (tools/scan.js feeds the batches).
+// With country "FUT" it hands over about four years of daily closes of each symbol instead, for the trend basket. Futures are joined up (back-adjusted).
 // It also reports whether Bitcoin and Ether closed above their 50-day average and gold above its 200-day average, which decides the trend positions.
 // Setup on the last COMPLETED day: close above SMA 200, ATR(14) 3-10% of price, RSI(2) < 30, six-month gain >= 0, liquid.
 // Set the last input to 1 when scanning shortly before the US close.
@@ -56,6 +57,29 @@ f_trend(simple int len) =>
 [eth, ethAvg, ethNow] = request.security("BITSTAMP:ETHUSD", "D", f_trend(50), lookahead = barmerge.lookahead_on, calc_bars_count = 120)
 [au, auAvg, auNow] = request.security("TVC:GOLD", "D", f_trend(200), lookahead = barmerge.lookahead_on, calc_bars_count = 260)
 
+// closes of completed days as text: the first one, then the change in ticks from day to day ("+3:" in front means three days later)
+f_hist() =>
+    var int           n  = 0
+    var int           d0 = 0
+    var int           pd = 0
+    var float         p  = na
+    var float         p0 = na
+    var array<string> L  = array.new<string>()
+    if time_close <= timenow and not na(close)
+        d = math.round((time - timestamp("UTC", 2001, 1, 1, 0, 0)) / 86400000)
+        if n == 0
+            d0 := d
+            p0 := close
+        else
+            L.push((d - pd != 1 ? "+" + str.tostring(d - pd) + ":" : "") + str.tostring(math.round((close - p) / syminfo.mintick)))
+        p := close
+        pd := d
+        n += 1
+    string o = ""
+    if (barstate.islast or time >= timenow - 12 * 86400000) and L.size() > 0
+        o := L.join(",")
+    [d0, p0, syminfo.mintick, o, close, syminfo.current_contract]
+
 var syms = str.split(symList, ",")
 int[] cnt = array.new_int(245, 0)
 string sig = ""
@@ -71,20 +95,42 @@ f_bits(int[] c, float word, int start) =>
         if v - h * 2 > 0.5
             array.set(c, start + k, array.get(c, start + k) + 1)
         v := h
-for sym in syms
-    [g, c, a, r, m, d, t, now, p0, p1, p2, p3, p4] = request.security(sym, "D", f_live(), ignore_invalid_symbol = true, calc_bars_count = 520, lookahead = barmerge.lookahead_on)
-    if go and not na(c)
-        valid += 1
-        tRef := math.max(tRef, nz(t))
-        f_bits(cnt, nz(p0), 0)
-        f_bits(cnt, nz(p1), 49)
-        f_bits(cnt, nz(p2), 98)
-        f_bits(cnt, nz(p3), 147)
-        f_bits(cnt, nz(p4), 196)
-        if nz(g) > 0
-            nSig += 1
-            sig += sym + ":" + str.tostring(c, "#.####") + ":" + str.tostring(a, "#.####") + ":" + str.tostring(r, "#") + ":" + str.tostring(m, "#") + ":" + str.tostring(d, "#.#") + ":" + str.format_time(int(t), "yyyyMMdd", "UTC") + ":" + str.tostring(now, "#.####") + ";"
-if go
+if ctry == "FUT"
+    string buf = ""
+    int sq = 0
+    for sym in syms
+        [d0, p0, tick, o, now, con] = request.security(str.contains(sym, "!") ? ticker.modify(sym, backadjustment = backadjustment.on) : sym, "D", f_hist(), ignore_invalid_symbol = true, calc_bars_count = 1100, lookahead = barmerge.lookahead_on)
+        if go
+            buf += "~" + sym + "|" + (na(now) ? "none" : str.tostring(d0) + "|" + str.tostring(tick, "#.##########") + "|" + str.tostring(p0, "#.##########") + "|" + str.tostring(now, "#.##########") + "|" + (na(con) ? "" : con) + "|")
+            int len = na(o) ? 0 : str.length(o)
+            int at = 0
+            while at < len
+                int nx = math.min(at + 3000, len)
+                buf += str.substring(o, at, nx)
+                at := nx
+                while str.length(buf) > 3400
+                    log.info("T|" + array.get(syms, 0) + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
+                    buf := str.substring(buf, 3400)
+                    sq += 1
+    if go
+        sent := true
+        log.info("T|" + array.get(syms, 0) + "|" + str.tostring(sq) + "|" + buf)
+        log.info("FUT|" + array.get(syms, 0) + "|" + str.tostring(sq + 1))
+else
+    for sym in syms
+        [g, c, a, r, m, d, t, now, p0, p1, p2, p3, p4] = request.security(sym, "D", f_live(), ignore_invalid_symbol = true, calc_bars_count = 520, lookahead = barmerge.lookahead_on)
+        if go and not na(c)
+            valid += 1
+            tRef := math.max(tRef, nz(t))
+            f_bits(cnt, nz(p0), 0)
+            f_bits(cnt, nz(p1), 49)
+            f_bits(cnt, nz(p2), 98)
+            f_bits(cnt, nz(p3), 147)
+            f_bits(cnt, nz(p4), 196)
+            if nz(g) > 0
+                nSig += 1
+                sig += sym + ":" + str.tostring(c, "#.####") + ":" + str.tostring(a, "#.####") + ":" + str.tostring(r, "#") + ":" + str.tostring(m, "#") + ":" + str.tostring(d, "#.#") + ":" + str.format_time(int(t), "yyyyMMdd", "UTC") + ":" + str.tostring(now, "#.####") + ";"
+if go and ctry != "FUT"
     sent := true
     string b = ""
     for k = 0 to 244
