@@ -2,9 +2,9 @@
 
 **The question:** what is the best way to make $1,000,000 a year starting from $100,000?
 
-**Where it stands (24 Dec 2026):** an improved version beats the live plan and is waiting for Jelly's decision. It keeps everything in the plan and adds two things: the same stock dips in South Korea, Taiwan, Thailand and South Africa on their worst sell-off days, and a basket of 16 trends in futures.
+**Where it stands (24 Dec 2026):** the improved version below has been the live plan since the afternoon of 24 December, after Jelly said yes. It keeps everything from the plan of 22 December and adds two things: the same stock dips in South Korea, Taiwan, Thailand and South Africa on their worst sell-off days, and a basket of 16 trends in futures.
 
-| 2018-2026 | Live plan | Improved version |
+| 2018-2026 | Plan of 22 Dec | Live plan since 24 Dec |
 |---|---|---|
 | Gain a year | 86% | 140% |
 | Worst drop | 42% | 38% |
@@ -14,9 +14,9 @@
 | Stricter test: a random fifth of the trades missed, 60 runs | 71% a year, drop 50% | 124% a year, drop 42% |
 | If everything works half as well | 35% a year | 55% a year |
 
-Nothing tested makes 10x in a year reliably. The improved version did it in one short window only: 4 of the 2,911 days it could have started on, all in March to May 2020 (best 10.7x).
+Nothing tested makes 10x in a year reliably. The live plan did it in one short window only: 4 of the 2,911 days it could have started on, all in March to May 2020 (best 10.7x).
 
-## The improved version
+## The improved version, live since 24 December
 
 **1. Four more countries for the stock dips.** Same setup, order, target, stop, size and limits as the US and UK. The differences:
 
@@ -31,7 +31,7 @@ They were picked from 18 countries on their 2013-20 results only, and 2021-26 th
 
 **2. A basket of 16 trends.** S&P 500, Nasdaq, Nikkei; US 2, 10 and 30-year bonds; euro, yen, Australian dollar, Mexican peso; gold, copper; oil, natural gas; corn, soybeans. Buy when a market closes at its highest close in 200 days, sell short at its lowest, get out when it is back in the middle of that range. Sizes are set so the whole basket moves about 15% a year, each of the six groups gets the same share, and a size is not touched until the trade ends. About 43 orders a year and 10 positions at a time. Futures include the cost or gain of holding on, so they are the right thing to trade. Small contracts exist for all of them except the peso and the 2-year bond, whose normal ones fit, and the paper account takes part-units of OANDA index CFDs.
 
-**Catches.** The basket has made little since April 2024 (+12% in all, with a 25% drop on the way), so it is there to steady the plan, not to carry it. The four countries' quotes are delayed (20 minutes in Korea). The paper account accepts the orders, but none has been filled there yet. Their stock lists date from February 2021, so for 2015-20 companies that vanished before then are missing. Real brokers charge more there: at 1% a trade the improved version still makes 111% a year in the stricter test.
+**Catches.** The basket has made little since April 2024 (+12% in all, with a 25% drop on the way), so it is there to steady the plan, not to carry it. The four countries' quotes are delayed (20 minutes in Korea). The paper account accepts the orders, but none has been filled there yet (24 Dec). Their stock lists date from February 2021, so for 2015-20 companies that vanished before then are missing. Real brokers charge more there: at 1% a trade the improved version still makes 111% a year in the stricter test.
 
 To replay it: `cd research`, then `MORE=new_markets_orders.txt node improved.js`.
 
@@ -50,7 +50,8 @@ To replay it: `cd research`, then `MORE=new_markets_orders.txt node improved.js`
 - Settings chosen on one stretch of years and confirmed on another. The settings next to them have to work too.
 - Costs included: 0.3% a round trip for stocks held for days, at least 0.05% or 1 cent a share each way for day trades.
 - Run as one account together with the rest of the plan (`simWhole` in `backtest/account_sim.js`), not judged on the average trade. It should make more a year with the same worst drop or a smaller one, in both stretches.
-- Compare versions with `research/improved.js` style runs: 60 repeats with a random fifth of the setups left out. One run can swing 15 points either way on a handful of trades, and the live plan's 86% is itself a lucky run (71% is typical).
+- The bar to beat is now 124% a year with a 42% drop in the stricter test (2018-2026).
+- Compare versions with `research/improved.js` style runs: 60 repeats with a random fifth of the setups left out. One run can swing 15 points either way on a handful of trades, and the 86% of the 22 December plan was itself a lucky run (71% is typical).
 - Within Jelly's cap of 5% risk per trade, and possible with one evening check a day or a couple of scheduled runs.
 - Hundreds of tests have been run, so some will look brilliant by luck. When one does, look for the catch first: hindsight in the list, fills that couldn't happen, a stop and an entry inside the same candle, one freak year.
 - Whatever passes runs on paper before it gets a real share of the account.
@@ -131,4 +132,4 @@ Tempting but not real: betting against small stocks that spike. The day's bigges
 | 22 Dec 2026 | Fair lists, 60-plus stock strategies, trend rules, other countries, the whole plan as one account | The current plan |
 | 23 Dec 2026 | Grading by setup, bolder versions, Ross Cameron's day trading, opening breakouts | Plan unchanged |
 | 24 Dec 2026, midday | Trend basket, wider coins, stock rotation, jumps, reversals, index dips, volatility, order limits, a check of the dips with vanished companies included | One lead: the trend basket |
-| 24 Dec 2026, afternoon | The basket on real futures to 23 Dec, carry, dips on every listed company in 18 countries, repeat runs with random gaps, contract sizes and margin | The improved version at the top of this file. Waiting for Jelly |
+| 24 Dec 2026, afternoon | The basket on real futures to 23 Dec, carry, dips on every listed company in 18 countries, repeat runs with random gaps, contract sizes and margin | The improved version at the top of this file, live the same afternoon |

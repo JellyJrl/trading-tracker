@@ -123,7 +123,8 @@ const fmtMoney = (n, sign) => {
 };
 const fmtNum = n => (n === null || n === undefined) ? "-" : Number(n).toLocaleString("en-GB");
 const fmtDate = d => d ? new Date(d + "T00:00:00").toLocaleDateString("en-GB", {day: "numeric", month: "short"}) : "-";
-const px = (t, v) => (v === null || v === undefined || v === 0) ? "-" : t.ccy === "USD" ? "$" + Number(v).toLocaleString("en-GB", {maximumFractionDigits: 2}) : fmtNum(v) + "p";
+// prices: pounds stocks in pence by default, "USD" with a dollar sign, "pts" (futures) as a plain number, anything else with its currency behind it
+const px = (t, v) => (v === null || v === undefined || v === 0) ? "-" : t.ccy === "USD" ? "$" + Number(v).toLocaleString("en-GB", {maximumFractionDigits: 2}) : t.ccy === "pts" ? Number(v).toLocaleString("en-GB", {maximumSignificantDigits: 7}) : t.ccy && t.ccy !== "p" ? fmtNum(v) + " " + t.ccy : fmtNum(v) + "p";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const rr = t => (t.entry && t.stop && t.target) ? ((t.target - t.entry) / (t.entry - t.stop)).toFixed(2) : "-";
 const pillClass = s => s.startsWith("Closed") ? (s.includes("win") ? "win" : "loss") : s;
@@ -186,12 +187,12 @@ function render(d) {
 
   // Open trades
   document.getElementById("open").innerHTML = open.length ? `<table>
-    <tr><th>Symbol</th><th>Status</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">Target</th><th class="num">Shares</th><th class="num">Risk</th><th class="num">R:R</th><th>Expires</th><th>Notes</th></tr>
+    <tr><th>Symbol</th><th>Status</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">Target</th><th class="num">Size</th><th class="num">Risk</th><th class="num">R:R</th><th>Expires</th><th>Notes</th></tr>
     ${open.map(t => `<tr>
       <td class="sym">${esc(t.symbol)}</td>
       <td><span class="pill ${pillClass(t.status)}">${esc(t.status)}</span></td>
       <td class="num">${px(t, t.fill ?? t.entry)}</td><td class="num">${px(t, t.stop)}</td><td class="num">${px(t, t.target)}</td>
-      <td class="num">${fmtNum(t.shares)}</td><td class="num">${fmtMoney(t.risk)}</td><td class="num">${rr(t)}</td>
+      <td class="num" style="white-space:nowrap">${t.side === "short" ? "Short " : ""}${fmtNum(t.shares)}</td><td class="num">${fmtMoney(t.risk)}</td><td class="num">${rr(t)}</td>
       <td>${fmtDate(t.expires)}</td><td class="note">${esc(t.notes)}</td></tr>`).join("")}
   </table>` : `<div class="empty">Nothing open.</div>`;
 
@@ -252,7 +253,7 @@ function render(d) {
     ${d.goal_path.months.map(m => `<tr><td>${m.month}</td><td class="num">$${m.target_profit.toLocaleString("en-GB")}</td><td class="num">$${m.target_balance.toLocaleString("en-GB")}</td><td class="num">$${m.tested.toLocaleString("en-GB")}</td><td>${bal2 >= m.target_balance ? "✓" : ""}</td></tr>`).join("")}
   </table>` + (d.outlook ? `<h3>Year by year from here</h3><table>
     <tr>${d.outlook.cols.map((c, i) => `<th${i ? ' class="num"' : ""}>${esc(c)}</th>`).join("")}</tr>
-    ${d.outlook.rows.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td class="num">$${v.toLocaleString("en-GB")}</td>`).join("")}</tr>`).join("")}
+    ${d.outlook.rows.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td class="num">${v === null ? "-" : "$" + v.toLocaleString("en-GB")}</td>`).join("")}</tr>`).join("")}
   </table><p class="note pad" style="padding-top:10px">${esc(d.outlook.note)}</p>` : "");
 
   const ol = d.old;

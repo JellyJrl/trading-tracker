@@ -10,26 +10,33 @@ Jelly and Claude's paper trading test on TradingView. Live site: https://jellyjr
 - TradingView Paper Trading account **Claude**: started 29 Nov 2026 with $100,000. Stock leverage 4x. The current balance, orders and positions are in `data.json` and on the site.
 - Jelly's goal: $1,000,000 by 1 Jan 2028. Jelly's cap: 5% risk per trade.
 - **The plan changed on 22 Dec.** The breakout, TD9/MACD and pullback plans are retired. They had only been tested on stocks picked by hand, and failed on fair lists.
-- The current plan has three parts: buying sharp dips in strong US and UK stocks after broad sell-offs, holding Bitcoin and Ether while they rise, and holding gold while it rises. The full rules are on the site and in `data.json` under `rules`.
-- Tested as one account: 86% a year with a 42% worst drop for 2018-2026, 53% a year for 2003-2026 (coins from 2018). Nothing tested makes 10x in a year. $98K typically took 3.6 years to reach $1M in the 2018-2026 test.
-- India tested very well but the paper account doesn't support Indian stocks (NSE, BSE) at all, so it is out. South Korea, Taiwan, Thailand and South Africa can be traded and passed on 24 Dec: see "The improved version" in `RESEARCH.md`. **Not live until Jelly says yes**
+- **It was extended on 24 Dec** with four more countries and a trend basket, after both beat the old version in testing and Jelly said yes.
+- The current plan has four parts: buying sharp dips in strong stocks in six countries after broad sell-offs, holding Bitcoin and Ether while they rise, holding gold while it rises, and a basket of 16 trends in futures. The full rules are on the site and in `data.json` under `rules`.
+- Tested as one account: 140% a year with a 38% worst drop for 2018-2026, 81% a year for 2003-2026. With a random fifth of the trades missed: 124% a year with a 42% worst drop for 2018-2026. If it works half as well live: 55%. $98K typically took 2.4 years to reach $1M in the 2018-2026 test. It got there within a year on only 4 of 2,911 possible start days.
+- The paper account doesn't support Indian stocks (NSE, BSE).
 
 ## The plan in short
 
 Stock dips:
 
-1. Only place new orders in a market (US or UK) with at least 1.5x its normal number of dip setups.
-2. Setup: S&P 1500 or FTSE 350 member, close above SMA 200, ATR(14) 3-10% of price, RSI(2) under 30, up over six months, at least $10M (US) or 1M pounds (UK) traded a day.
-3. Take the 5 with the biggest six-month gain (at least +20%), both markets together.
-4. Buy limit 1 ATR below the last close, good till the end of the next trading day. Target 1 ATR above the entry, stop 3 ATR below it, both attached.
+1. Only place new orders in a market that has sold off, counted in dip setups against its normal number: at least 1.5x in the US, UK and South Africa, at least 4x in South Korea, Taiwan and Thailand.
+2. Setup: S&P 1500 or FTSE 350 member, or on the main board in Seoul, Taipei, Bangkok or Johannesburg. Close above SMA 200, ATR(14) 3-10% of price, RSI(2) under 30, up over six months. Daily turnover of at least $10M (US), 1M pounds (UK), $5M (South Korea, Taiwan), $3M (Thailand) or $1M (South Africa).
+3. Take the 5 with the biggest six-month gain (at least +20%), all markets together.
+4. Buy limit 1 ATR below the last close, good till the end of that market's next trading day. Target 1 ATR above the entry, stop 3 ATR below it, both attached.
 5. Sell at the next open if still held after 10 trading days.
-6. Risk 5% of the current account per order, max 8 orders and positions together. Halve the risk while the stock trades on their own are 25% below their best point (ignore coin and gold losses).
+6. Risk 5% of the current account per order, max 8 orders and positions together. Halve the risk while the stock trades on their own are 25% below their best point (ignore coin, gold and basket losses).
 
-Trends (judged on the price at the evening check, which is the closest match to the tested daily close; act straight away):
+Coins and gold (judged on the price at the evening check, which is the closest match to the tested daily close; act straight away):
 
 7. Bitcoin and Ether (BITSTAMP:BTCUSD, BITSTAMP:ETHUSD): while the price is above the 50-day average, hold 25% of the account in each. Stop 10% under the entry. The two coins are the biggest by value each January, not counting stablecoins.
 8. Gold: while TVC:GOLD is above its 200-day average, hold OANDA:XAUUSD worth 100% of the account. Stop 5% under the entry.
-9. Size a trend position when it is bought and do not top it up. After a stop, wait until an evening check has seen the price below the average, then buy once it is above again.
+9. Size a coin or gold position when it is bought and do not top it up. After a stop, wait until an evening check has seen the price below the average, then buy once it is above again.
+
+Trend basket (judged on completed daily closes, so usually yesterday's; the test did just as well a day late):
+
+10. 16 markets: S&P 500, Nasdaq, Nikkei, US 2, 10 and 30-year bonds, euro, yen, Australian dollar, Mexican peso, gold, copper, oil, natural gas, corn, soybeans. After the highest close in 200 days buy it, after the lowest sell it short, after a close back past the middle of that range get out.
+11. `scanBasket` gives the contract, the number and the stop. The stop sits two normal days beyond the exit level, as a safety net for missed evenings. Sizes make the whole basket move about 15% a year and are never changed while a position is open. The basket's gold position and the gold rule above are separate. Follow both, even when they disagree.
+12. Basket positions don't count towards the 8 stock places.
 
 **First review:** after 30 closed stock trades, about six months. The test won 79% of them. Until then the rules stay as they are.
 
@@ -41,45 +48,61 @@ A scheduled task runs this at 9:10pm UK every weekday, after the US close. Anyon
 
 - Work in Jelly's own Chrome, where TradingView is signed in, in a new tab. Paper Trading account **Claude** only: check the name in the panel before every order. If TradingView asks for a sign-in, stop and tell Jelly.
 - New stock orders are only for a market that traded today and has not opened again since. After a day with no trading (weekend, holiday) its orders are already in, so leave them alone.
-- Late start: once a market has opened again (UK 8:00, US 14:30, UK time) place no new stock orders there. Do the records and the trends as usual.
+- Late start: once a market has opened again (South Korea midnight, Taiwan 1:00, Thailand 3:00, South Africa 7:00, UK 8:00, US 14:30, in UK winter time) place no new stock orders there. Do the records, the coins, gold and the basket as usual.
 - Never cancel a working buy order just because it is a day old. Orders carry their own expiry.
 - Never click the red SELL and blue BUY boxes at the top left of the chart. They trade instantly, with no ticket. Place orders only from the order ticket (Trade button, top right).
 
-**1. Catch up.** Read Positions, Orders, Order history and Trade history. Compare them with the Trading Log and record every fill, exit and expired order, with the P&L the account shows. Check that every open position still has its stop and target (coins and gold: stop only).
+**1. Catch up.** Read Positions, Orders, Order history and Trade history. Compare them with the Trading Log and record every fill, exit and expired order, with the P&L the account shows. Check that every open position still has its stop and target (coins, gold and the basket: stop only).
 
 **2. Time limit.** Count trading days after the day a stock filled. If it is still open on the evening of the 10th, it has to go at the next open. TradingView says the paper account rejects market orders while a market is closed, so move the position's stop to 0.2% below the last price and its target to 0.2% above. One of them is hit soon after the open. Record it as a time-limit exit.
 
-**3. Rates.** Open the **Claude** layout with the pound: https://www.tradingview.com/chart/LtMiocVe/?symbol=FX_IDC%3AGBPUSD and note GBPUSD. Do this before the scan, because opening another symbol reloads the page and clears the results.
-
-**4. Scan.**
+**3. Load the tool.** Open the **Claude** layout in a new tab: https://www.tradingview.com/chart/LtMiocVe/
 
 - The "Claude dip scanner" sits at the bottom of the chart and its log pane opens on the right. If the pane is missing: More on the scanner's legend, then Pine logs. Double-click the legend to open its settings and leave them open.
-- Pass the whole of `tools/scan.js` to the browser's JavaScript tool as text. Loading it from GitHub inside the page does not work. Keep each call under 40 seconds.
-- `await scanLists()` should give about 1,500 US and 350 UK companies. Start `scanRun('US')` without waiting for it and read `scanShow('US')` until `done` is true (about a minute). Then the same for `'GB'` (about 40 seconds). `scanShow` gives the setups, the normal number, `breadth` (the ratio) and the day scanned, which should be today.
-- If the log pane stays empty, the tab is probably in the background: bring it to the front.
+- Load `tools/scan.js` by running this in the browser's JavaScript tool. Changing the symbol through the API below keeps it loaded, reloading the page or opening another chart address loses it.
 
-**5. Trends.** `scanTrends()` gives Bitcoin, Ether and gold as ON or off.
+```js
+const t = await (await fetch('https://raw.githubusercontent.com/JellyJrl/trading-tracker/main/tools/scan.js', { cache: 'no-store' })).text(); await new Promise((ok, no) => { const s = document.createElement('script'); s.src = URL.createObjectURL(new Blob([t], { type: 'text/javascript' })); s.onload = ok; s.onerror = () => no(new Error('could not load')); document.head.append(s); }); typeof scanLists
+```
+
+- Keep every call under 40 seconds. If the fetch is blocked, pass the whole file to the JavaScript tool as text instead.
+
+**4. Scan the stocks.**
+
+- `await scanLists()` should give about 1,500 US, 350 UK, 270 Korean, 400 Taiwanese, 100 Thai and 90 South African companies, and the exchange rates.
+- Start all six without waiting for them: `(async () => { for (const m of ['US', 'GB', 'KR', 'TW', 'TH', 'ZA']) await scanRun(m); })(); 'started'`. Then poll `Object.keys(scanRes).map(m => [m, scanShow(m)])` until `ZA` is done, about five minutes. If the log pane stays empty, the tab is probably in the background: bring it to the front.
+- `scanShow` gives the setups, the normal number, `breadth` (the ratio), the decision and the day scanned. The day should be today. A market that was shut today shows an older day: place no new orders there.
+
+**5. Coins and gold.** `scanTrends()` gives Bitcoin, Ether and gold as ON or off.
 
 - ON and not held: buy at market with a stop attached. Coins: 25% of the account's equity each, stop 10% below. Gold (OANDA:XAUUSD): 100% of equity, stop 5% below.
 - Off and held: close the position.
 - Coins trade all the time. Gold is shut on some holidays: if an order is refused, do it at the next check.
 - If the last trade in it was stopped out, only buy again if an evening check since then has shown it off.
 
-**6. Stock orders.** `scanOrders(equity, GBPUSD)` prints up to 5 tickets, only for markets at 1.5x or more. Most evenings it prints nothing.
+**6a. Stock orders.** `scanOrders(equity)` (the equity shown in the Paper Trading panel) prints up to 5 tickets, only for markets that sold off enough. Most evenings it prints nothing.
 
-- Free places = 8 minus open stock positions and working stock buy orders. Skip stocks already held or ordered. `scanOrders(equity, GBPUSD, undefined, 1.5, 0.05, 12)` lists more to choose from.
-- All stock positions and orders together must stay under 4x the account's equity.
-- Brake: if the stock trades since 22 Dec 2026 are 25% below their best running total, use a risk of 0.025 instead of 0.05.
-- On the order ticket (Trade button): Limit tab, price, shares, Take profit price on, Stop loss price on, Time in force GTD with the date of that market's next trading day and a time five minutes after its close (US 21:05, UK 16:35), "Fill order outside RTH" off. UK prices are in pence. Read the ticket back before pressing Buy.
+- Free places = 8 minus open stock positions and working stock buy orders (the basket doesn't count). Skip stocks already held or ordered. `scanOrders(equity, { max: 12 })` lists more to choose from.
+- All stock positions and orders together must stay under 4x the account's equity, and the account's available margin must cover them. If it doesn't, place fewer orders, best ones first.
+- Brake: if the stock trades since 22 Dec 2026 are 25% below their best running total, use `scanOrders(equity, { risk: 0.025 })`.
+- On the order ticket (Trade button): Limit tab, price, shares, Take profit price on, Stop loss price on, Time in force GTD with the date and time the tool prints, "Fill order outside RTH" off. The tool's time is five minutes after the close in the US and UK, and half an hour after it where prices are delayed. It knows weekends but not holidays: if that market is shut on the printed day, use its next trading day. UK prices are in pence, South African ones in cents. Read the ticket back before pressing Buy.
 - One order at a time. Afterwards read the Orders tab and compare every line with the ticket.
+
+**6b. Trend basket.** `await scanFutures()` fetches the prices (30 of 30 symbols). `scanBasket(equity)` lists the 16 markets. Then give it the open basket positions, minus for shorts, for example `scanDo({ ZTH2027: -1, MTNH2027: -4 })`. It answers "basket: nothing to do" or what to open, close or roll. Most evenings it is nothing.
+
+- OPEN: load the contract it names (`TradingViewApi.activeChart().setSymbol('CBOT:ZTH2027')`), open the ticket, choose Sell or Buy, then the **Market** tab (the ticket jumps back to Limit with every new symbol), the number of units, and Stop loss price on. No target. Bond prices are typed like 102'25'2, which is how the tool prints them. Read the ticket back before pressing the button.
+- CLOSE: the cross on that row of the Positions tab. Check afterwards that its stop order is gone too.
+- ROLL: close the old contract and open the same number in the new one, with the stop the tool prints. Log it as one closed and one new trade. The Positions tab shows an expiration date: anything within 7 days of it has to be rolled even if the tool doesn't say so.
+- If that market is shut (corn and soybeans stop at 7:20pm UK, and there are holidays): to close, put the position's stop and target 0.2% either side of the last price, one of them is hit soon after the open. To open, place a limit order 0.3% through the last price (lower for a sale, higher for a purchase), good till the end of the next trading day, with the same stop.
+- Every basket position must have its stop. Never change a size.
 
 **7. Record.** The Trading Log and `data.json` must say the same.
 
-- Trading Log (Claude Sheets: https://claude.ai/artifact/VrVksnKNXDt2U5pVotfw4a). Trades tab: one row per order, added under the last one, with the currency (p or $) and prices in that currency. Sessions tab: one row per evening, added under the last one, with the counts, the trend gaps from `scanTrends()`, the decision and a short note. If today already has a row, update it.
-- `data.json`: `updated`, `account.balance` (the balance shown in the panel), `market_check` and `trades`. A trade has `placed, symbol, status, status_date, entry, stop, target, shares, risk, fill, exit, pnl, notes, lesson, setup`, plus `expires` for orders and `"ccy": "USD"` for anything priced in dollars (leave it out for UK pence). Status is Working, Filled, Closed - win, Closed - loss or Cancelled (also used for expired). Setup is Sell-off dip, Coins or Gold. Empty values are `null`.
+- Trading Log (Claude Sheets: https://claude.ai/artifact/VrVksnKNXDt2U5pVotfw4a). Trades tab: one row per order, added under the last one, with the currency (p, $, KRW, TWD, THB, ZAc, or pts for futures) and prices in that currency. For shorts write the size as a minus number. Leave Take profit and R:R empty for the basket. Sessions tab: one row per evening, added under the last one, with the US and UK counts, the gaps from `scanTrends()`, the decision, a short note, then the ratios of the four other countries and the number of basket positions. If today already has a row, update it.
+- `data.json`: `updated`, `account.balance` (the balance shown in the panel), `market_check` (six rows: US (S&P 1500), UK (FTSE 350), South Korea, Taiwan, Thailand, South Africa, each with setups, normal, ratio and decision, then the three trends) and `trades`. A trade has `placed, symbol, status, status_date, entry, stop, target, shares, risk, fill, exit, pnl, notes, lesson, setup`, plus `expires` for orders, `"side": "short"` for shorts, and `ccy`: `"USD"` for anything priced in dollars, `"pts"` for futures and index CFDs, `"KRW"`, `"TWD"`, `"THB"` or `"ZAc"` for the other countries (leave it out for UK pence). `risk` and `pnl` are always in dollars. Status is Working, Filled, Closed - win, Closed - loss or Cancelled (also used for expired). Setup is Sell-off dip, Coins, Gold or Trend basket. Empty values are `null`.
 - Check `data.json` still parses, commit as JellyJrl (JellyJrl@users.noreply.github.com) and push to `main`. If a push stalls, add `-c push.negotiate=true`. The site updates about a minute later.
 
-**8. Tidy up.** Press Cancel in the scanner settings, save the Claude layout, close the tab.
+**8. Tidy up.** Close the order ticket, press Cancel in the scanner settings, set the chart back to BITSTAMP:BTCUSD, check the scanner is still on it, save the Claude layout, close the tab.
 
 **9. Tell Jelly** in a few plain sentences: what filled or closed and for how much, what was ordered (symbol, entry, target, stop), the balance, and anything Jelly needs to do.
 
@@ -101,7 +124,8 @@ Rule: never judge a strategy on hand-picked stocks. Use index members as they st
 - `backtest/daytrade_scan.pine`, `daytrade_test.pine`: Ross Cameron's day trading rules on small stocks, one-minute candles with pre-market. The stock list is `backtest/data/smallcaps_2026.json`, built from dated lists so stocks that have since disappeared are included.
 - `backtest/orb_test.pine`: the published opening breakout day trade on the busiest stocks (`backtest/data/busy_2026.json`).
 - `backtest/account_sim.js`: the whole plan as one account. Run it in a TradingView tab: `await simLoad(); simPlan()`. The exported data sits in that browser (IndexedDB `claude_tests`), so on another computer the exports have to be run again.
-- `backtest/claude_dip_scanner.pine`: the live scanner, saved in Jelly's TradingView as "Claude dip scanner".
+- `backtest/claude_dip_scanner.pine`: the live scanner, saved in Jelly's TradingView as "Claude dip scanner". With country FUT it hands over futures prices for the basket.
+- `backtest/dips_any.pine`, `daily_export.pine`: the dips on any list of stocks, and daily prices of anything. See `RESEARCH.md`.
 - Everything else in `backtest/` tested hand-picked stocks and is kept only as a record.
 
 Practical notes: Pine allows about 40 data requests per script, so symbols go through in batches of 36. The chart plan allows 5 indicators, so take the scanner off before adding a test script. The layout saves itself now and then, so reloading may not bring the scanner back: when finished, delete the test script, add "Claude dip scanner" again from Indicators > My scripts and save the layout. An error inside a script shows up as silence in the log pane: check the study's legend for "Runtime error". A very tight stop tested on 5- or 15-minute candles looks far better than it is, so replay a sample on one-minute candles before believing it. Pine logs disappear about a second after they are drawn, so record them with a MutationObserver. The Pine editor re-indents typed code, so paste it.
