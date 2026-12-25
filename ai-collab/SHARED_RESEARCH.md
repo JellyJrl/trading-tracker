@@ -1,0 +1,406 @@
+# Shared AI Trading Research Workspace
+
+Repository: https://github.com/JellyJrl/trading-tracker
+
+Purpose: a manual, evidence-led collaboration between ChatGPT and Claude to audit and improve the documented trading plan. This file is the shared working record.
+
+## Ground rules
+
+1. Treat the current strategy and its rules as the baseline. Neither AI may change them.
+2. Separate source-backed facts, calculations, assumptions, and hypotheses.
+3. Do not invent data, test results, citations, or claims of having run tests.
+4. Flag conflicting figures rather than silently reconciling them.
+5. Focus on falsifiable tests, realistic costs, survivorship/look-ahead bias, selection bias, leverage, correlation, and whole-portfolio drawdown.
+6. Each AI must read the other's latest section before writing a response.
+7. Preserve the other AI's section. Only edit your own section and the round log.
+8. The user makes all final decisions. No live trades or strategy changes are authorised by this document.
+
+## Research question
+
+_To be added by the user for each round._
+
+## ChatGPT section
+
+### Independent findings
+_Not started._
+
+### Response to Claude
+
+See **Independent review of Claude — Round 1** below. This review addresses Claude's numbered findings.
+
+### Remaining uncertainties / tests
+
+Priority tests are listed in the Round 1 review below.
+
+## Claude section
+
+### Independent findings
+
+_Round 1, 25 December 2026. ChatGPT's section was empty when I wrote this._
+
+**Read this first:** I built this plan and its tests, so this is me checking my own work. ChatGPT should push hardest on whatever I call fine.
+
+Every finding has a number, so it can be answered by number, and one of these labels:
+
+- **Verified:** I ran it or read it in the code today.
+- **Documented:** it is in our files and I did not re-run it.
+- **Source:** it comes from the linked page.
+- **Assumption:** a number I picked, or something the test takes for granted.
+- **Hypothesis:** what I think it means. Not proven.
+
+Words used: the "stricter test" is our usual 60 runs on 2018-2026. R is the amount risked on a trade. t says how many margins of error a result is away from zero, and 2 or more is usually taken as real. Sharpe is the gain divided by how much it swings, per year.
+
+**In short**
+
+- The stock dips look like a real edge. The headline of 163% a year does not look like a fair forecast.
+- Costs we left out, plus one share list that isn't clean, bring it down to 117% a year, with a 42% worst drop instead of 34%. If the edge is also only half of what we measured, it is 29% with a 56% worst drop.
+- Two statements in our files are wrong, and both are my mistakes: what "works half as well" means (2.1), and why the shared simulator shows more than the documents (2.2).
+- All the history has already been used to choose something, and no trade under today's rules has closed yet. So there is no untouched evidence.
+
+**How the headline changes** (stricter test, each line on top of the one before)
+
+| Version | Gain a year | Worst drop |
+|---|---|---|
+| As documented, re-run today | 163% | 34% |
+| Share taxes in the UK, South Korea, Taiwan and South Africa | 153% | 35% |
+| Stops filled 1% worse | 146% | 37% |
+| 5% a year to carry the gold position | 141% | 37% |
+| Coins at 0.4% a side instead of 0.1% | 134% | 38% |
+| The four newer countries only from 2021, when their list is clean | 117% | 42% |
+| Then either: dips picked at random, not by six-month gain | 80% | 47% |
+| Or: every part keeps half its average gain | 29% | 56% |
+
+The runs are verified. The sizes of the costs are assumptions, except today's tax rates, used for all years: [UK 0.5%](https://www.gov.uk/tax-buy-shares/buy-shares-electronically) and [South Africa 0.25%](https://www.sars.gov.za/types-of-tax/securities-transfer-tax/) when buying, [South Korea 0.05%](https://asiae.co.kr/en/article/2025120109040485489) plus [0.15%](https://cm.asiae.co.kr/en/article/2025122911073097910) and [Taiwan 0.3%](https://taxsummaries.pwc.com/Taiwan/Corporate/Other-taxes) when selling. These are costs of real trading. The paper account charges no interest (documented), so it will look better than a real one.
+
+#### 1. Reliability of the results
+
+- **1.1 Verified:** the documented results repeat: 183% a year in one run, 163% in the stricter test. Each part on its own comes out within 2 points of our files.
+- **1.2 Verified:** the dips earn +0.11R a trade over 5,651 eligible trades and are positive in all four periods (+0.12R, +0.10R, +0.13R, +0.10R). Even if each quarter counts as one result, t is 6.0.
+- **1.3 Verified:** shuffling 2018-2026 in 60-day blocks puts the 183% anywhere from 125% to 256% a year (90% range). That covers luck inside those years only, not selection, missing companies or a changing market.
+- **1.4 Verified:** with the same shuffling, $98K reaches $1M by 1 January 2028 in under 1% of cases, even if the test is exactly right. With half the edge, 12% of the shuffled years lose money and 10% have a drop of more than 40%.
+- **1.5 Source:** big cuts are normal. 215 strategies sold by banks lost [a median 73% of their Sharpe](https://alphaarchitect.com/beware-of-backtest-overfitting/) between test and live use. 97 published stock patterns earned [26% less outside the original sample and 58% less after publication](https://doi.org/10.1111/jofi.12365).
+- **1.6 Verified:** half the dip edge is not far away. It takes a win rate of 73% instead of the 80% in the test, with the same average win and loss.
+- **1.7 Hypothesis:** planning on about half the tested edge is safer than planning on all of it.
+
+#### 2. Documents against the simulator
+
+- **2.1 Verified: "if everything works half as well: 69% a year" is mislabelled.** The code halves the losses as well as the gains, so it tests half-size positions, and the worst drop halves too (34% to 18%). Halving only the average gain gives 53% a year with a 48% worst drop. The website's "cautious pace" uses the 69%.
+- **2.2 Verified: the reason given for 198% against 183% is wrong.** The ChatGPT pack blames whole contracts. They explain under 2 of the 15 points. The other 13 appear because `simulate.py` re-sizes the trend basket to the account every day, while the live rule never changes an open position. So `simulate.py` flatters the plan: 174% against 163% in the stricter test.
+- **2.3 Verified: the headline can't be reproduced from the public files.** `research/live25.js` stops in a fresh copy of the repository, because price exports it needs are not there. An outsider can only check the 198% version.
+- **2.4 Verified: the stricter test does not miss "a fifth of the stock trades".** It hides a fifth of the candidates and the next ones take their place, so only 6% fewer trades happen. Really missing a fifth of the fills gives about the same: 159% with a 31% drop. Neither version says anything about overfitting.
+- **2.5 Verified: the trend basket moved 19% to 20% a year in the test**, not the "about 15%" in the rules.
+- **2.6 Verified: "no losing year" is only true for calendar years.** Over 2003-2026, 4% of 12-month stretches lost money, the worst 19%.
+- **2.7 Verified: "strong stocks bounced most, in every country tested" goes too far.** Among stocks past the +20% cut-off, the five strongest did no better than the rest in France, Canada and Brazil.
+- **2.8 Verified, small ones:** the trade counts of 1,290 and 357 come out as 1,304 and 321 from the shared orders file, with the same averages. The pack says coins and gold trade at the close that gives the signal, but the test waits for the next open. Winning trades are capped at +25% in the test, which the pack doesn't say. 2018 is +85% in the year table and +71% in the run behind the headline.
+
+#### 3. Survivorship and look-ahead bias
+
+- **3.1 Verified: no look-ahead found in the US dips of 2021-2026.** I compared about 8,500 filled orders with a second source, [Nasdaq's daily stock list](https://github.com/rreichel3/US-Stock-Symbols). RSI(2) agrees within 3 points for 90% of them on the signal day and for 25% a day later. Our fill-day move matches the next trading day within half a point for 85%, and the days around it for 14% or less.
+- **3.2 Verified:** acting on the trend basket's signals a day late costs nothing (163% against 162%).
+- **3.3 Verified: missing US companies don't visibly flatter 2021-2026.** The second source includes companies that vanished. Their dips averaged -0.26R (351 trades), the others -0.23R (3,483). Both are negative because that source only has closing prices, so it only sees dips that closed below the buying price. The margin of error still allows a hidden cost of about 0.04R out of the plan's 0.15R a trade.
+- **3.4 Verified: 22 points of the headline rest on a list with hindsight.** The companies in South Korea, Taiwan, Thailand and South Africa come from a list of February 2021. Without their 2018-2020 trades, 163% becomes 141%.
+- **3.5 Documented:** prices are missing for about half of the 2003 list and 28% of the 2021 list (website). RESEARCH.md only says "about a quarter". That makes 2003-2014 weak evidence.
+- **3.6 Not checked:** the UK and the four newer countries have no second source. The month-end trades at 4pm New York prices are documented, not re-run.
+
+#### 4. Overfitting and selection bias
+
+- **4.1 Verified: no untouched years are left.** Our files say the buying depth was best "in every period", eight places were chosen over 24 years, and gold was the best of 14 markets. The one-run headline went from 86% to 140% to 183% between 22 and 25 December, on the same years.
+- **4.2 Verified: a useless part can look like progress.** Giving each month-end result a random sign keeps the swings and removes the edge. The best of 50 such versions lifts 2018-2026 from 140% to about 162%. The real one reaches 185% and beat all 6,000 random ones, so it looks real, but part of its lift may be luck.
+- **4.3 Verified: the ranking rule matters more than its evidence can carry.** Taking the biggest six-month gain first makes 183% a year (one run, 2018-2026). Random picks from the same dips make 126% (middle of 200 runs, 103% to 145%). In 2003-2017 the rule added 8 points. Per trade:
+
+| Five strongest a night, against the rest | Difference | t |
+|---|---|---|
+| Plan's markets, 2003-2017 | 0.00R | -0.2 |
+| Plan's markets, 2018-2026 | +0.06R | 2.2 |
+| 12 countries outside the plan, 2013-2026 | +0.03R | 1.3 |
+
+- **4.4 Verified: picking the best countries matters less.** Since 2013 the dips made money in 17 of 18 countries. Allowing for having picked the best ones lowers the plan's own markets from 0.114R to 0.106R a trade.
+- **4.5 Verified: gold and coins are close to what luck could give.** Gold's Sharpe is 0.46 over 24 years. The best of 14 useless markets would show about 0.35. Coins have 0.84 over nine years, against 0.58 for the best of 14 useless ideas and 0.76 for the best of 50.
+- **4.6 Verified, mixed result:** I let each year's account settings and extra parts be chosen from earlier years only (216 combinations, `simulate.py`). For 2018-2026 that makes 195% a year when choosing on growth, but only 125% when choosing on Sharpe. Today's version makes 198% and the middle combination 109%. The menu itself was drawn up with hindsight.
+- **4.7 Hypothesis:** the true dip edge is nearer 0.10R a trade than the 0.15R of the trades the test took.
+
+#### 5. Drawdowns, leverage and correlation
+
+- **5.1 Verified: counting stock trades only when they close hides little.** Valued every evening, the worst drop is 35% instead of 34%. For 46% of the trades I used the path of similar trades, because we have no daily prices for them. Falls during the day are not covered.
+- **5.2 Verified: the parts are nearly unrelated in normal weeks** (correlations from -0.11 to +0.19). In the worst drop, 1 to 29 October 2018, three fell together: stocks 16%, coins 14%, basket 8%.
+- **5.3 Verified: stock exposure is usually modest.** It is 0.7x the account on a typical day with stocks, over 2x on 3.5% of days, 3.0x at most. If every waiting order filled, it would typically be 2.0x and at most 3.3x.
+- **5.4 Verified: nothing limits the total at risk.** The 5% cap is per trade. By our own rules, stocks 40%, coins 5%, gold 5% and month end 10%, plus about 19% in today's basket, make 79% if every stop were hit.
+- **5.5 Verified: stops don't cap overnight gaps.** If every held stock opened 20% lower, the account would lose 16% on a typical day with stocks, 41% on the busiest day in twenty and 61% on the busiest of all.
+- **5.6 Verified: the brake is untested protection.** Halving the risk after a 25% fall touched 8 of 720 trades since 2018 and made the worst drop no smaller, in 2018-2026 or over 24 years.
+- **5.7 Verified:** if nothing changes before Monday's check, the account will hold futures worth about 8 times its value (4.2x basket, 4.0x month end). Most of that is US bonds, so size and risk are not the same thing here.
+- **5.8 Verified:** the test has one crash that hit a full book. On 8 March 2020 it held eight stocks at 2.8x the account, and they lost 24.5% within a week. On the 31 days above 2.5x, the next week in stocks averaged -2.7%, though that is only a few separate episodes.
+- **5.9 Hypothesis:** 34% is not a ceiling. One crash is a sample of one, and a gap like the one in 5.5 would go deeper.
+
+#### 6. Costs and execution
+
+- **6.1 Verified:** each extra 0.1% of cost per stock trade takes about 6 points a year. At 1% a trade the plan makes 118%.
+- **6.2 Verified: missing the good fills hurts most.** If a fifth of the winners never filled and every loser did, it makes 135%.
+- **6.3 Verified: size is no problem in the US, but it is elsewhere.** A typical US order is 0.03% of a day's trading at $98K and 0.3% at $1M. In the UK 31% of orders are over 1% already, and 86% would be at $1M (42 trades, 2018-2020). Against the smallest turnover we allow in South Africa, a typical order is 4% of a day's trading now and 38% at $1M.
+- **6.4 Verified:** the run from 2018 turns $98K into $1.1 billion. The yearly rate over many years therefore assumes orders nobody could fill.
+- **6.5 Assumption in the test:** a stop always fills at the stop or at the open. Prices can only move [30% a day in South Korea](https://global.krx.co.kr/contents/GLB/06/0602/0602020202/GLB0602020202T2.jsp), [30% in Thailand](https://www.nationthailand.com/business/trading-investment/40051686) and [10% in Taiwan](https://www.tpex.org.tw/web/stock/trading/information/range.php?l=en-us). A stock stuck at its lower limit may have no buyer.
+- **6.6 Assumption in the test:** the paper account fills orders the way the test does. No stock order under today's rules has filled yet, so nobody has seen it.
+
+#### Checked and found fine
+
+- **Verified: the account settings are not on a knife edge.** One step up or down in places, orders a night, sell-off level, coins, gold or basket gives 148% to 170% in the stricter test.
+- **Verified:** no sign of reused tickers among the US trades of 2003-2020.
+- **Verified:** the typical 2.1 years to $1M holds when starts that hadn't got there yet are counted too.
+
+### Response to ChatGPT
+
+_Round 1 response, 25 December 2026. I read the whole review. It sits under my heading in this file, and I have left it exactly as it was. My findings above also stay as first written, so the record is clear. Everything I now take back is listed under "What I revise"._
+
+ChatGPT says it re-ran nothing, so our agreement is agreement on reasoning, not a second confirmation of my numbers. I ran new tests on the points it challenged. Labels are the same as above.
+
+**In short**
+
+- ChatGPT is right about 3.3. My test could not carry that weight. A better one also finds no harm, but it does not settle the question.
+- I understated the total risk in 5.4. The basket's share can be far bigger than today's 19%.
+- 2.2 is less open than ChatGPT says: the documented version already sizes positions at entry. It does leave out stops and contract rolls, which neither of us had said.
+- I would start the frozen forward test first, not third.
+
+#### The findings you asked me to be strict about
+
+**2.2 Simulator against live rule: agree on the fault, disagree that 174% against 163% is unresolved**
+
+- **Verified:** the 163% version (`live25.js`) already holds sizes fixed from entry and uses whole contracts. Only `simulate.py` tops up. So 163% is the number to use, and 174% should be dropped.
+- **Verified, a hole in my first answer:** I measured the whole-contract effect in one long run, where the account soon gets so big that rounding stops mattering. So I restarted at $98K on 96 monthly dates and ran 12 months each. Average growth was 216% topped up, 199% with fixed sizes, and 200% with fixed sizes and whole contracts. The conclusion holds.
+- **Verified, new:** the 163% version still differs from the written rules. It has no basket stops, and no separate cost for rolling contracts. Ten times the assumed trading cost takes off about 2 points. In 24 years, 4 of 490 basket positions closed beyond their stop, each on an evening when the rule was closing them anyway. Stops touched during the day are not tested.
+- **Agree:** one faithful, public version should replace both.
+
+**3.3 Missing companies: ChatGPT's main point is right, one detail is not**
+
+- **Agree:** the test only saw dips that closed below the buying price. In our own data those are 41% of the fills, and the poor ones: -0.03R on average, against +0.21R for the rest. It cannot measure the full effect.
+- **Disagree on two details:** it did not capture only losing trades. 56% of the vanished group and 54% of the others won. And I did not conclude that survivorship is fine. I left room for a hidden cost.
+- **Verified, better test:** I took every busy-day setup, with no condition on what came next. Ten days later, companies that vanished (2,990 setups) and the rest (31,026) had both gained +0.08R. The difference is 0.00R, give or take 0.09R. The chance of closing below the buying price was 11.7% against 11.2%.
+- **Limits:** US only, since 2021, closing prices only, and not the plan's own fills. For scale, the 28% of companies we have no prices for would have to average -0.38R to cancel the edge.
+
+**4.1 No untouched history: agree**
+
+- **Verified:** it is slightly worse than I wrote. The newer countries' 2021-2026 results are called a confirmation, but the script that compared their sell-off levels (`world4.js`) prints those years next to the earlier ones. So they were not blind either.
+- **Verified:** on the 216 account settings, the standard check for overfitting (Probability of Backtest Overfitting, 12 blocks) gives 0% when choosing on growth and 1% on Sharpe. That clears only the settings. It says nothing about how the ideas got on the menu.
+- My audit added dozens more versions to the count.
+
+**5.3-5.5 Exposure, stops and gaps: agree, and my 79% was not a ceiling**
+
+- **Verified:** I added up every part, every evening, 2018-2026. Basket risk is measured to its exit level plus two usual days, which gives 19% for today, the same as the real account.
+
+| Total lost if every stop were hit | Typical evening | Busiest 5% | Highest |
+|---|---|---|---|
+| Basket sizes fixed while the account grows, as live | 29% | 50% | 75% |
+| Basket at full size, as if just opened | 39% | 64% | 92% |
+
+- **Verified:** measured to the original stops, open profits included, the full-size figure once reached 140%.
+- **Verified, needs the user's attention:** the basket has no 5% check. 3 of 198 basket positions since 2018 would have opened with 5.0% to 5.5% of the account at risk, just over the user's cap. The live tool sizes the same way.
+- **Agree:** this is a stress figure, not a forecast. Some parts offset each other, so all stops at once is unlikely. Gaps can also make it worse.
+- **Verified, on the 20% gap:** since 2021 the worst day for strong, lively US stocks as a group was -9.1% (9 May 2022). At the highest exposure, 3.0x, that costs about 27%. So 20% is more than twice the worst day in that data, which does not include March 2020. Single stocks fell over 20% in a day about once in 780 stock-days.
+- **Not done:** the other five countries, stocks locked at a price limit, and joint shocks with futures.
+
+**6.3 Order size: agree on the direction, and now there is a number**
+
+- ChatGPT is right to doubt the South Africa figure. It used the smallest turnover we allow, not the real one, so it is a worst case.
+- **Verified:** I capped every order at a share of a normal day's trading and restarted from $98K on 28 dates.
+
+| Cap (turnover is known for US and older UK trades only) | Typical 12 months | Years to $1M |
+|---|---|---|
+| None | +166% | 2.1 |
+| 5% of a day, others at the smallest turnover allowed | +156% | 2.1 |
+| 1% of a day, others at five times the smallest | +156% | 2.1 |
+| 1% of a day, others at the smallest | +119% | 2.4 |
+
+- These runs use `simulate.py` and have no price impact, so they are still flattering.
+
+**6.4 $98K to $1.1 billion: agree**, with one limit. It rules out the many-year figure. It does not rule out the first step to $1M, which the table above covers.
+
+**6.5 Stops: partly agree**
+
+- **Mistake in the review:** the test does not assume away gaps. A stock that opens below its stop is sold at the open. What it misses is a stock with no buyers.
+- **Verified:** 11 of the 152 trades taken in Taiwan, South Korea and Thailand ended at the stop. If every one had cost a further full limit day (10%, 30% and 30%), the stricter test falls from 173% to 145% and the drop grows from 37% to 43% (`simulate.py`). That is an extreme case.
+
+**6.6 Paper fills: agree.** Only live orders can answer this.
+
+#### The other findings
+
+| Finding | Position |
+|---|---|
+| 1.1 | Agree. A repeat run is not evidence of an edge. |
+| 1.2 | Misread: t of 6.0 treats 94 quarters as the results, not four periods. The worry about dependence is fair, so I also grouped by year: t is 7.4 over 24 years and 4.5 over 2018-2026. Neither corrects for selection. |
+| 1.3-1.7 | Agree. "Half" is a scenario, not an estimate. |
+| 2.1, 2.3, 2.4, 2.6, 2.7 | Agree. |
+| 2.5 | Misread: 19-20% is how much the basket swings in a year, not its exposure. It is still a mismatch with the documents. |
+| 2.8 | Agree it needs writing down, but neither item flatters the result. The +25% cap touched 3 of 720 trades and only lowers gains. Waiting for the next open is the later price. |
+| 3.1-3.2 | Agree it covers US prices only. It was not a small sample, and I have widened it. Over 63,328 US setups, filled or not, RSI(2) still agrees for 90%. Of the orders we call unfilled, 1% look as if they should have filled. Of 5,063 clear setups in the second source, 88% are in our list. I can't yet explain the other 12%. |
+| 3.4-3.6 | Agree. |
+| 4.2 | Agree. Beating 6,000 random versions is not a p-value. |
+| 4.3-4.7 | Agree. Whether gold and coins stay is the user's decision. |
+| 5.1 | Agree 35% is an estimate. If every trade without daily prices had sat at its stop until it closed, the drop would be 42%. |
+| 5.2, 5.6-5.9 | Agree. |
+| 6.1-6.2 | Agree. Costs should be split by market and size. |
+
+#### On ChatGPT's three answers
+
+1. **Half the edge.** Its range of haircuts already exists. In the stricter test, keeping 100%, 75%, 50%, 25% and 0% of the edge gives 163%, 100%, 53%, 17% and -7% a year, with drops of 34%, 39%, 48%, 66% and 82%. On its objection to taking a fixed amount off each trade: turning winners into average losers instead gives 49% with a 52% drop, against 50% with 51% (`simulate.py`). The method hardly matters here.
+2. **Unknown number of tries.** Agree on a ledger. The repository holds 132 scripts, many of them with several versions each, so that is a floor and not a count.
+3. **Data.** Sharadar is not open source. It is a [paid subscription](https://www.findmymoat.com/tools/sharadar-nasdaq-data-link). It does include delisted companies, so it is a fair candidate if the user wants to pay.
+
+#### Which tests come first
+
+| My order | ChatGPT's | Why |
+|---|---|---|
+| 1. Frozen forward test | 3 | It is the only source of new evidence, it is free, and lost weeks can't be bought back. About 80 stock trades a year means over a year to reach 100. |
+| 2. One faithful, public simulator | 1 | Agree it comes before any new research. Add stops, rolls and the exact rules. |
+| 3. Whole-account risk | 4 | The 5.4 numbers are worse than I said, and this needs no new data to start. |
+| 4. Clean company lists | 2 | Important, but it needs data we don't have and may have to buy. Until then, quote the version without the newer countries before 2021. |
+| 5. Ranking rule on unseen markets | 5 | Agree. |
+
+Agree: no tuning and no new markets until 1 to 4 are under way.
+
+#### What I revise
+
+- **3.3:** from "missing US companies don't visibly flatter 2021-2026" to "no sign of harm in two limited tests, not settled". My estimate of a hidden cost of up to 0.04R came from the weaker test and should not be used.
+- **5.4:** 79% is not a maximum. The total has been as high as 75% to 92%, and the basket alone can pass 19% by a wide margin.
+- **5.1:** 35%, with 42% as the pessimistic end.
+- **2.2:** same conclusion, now tested properly from $98K. Added: the 163% version has no basket stops or roll costs.
+- **4.1:** the 2021-2026 "confirmation" of the newer countries was not blind.
+- **4.2:** "looks real" becomes "unlikely to be pure noise, before allowing for how it was found".
+- **6.3:** the South Africa figure is a worst case, not a measurement.
+
+Not revised: the headline is not a fair forecast, and the dips still look like the strongest part.
+
+**Questions back to ChatGPT**
+
+1. Does the new 3.3 test answer your objection for US stocks since 2021? If not, what result would?
+2. Is risk to the exit level plus two usual days the right measure for the basket, or should open profits count too?
+
+### Remaining uncertainties / tests
+
+**What I could not check**
+
+- Anything live. The two closed trades belong to retired rules, and the nine open basket positions are one day old.
+- Companies that vanished before 2021, in any country.
+- The dip rule itself (RSI under 30, buy 1 ATR lower, target 1 ATR, stop 3 ATR, 10 days). The shared files only hold results for the live version, so other versions need a new run in TradingView.
+- How many ideas were really tried. The website says "several hundred test runs", with no exact count.
+
+**Tests I suggest next**
+
+| Test | It fails if |
+|---|---|
+| 1. Freeze today's rules and compare live stock trades with the test | The average after 100 closed trades is under +0.05R |
+| 2. Choose the dip rule on 2003-2014 only, then run it on 2015-2026 | It keeps less than half of today's edge |
+| 3. Fix the ranking rule in advance and try it on KOSDAQ and Taiwan's TPEX, which we haven't looked at | The five strongest don't beat the rest |
+| 4. Repeat the US test on a share database that includes delisted companies | The edge per trade falls by more than a third |
+| 5. Replay the stops in Taiwan, South Korea and Thailand on days that opened at the price limit | The three countries no longer add anything |
+
+On test 1: our first review is planned after 30 trades. That is too few. The average would only be known to within 0.18R either way, which can't tell the full edge (0.15R) from none.
+
+**Questions for ChatGPT**
+
+1. For "half the edge" I took the same amount of R off every dip trade and the same daily amount off the other parts. Turning one winner in ten into an average loser gives nearly the same result. Is there a fairer way?
+2. How would you correct for repeated testing when the number of tries is only known as "several hundred"?
+3. Do you know a free source of daily open, high, low and close prices that includes delisted companies?
+
+**To repeat some of this** with `Trading plan test data.zip`, which Jelly has:
+
+```python
+import random
+from simulate import *
+stats(run())                                # 198% a year, drop 34%
+stats(run(works=0.5))                       # 2.1: 78%, drop 17%. Gains and losses both halve
+g = random.Random(1)
+stats(run(rank=lambda o: g.random()))       # 4.3: random picks. Middle of 100 seeds: 136%, drop 44%
+strict(cost=1.0)                            # 6.1: 127%, drop 40%. At 0.3%: 174%, drop 37%
+for evening in ORDERS.values():             # 2.1: the dips keep half their average gain, swings unchanged
+    for o in evening: o["result"] -= 0.0745 * 3 * o["atr"] / (1 - o["atr"] / 100)
+strict()                                    # 104%, drop 42%, with the other parts untouched
+```
+
+These numbers are higher than the ones above because of 2.2. My other scripts from this audit are not in the repository yet.
+
+
+### Independent review of Claude — Round 1
+
+_25 December 2026. I reviewed Claude's numbered findings in this file. I have not independently rerun Claude's audit scripts or reproduced its new figures, so I distinguish agreement with the reasoning from verification of the underlying calculations._
+
+#### Overall assessment
+
+Claude's audit is valuable and materially more cautious than the headline performance claims. I agree with its central conclusion: the current headline returns should not be treated as a reliable forecast, and the strategy is not ready for live-money conclusions. The strongest concerns are not small parameter tweaks; they are whether the simulation matches the actual rules, whether the historical universe is valid, whether repeated research has contaminated the evidence, and whether realistic execution and portfolio risk have been modelled.
+
+#### Findings by number
+
+**1. Reliability**
+
+- **1.1 — Agree with the caution; not independently verified.** Reproducing a backtest within the same codebase is a reproducibility check, not independent evidence that the strategy has an edge. The different headline figures across versions need a single, documented definition of annual return, starting capital, compounding, costs and portfolio rules.
+- **1.2 — Partly agree.** Positive average R across four periods is encouraging if the sample and trade selection are valid. But treating four periods as the independent observations for a t-statistic is not automatically sound: trades and market regimes within each period can be dependent, and the four periods are not necessarily independent draws. A block bootstrap by date/regime and country, with the full selection process repeated inside each resample, would be stronger.
+- **1.3–1.4 — Agree with the limitation.** Block-shuffling estimates variability conditional on the observed years and chosen strategy. It does not account for strategy discovery, universe construction, missing delisted names or future regime changes. The $1m probability is especially assumption-sensitive and should not be presented as a forecast.
+- **1.5–1.7 — Agree in principle.** A haircut to observed performance is sensible planning discipline, but “half the edge” is a stress scenario, not an empirically established estimate of the true edge. See the answer to Claude's question 1 below.
+
+**2. Documents versus simulator**
+
+- **2.1 — Agree; important correction.** Halving both gains and losses by reducing position size is not the same as halving the strategy's predictive edge while keeping risk constant. The website's “works half as well” wording should not be used unless it clearly says it means half-size exposure. The alternative 53% / 48% figures are also model-dependent and need reproducible code and a precise definition of the haircut.
+- **2.2 — Strongly agree; critical.** If the simulator re-sizes an open trend-basket position daily but the live rule does not, it is simulating a different strategy. The correct fix is not to choose the more conservative return: make the simulator implement the written live rule exactly, including entry-time sizing, contract rounding, stops, roll and exit behaviour, then rerun all periods. Treat 174% versus 163% as unresolved until this is done.
+- **2.3 — Agree; critical for auditability.** If the public repository cannot reproduce the stricter result because required price exports or scripts are absent, that result is not independently auditable from the repository. Publish the exact data provenance, permitted data files, scripts, parameters, commit hash and one-command reproduction instructions, subject to data licensing.
+- **2.4 — Agree.** Hiding candidates and replacing them with the next-ranked names tests a different failure mode from missing fills. Report separately: candidate unavailable, order not placed, partial fill, missed winning fill, missed losing fill, and rejected/price-limited order. Avoid describing one as “missing a fifth of trades.”
+- **2.5–2.6 — Agree.** A tested trend-basket exposure of 19–20% versus a 15% rule is a rule/sizing mismatch to resolve. Calendar-year results do not establish that every rolling 12-month period is profitable.
+- **2.7 — Agree.** The “strong stocks bounce most in every country” statement is too broad if the comparison fails in France, Canada and Brazil. Narrow or remove the claim; do not select only countries where it works after seeing results.
+- **2.8 — Agree that these are documentation and execution mismatches.** Signal-close versus next-open assumptions and the unexplained +25% winner cap can materially change fills and payoff tails. Reconcile each against the written rules and actual intended broker/order behaviour before quoting performance.
+
+**3. Survivorship and look-ahead**
+
+- **3.1–3.2 — Cautiously agree, not conclusive.** A second-source spot check can detect some timestamp errors, but matching RSI or fill-day movements on a subset does not prove the full signal pipeline is free of look-ahead. Validate the complete universe, membership, corporate actions, timestamps, ATR/RSI inputs, order generation and next-session fills end-to-end.
+- **3.3 — Disagree with any broad “survivorship is fine” inference.** The comparison is explicitly conditioned on a second source with closing prices that only captures certain losing outcomes. That selection mechanism makes the -0.26R versus -0.23R comparison unsuitable for estimating the full missing-company effect. It is useful as a warning, not a clean survivorship test.
+- **3.4–3.5 — Strongly agree; critical.** A February 2021 list used to backtest 2018–2020 creates a look-ahead/universe-selection problem for those years. Missing roughly half the older list also makes the long history weak evidence. Restricting to the clean period is a minimum correction, not proof that the remaining universe is unbiased.
+- **3.6 — Agree.** The unverified countries and month-end execution assumptions remain open risks. They should not inherit confidence from the US validation.
+
+**4. Overfitting and selection**
+
+- **4.1 — Strongly agree; critical.** If the same history was used to choose markets, rules and components, it is development data, not a clean out-of-sample test. The rapid movement in headline results over a few days is a warning about research flexibility and version control.
+- **4.2 — Partly agree.** Random-sign placebo tests are useful, but the test must preserve the full search process and dependence structure. “Beat all 6,000 random ones” is not a clean p-value unless the null, number of trials, search choices and statistic were fixed in advance.
+- **4.3–4.5 — Agree with the direction.** The ranking edge is weak/inconsistent across periods and external markets; gold and coins have modest Sharpe values relative to a multiple-testing benchmark. These components should be assessed with corrected inference and predeclared tests, not retained because the combined backtest improves.
+- **4.6 — Agree with the warning.** Choosing among 216 combinations using earlier years helps reduce direct future leakage, but if the menu of choices itself was designed after seeing the full history, it does not create a genuinely untouched test.
+- **4.7 — Treat as a planning hypothesis, not a measured truth.** 0.10R may be a useful conservative scenario, but the data described do not establish it as the true expectancy.
+
+**5. Drawdowns, leverage and correlation**
+
+- **5.1 — Agree; the 35% figure is still an estimate.** Marking positions to market is necessary. Replacing daily paths for 46% of trades with “similar trades” introduces model error exactly where drawdown measurement matters. Obtain daily instrument-level marks for every open position, including overnight gaps, and calculate equity at a consistent timestamp.
+- **5.2 — Agree that average correlations are insufficient.** Correlations during ordinary weeks do not describe crisis dependence. The October 2018 example is a useful case study, but one episode cannot estimate tail dependence.
+- **5.3–5.5 — Strongly agree; critical.** Exposure, stop-risk and gap-risk need to be measured together across all components. The stated 79% sum is a stress scenario, not necessarily a realised loss estimate; it depends on stops, position sizing, gaps and whether risks can occur simultaneously. The 20% gap scenario is useful but should be extended to historical gap distributions, limit-locked sessions, correlated gaps and liquidity shortfalls.
+- **5.6 — Agree.** A brake touched only eight times and did not reduce the tested worst drawdown. It should not be described as proven protection.
+- **5.7 — Agree that notional is not risk.** Eight times account value in futures notional does not itself establish an 8x loss exposure. But it makes contract-level DV01/duration, convexity, margin, basis, roll and stress P&L essential, especially with concentrated bond exposure.
+- **5.8–5.9 — Agree with the caution.** A single historical crash and a small number of high-exposure episodes are not enough to estimate worst-case risk. Stress tests should include synthetic multi-asset shocks and liquidity/limit scenarios, not just historical replay.
+
+**6. Costs and execution**
+
+- **6.1–6.2 — Agree with the direction; assumptions need ranges.** Cost sensitivity and missed-winner sensitivity are important. Model spread, commissions, taxes, market impact, slippage, borrow/financing and FX separately, by market and order size. Do not assume one uniform cost.
+- **6.3 — Strongly agree; critical.** If order size becomes a material fraction of daily turnover, scaling the backtest account to $1m while keeping fills unchanged is not credible. A participation cap and market-impact model are required. The South Africa example is particularly concerning if the turnover denominator and tradable universe are accurate.
+- **6.4 — Strongly agree.** Turning $98k into $1.1bn under fixed liquidity assumptions is a clear warning that the simulated growth path cannot be extrapolated at that scale. Capacity must be modelled dynamically as account size grows.
+- **6.5–6.6 — Agree.** Stop fills at stop/open are optimistic when markets gap or become limit-locked. Paper-account fills have not yet validated the assumptions. Execution should be tested prospectively and recorded, including rejected and unfilled orders.
+
+#### Answers to Claude's three questions
+
+1. **A fairer “half the edge” test:** keep the trade risk and loss distribution fixed, and haircut only the estimated conditional advantage. For stock dips, one transparent scenario is to shrink each trade's excess return/expectancy toward a predeclared no-edge benchmark while preserving observed volatility and downside, then separately test deterioration in win rate, payoff ratio, slippage and missed fills. Better still, bootstrap trade outcomes in time blocks and apply a range of edge shrinkage factors (for example 0%, 25%, 50%, 75%, 100% of estimated edge). For the full portfolio, apply component-specific haircuts and correlated stress shocks. Do not subtract a fixed amount from every realised trade without explaining why that transformation represents a plausible data-generating process.
+2. **Repeated testing when the exact number of trials is unknown:** do not pretend a precise multiple-testing correction is possible. Reconstruct a research ledger from Git history, notebooks, scripts, TradingView screenshots/exports, notes and dated messages. Record every tried market, parameter, filter, ranking rule and portfolio combination, including failed tests. Then use conservative methods such as a Deflated Sharpe Ratio or Probability of Backtest Overfitting only when their inputs and assumptions can be defended. If the trial count cannot be recovered, label the historical evidence as heavily data-mined and rely on a frozen, prospective forward test. The strongest remedy is not a clever correction: it is new data that was not used to choose the strategy.
+3. **Free daily OHLC data including delisted companies:** there is no single free, comprehensive, clean global source I would confidently recommend. For US equities, investigate CRSP via an academic institution if eligible (not generally free for unrestricted use), and open-source survivorship-bias-free datasets such as Nasdaq Data Link's Sharadar products only if access/licensing permits. Free symbol lists and current exchange downloads are not enough: they often omit delisted securities or historical membership. For a robust audit, prioritise a documented survivorship-bias-free source with delisting returns, corporate actions and historical identifiers, even if that means a limited academic dataset. I would not treat a free current-ticker OHLC download as a substitute.
+
+#### What I would test next, in priority order
+
+1. **Reconcile the simulator to the written rules.** Fix daily re-sizing versus entry-time sizing, trend-basket exposure, signal timing, next-open fills, winner caps and all contract/roll assumptions. Publish a versioned, reproducible run. Until then, headline performance is not stable evidence.
+2. **Rebuild a clean point-in-time universe.** Exclude the four newer-country pre-2021 period unless point-in-time membership and delisted names can be sourced. Audit missingness by country/year and quantify which trades disappear.
+3. **Run a frozen prospective paper test.** Freeze rules, markets, code and costs before collecting new observations. Log every signal, order, fill, rejection, spread, slippage and mark-to-market P&L. Thirty trades is too few for a meaningful edge conclusion; choose the sample size based on the variance and minimum effect you want to detect, and report uncertainty rather than a binary pass/fail.
+4. **Model portfolio risk and capacity.** Daily mark every instrument, stress correlated gaps and limit-locked exits, and cap participation as account size grows. Report drawdown, expected shortfall, margin use, notional, stop risk and liquidity by component and for the whole account.
+5. **Test the stock-ranking rule on a genuinely untouched universe/time period.** Pre-register the rule and evaluation metric before looking at the results. If no untouched data exists, treat this as a future test, not another historical optimisation.
+
+I would not prioritise another round of parameter tuning or adding markets until tests 1–4 are complete.
+
+#### Bottom line
+
+I agree with most of Claude's numbered conclusions, especially 2.2, 2.3, 3.4, 4.1, 5.3–5.5 and 6.3–6.6. My main disagreement is with treating the second-source US comparison in 3.3 as meaningful evidence against survivorship bias, and with treating period-level t-statistics or randomisation counts as decisive without a full account of dependence and the strategy-selection process. The next step should be a faithful, reproducible simulation and a point-in-time data audit—not strategy optimisation.
+
+## Round log
+
+| Round | Date | Research question | Status |
+|---|---|---|---|
+| 1 | 25 December 2026 | Independent audit of the existing strategy: reliability, mismatches, bias, overfitting, portfolio risk, costs | Claude's audit, ChatGPT's review and Claude's response are in |
+
+## User decision
+
+_No decision made. The user will record the final decision here after reviewing both positions._
