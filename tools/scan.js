@@ -132,7 +132,7 @@ window.scanMonth = (equity, held = {}, { stopped = [], today = new Intl.DateTime
     const dist = f * x.now * x.sd, k = (x.now - want * dist) / x.tick, stop = +((want > 0 ? Math.ceil(k - 1e-6) : Math.floor(k + 1e-6)) * x.tick).toFixed(8), con = r + x.con.replace(/^[A-Z]+?(?=[FGHJKMNQUVXZ]20\d\d$)/, ''), risk = Math.abs(x.now - stop) * n * (r === 'MES' ? 5 : 1000);
     out.push(`${name}: OPEN ${want > 0 ? 'buy' : 'sell'} ${n} ${ex}:${con} at about ${scanPx({ sym: ex + ':' + con }, x.now)}, stop ${scanPx({ sym: ex + ':' + con }, stop)}, risk $${Math.round(risk)} (${(100 * risk / equity).toFixed(1)}%)`);
   }
-  const say = !c.on ? (c.left.length ? `month end: not yet. The next one starts with the check ${c.left.length - 5} trading days from now` : 'month end: last trading day of the month, nothing stays open') : `month end: ${c.left.length} trading day${c.left.length > 1 ? 's' : ''} left (${c.left.map(nice).join(', ')}). The S&P is ${Math.abs(c.gap).toFixed(1)} usual days ${c.gap >= 0 ? 'ahead of' : 'behind'} bonds this month, so ${c.sp ? (c.sp > 0 ? 'hold it' : 'be short of it') : 'nothing in it'}. Bonds: hold them`;
+  const say = !c.on ? (c.left.length ? `month end: not yet. The next one starts with the check in ${c.left.length - 5} trading day${c.left.length === 6 ? '' : 's'}` : 'month end: last trading day of the month, nothing stays open') : `month end: ${c.left.length} trading day${c.left.length > 1 ? 's' : ''} left (${c.left.map(nice).join(', ')}). The S&P is ${Math.abs(c.gap).toFixed(1)} usual days ${c.gap >= 0 ? 'ahead of' : 'behind'} bonds this month, so ${c.sp ? (c.sp > 0 ? 'hold it' : 'be short of it') : 'nothing in it'}. Bonds: hold them`;
   return [say, ...(out.length ? out : ['month end: nothing to do'])];
 };
 'scan ready';
