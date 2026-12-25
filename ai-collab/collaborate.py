@@ -6,7 +6,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from anthropic import Anthropic
+from dotenv import load_dotenv
 from openai import OpenAI
+
+load_dotenv(Path(__file__).resolve().parent / ".env")
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = Path(__file__).resolve().parent / "reports"
