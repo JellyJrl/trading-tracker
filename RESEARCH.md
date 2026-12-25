@@ -2,25 +2,23 @@
 
 **The question:** what is the best way to make $1,000,000 a year starting from $100,000?
 
-**Where it stands (25 Dec 2026):** the live plan is the one from 24 December and has not changed. One new idea beats it, the month-end part right below. It waits for Jelly's yes or no, and nothing on the paper account, in the rules or in the evening check has been touched for it.
+**Where it stands (25 Dec 2026):** the live plan is the 24 December version plus the month-end trades, which Jelly said yes to on the afternoon of 25 December. Their first evening is Monday 28 December. The 24 December version kept everything from the plan of 22 December and added two things: the same stock dips in South Korea, Taiwan, Thailand and South Africa on their worst sell-off days, and a basket of 16 trends in futures.
 
-The live plan keeps everything from the plan of 22 December and adds two things: the same stock dips in South Korea, Taiwan, Thailand and South Africa on their worst sell-off days, and a basket of 16 trends in futures.
+| 2018-2026 | Plan of 22 Dec | 24 Dec version | Live plan since 25 Dec |
+|---|---|---|---|
+| Gain a year | 86% | 140% | 183% |
+| Worst drop | 42% | 38% | 33% |
+| Typical 12 months | +81% | +132% | +172% |
+| 12-month stretches that lost money | 8% | 2% | 0% |
+| 12-month stretches that made 5x | 3% | 11% | 17% |
+| Stricter test: a random fifth of the stock trades missed, 60 runs | 71% a year, drop 50% | 124% a year, drop 42% | 163% a year, drop 34% |
+| If everything works half as well | 35% a year | 55% a year | 69% a year |
 
-| 2018-2026 | Plan of 22 Dec | Live plan since 24 Dec |
-|---|---|---|
-| Gain a year | 86% | 140% |
-| Worst drop | 42% | 38% |
-| Typical 12 months | +81% | +132% |
-| 12-month stretches that lost money | 8% | 2% |
-| 12-month stretches that made 5x | 3% | 11% |
-| Stricter test: a random fifth of the trades missed, 60 runs | 71% a year, drop 50% | 124% a year, drop 42% |
-| If everything works half as well | 35% a year | 55% a year |
+Nothing tested makes 10x in a year reliably. The live plan did it in one short window only: 5 of the 2,911 days it could have started on, all in March 2020 (best 10.8x).
 
-Nothing tested makes 10x in a year reliably. The live plan did it in one short window only: 4 of the 2,911 days it could have started on, all in March to May 2020 (best 10.7x).
+## The month-end trades, live since 25 December
 
-## Waiting for Jelly's decision: a month-end part (tested 25 December)
-
-**The rule.** Two trades in the last five trading days of every month, set at the evening check before those days begin and closed at the check on the last day.
+**The rule.** Two trades in the last five New York trading days of every month, set at the evening check before those days begin and closed at the check on the last day.
 
 1. **Bonds:** hold US 10-year and 30-year bond futures, half each.
 2. **S&P 500 against its lead:** add up this month's daily moves of the S&P 500 and of the 10-year bond, each divided by its own usual daily move (its "swing"). If the S&P is ahead by 1 or more, sell the S&P future short. If it is behind by 1 or more, buy it. Look again every evening.
@@ -29,15 +27,16 @@ Size: one swing is worth 1.25% of the account in each trade. The stop sits 4 swi
 
 **Why it should work.** Big funds have to do this trading whatever the price is. Bond index funds buy longer bonds on the last days of the month when their index changes, and funds that promise a fixed mix sell what has run ahead and buy what has fallen behind. It is published: [Hartley and Schwarz](https://rodneywhitecenter.wharton.upenn.edu/wp-content/uploads/2019/12/17-19.Schwarz.pdf) for bonds, [Harvey, Mazzoleni and Melone](https://www.nber.org/papers/w33554) for the rebalancing.
 
-**What it does to the whole account** (real contracts, 60 runs with a random fifth of the stock trades missed):
+**What they do to the whole account** (basket in whole contracts, month-end trades in any size, 60 runs with a random fifth of the stock trades missed):
 
 | | 2015-20 | 2021-26 | 2018-26 |
 |---|---|---|---|
-| Live plan | 95% a year, drop 40% | 120%, drop 36% | 124%, drop 42% |
-| With the month-end part | 132% a year, drop 32% | 150%, drop 33% | 164%, drop 35% |
-| With it at 4% risk a trade | 122% a year, drop 34% | 142%, drop 33% | 154%, drop 35% |
+| 24 December version | 95% a year, drop 40% | 120%, drop 36% | 124%, drop 42% |
+| With the month-end trades | 132% a year, drop 32% | 150%, drop 33% | 164%, drop 35% |
+| The same in whole contracts at $98K, as traded | 131% a year, drop 32% | 150%, drop 33% | 163%, drop 34% |
+| With 4% at risk in each instead of 5% | 122% a year, drop 34% | 142%, drop 33% | 154%, drop 35% |
 
-| One run, 2018-26 | Live plan | With the month-end part |
+| One run, 2018-26 | 24 December version | With the month-end trades |
 |---|---|---|
 | Gain a year | 140% | 184% |
 | Worst drop (counting the margin the futures tie up) | 39% | 33% |
@@ -59,7 +58,7 @@ If everything works half as well: 69% a year instead of 56%. If only the new par
 - It shows up in 14 of 15 share indexes (not in China's) and in 11 of 13 bond futures (weak in Italy, missing in Australia), and not in currencies or raw materials, which is what the explanation says.
 - The S&P pattern is only there in the last four or five days, not on other days of the month.
 - Same rule on other data, the funds SPY, IEF and TLT: Sharpe 0.9 for the S&P half and 0.8 to 1.0 for bonds.
-- Traded at 4pm New York prices (9pm UK, when the evening check runs) and not at the official closes: 145% against 149% a year for the whole account in 2021-26, where the live plan makes 119%.
+- Traded at 4pm New York prices (9pm UK, when the evening check runs) and not at the official closes: 145% against 149% a year for the whole account in 2021-26, where the 24 December version makes 119%.
 
 **Catches.**
 
@@ -68,7 +67,7 @@ If everything works half as well: 69% a year instead of 56%. If only the new par
 - About ten calendar ideas were tried to find it. Trying even 200 useless ideas on 24 years would typically turn up a best Sharpe of 0.6, and this one has 1.4.
 - It is sometimes against the crowd: short the S&P in the last week of a good month.
 
-**December.** The window is 24, 28, 29, 30 and 31 December. The S&P is ahead by 2.4 swings after the 24th, so the rule says long bonds and short the S&P: about 2 ZN, 1 ZB and 2 MES at $98K. Starting at the check on Monday 28 December would still catch the last three days, which have earned about three quarters of the whole gain on average.
+**How it runs.** `scanMonth` in `tools/scan.js` works it out at the evening check. Run on every evening since 2003 it gives the same lead as the backtest to the second decimal and the same results, counting New York trading days. At $98K the sizes are 2 ZN, 1 ZB and 2 MES, and the stops move in from 4 usual days to about 3.7 when rounding up would put more than 5% at risk. December 2026 starts late, at the check on Monday 28 December, for the last three days only. Those have earned about three quarters of the whole gain on average. After that: open on 22 January and close on 29 January, then 19 and 26 February, 23 and 31 March.
 
 To replay it: `cd research`, then `MORE=new_markets_orders.txt node month_end.js` (basket in any size instead of whole contracts, so every number comes out a little higher).
 
@@ -106,7 +105,7 @@ To replay it: `cd research`, then `MORE=new_markets_orders.txt node improved.js`
 - Settings chosen on one stretch of years and confirmed on another. The settings next to them have to work too.
 - Costs included: 0.3% a round trip for stocks held for days, at least 0.05% or 1 cent a share each way for day trades.
 - Run as one account together with the rest of the plan (`simWhole` in `backtest/account_sim.js`), not judged on the average trade. It should make more a year with the same worst drop or a smaller one, in both stretches.
-- The bar to beat is now 124% a year with a 42% drop in the stricter test (2018-2026).
+- The bar to beat is now 163% a year with a 34% drop in the stricter test (2018-2026).
 - Compare versions with `research/improved.js` style runs: 60 repeats with a random fifth of the setups left out. One run can swing 15 points either way on a handful of trades, and the 86% of the 22 December plan was itself a lucky run (71% is typical).
 - Within Jelly's cap of 5% risk per trade, and possible with one evening check a day or a couple of scheduled runs.
 - Hundreds of tests have been run, so some will look brilliant by luck. When one does, look for the catch first: hindsight in the list, fills that couldn't happen, a stop and an entry inside the same candle, one freak year.
@@ -147,7 +146,7 @@ To replay it: `cd research`, then `MORE=new_markets_orders.txt node improved.js`
 | Dips in stock indexes | Fine until 2017, about zero since 2018 |
 | Turn of the month in stock indexes | 3% to 5% a year, too small to matter |
 | Selling volatility (VIX futures) while it falls | Good until 2017, about zero since 2018 |
-| **Month end: bonds held, S&P 500 traded against its lead** (25 Dec) | **Beats the plan, waiting for Jelly's decision.** See the top of this file |
+| **Month end: bonds held, S&P 500 traded against its lead** (25 Dec) | **In the plan since 25 Dec.** See the top of this file |
 | Other weights: coins at 37.5% each, basket at 25% or 30% | More gain only for a bigger drop: 137% with a 51% drop, 132% with 45%, 138% with 46% |
 | 8 to 12 orders a night with 8 to 16 places, as if unfilled orders took up nothing | 132% to 148% a year, drops of 46% to 48% |
 | Choosing dips by something other than the six-month gain: 16 features and mixes of them, 2003-20 | None is better. Six-month gain +0.12R, the others +0.10R to +0.12R, a random pick +0.10R |
@@ -219,4 +218,4 @@ Tempting but not real: betting against small stocks that spike. The day's bigges
 | 23 Dec 2026 | Grading by setup, bolder versions, Ross Cameron's day trading, opening breakouts | Plan unchanged |
 | 24 Dec 2026, midday | Trend basket, wider coins, stock rotation, jumps, reversals, index dips, volatility, order limits, a check of the dips with vanished companies included | One lead: the trend basket |
 | 24 Dec 2026, afternoon | The basket on real futures to 23 Dec, carry, dips on every listed company in 18 countries, repeat runs with random gaps, contract sizes and margin | The improved version at the top of this file, live the same afternoon |
-| 25 Dec 2026 | Calendar and flow ideas in futures, 4pm prices, earnings, Fed days, every dip with 16 features, hedges, shorts, share classes, overnight holds, basis momentum, pairs, monthly habits of single stocks | One idea beats the plan: the month-end part. Waiting for Jelly's decision |
+| 25 Dec 2026 | Calendar and flow ideas in futures, 4pm prices, earnings, Fed days, every dip with 16 features, hedges, shorts, share classes, overnight holds, basis momentum, pairs, monthly habits of single stocks | One idea beat the plan, the month-end trades. Jelly said yes the same afternoon |

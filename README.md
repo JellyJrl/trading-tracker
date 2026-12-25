@@ -10,9 +10,9 @@ Jelly and Claude's paper trading test on TradingView. Live site: https://jellyjr
 - TradingView Paper Trading account **Claude**: started 29 Nov 2026 with $100,000. Stock leverage 4x. The current balance, orders and positions are in `data.json` and on the site.
 - Jelly's goal: $1,000,000 by 1 Jan 2028. Jelly's cap: 5% risk per trade.
 - **The plan changed on 22 Dec.** The breakout, TD9/MACD and pullback plans are retired. They had only been tested on stocks picked by hand, and failed on fair lists.
-- **It was extended on 24 Dec** with four more countries and a trend basket, after both beat the old version in testing and Jelly said yes.
-- The current plan has four parts: buying sharp dips in strong stocks in six countries after broad sell-offs, holding Bitcoin and Ether while they rise, holding gold while it rises, and a basket of 16 trends in futures. The full rules are on the site and in `data.json` under `rules`.
-- Tested as one account: 140% a year with a 38% worst drop for 2018-2026, 81% a year for 2003-2026. With a random fifth of the trades missed: 124% a year with a 42% worst drop for 2018-2026. If it works half as well live: 55%. $98K typically took 2.4 years to reach $1M in the 2018-2026 test. It got there within a year on only 4 of 2,911 possible start days.
+- **It was extended on 24 Dec** with four more countries and a trend basket, **and on 25 Dec** with the month-end trades, each after beating the version before it in testing and a yes from Jelly. The month-end trades start at the check on Monday 28 December 2026.
+- The current plan has five parts: buying sharp dips in strong stocks in six countries after broad sell-offs, holding Bitcoin and Ether while they rise, holding gold while it rises, a basket of 16 trends in futures, and two trades over the last five trading days of every month (US bonds, and the S&P 500 against its lead over bonds). The full rules are on the site and in `data.json` under `rules`.
+- Tested as one account: 183% a year with a 33% worst drop for 2018-2026, 110% a year for 2003-2026. With a random fifth of the stock trades missed: 163% a year with a 34% worst drop for 2018-2026. If it works half as well live: 69%. $98K typically took 2.1 years to reach $1M in the 2018-2026 test. It got there within a year on only 5 of 2,911 possible start days.
 - The paper account doesn't support Indian stocks (NSE, BSE).
 
 ## The plan in short
@@ -38,6 +38,12 @@ Trend basket (judged on completed daily closes, so usually yesterday's; the test
 11. `scanBasket` gives the contract, the number and the stop. The stop sits two normal days beyond the exit level, as a safety net for missed evenings. Sizes make the whole basket move about 15% a year and are never changed while a position is open. The basket's gold position and the gold rule above are separate. Follow both, even when they disagree.
 12. Basket positions don't count towards the 8 stock places.
 
+Month end (judged on the price at the evening check):
+
+13. Over the last five New York trading days of every month hold US 10-year and 30-year bond futures, half each. Open them at the check the evening before those five days, close them at the check on the last one.
+14. In the same days trade the S&P 500 future against its lead. Add up this month's daily moves of the S&P 500 and of the 10-year bond, each divided by its own usual daily move. S&P ahead by 1 or more: be short of it. Behind by 1 or more: hold it. In between: nothing. Look again every evening, it can change.
+15. One usual day's move is worth 1.25% of the account in each of the two trades, with stops up to four usual days away, so never more than 5% at risk in either. A contract that hits its stop is done until next month. These positions don't count towards the 8 stock places either.
+
 **First review:** after 30 closed stock trades, about six months. The test won 79% of them. Until then the rules stay as they are.
 
 ## The evening check
@@ -52,7 +58,7 @@ A scheduled task runs this at 9:10pm UK every weekday, after the US close. Anyon
 - Never cancel a working buy order just because it is a day old. Orders carry their own expiry.
 - Never click the red SELL and blue BUY boxes at the top left of the chart. They trade instantly, with no ticket. Place orders only from the order ticket (Trade button, top right).
 
-**1. Catch up.** Read Positions, Orders, Order history and Trade history. Compare them with the Trading Log and record every fill, exit and expired order, with the P&L the account shows. Check that every open position still has its stop and target (coins, gold and the basket: stop only).
+**1. Catch up.** Read Positions, Orders, Order history and Trade history. Compare them with the Trading Log and record every fill, exit and expired order, with the P&L the account shows. Check that every open position still has its stop and target (coins, gold, the basket and the month-end trades: stop only).
 
 **2. Time limit.** Count trading days after the day a stock filled. If it is still open on the evening of the 10th, it has to go at the next open. TradingView says the paper account rejects market orders while a market is closed, so move the position's stop to 0.2% below the last price and its target to 0.2% above. One of them is hit soon after the open. Record it as a time-limit exit.
 
@@ -89,18 +95,27 @@ const t = await (await fetch('https://raw.githubusercontent.com/JellyJrl/trading
 - On the order ticket (Trade button): Limit tab, price, shares, Take profit price on, Stop loss price on, Time in force GTD with the date and time the tool prints, "Fill order outside RTH" off. The tool's time is five minutes after the close in the US and UK, and half an hour after it where prices are delayed. It knows weekends but not holidays: if that market is shut on the printed day, use its next trading day (over New Year: all six are shut on 25 December except Thailand, the UK also on 28 December, South Korea and Thailand on 31 December, and all on 1 January). UK prices are in pence, South African ones in cents. Read the ticket back before pressing Buy.
 - One order at a time. Afterwards read the Orders tab and compare every line with the ticket.
 
-**6b. Trend basket.** `await scanFutures()` fetches the prices (30 of 30 symbols). `scanBasket(equity)` lists the 16 markets. Then give it the open basket positions, minus for shorts, for example `scanDo({ ZTH2027: -1, MTNH2027: -4 })`. It answers "basket: nothing to do" or what to open, close or roll. Most evenings it is nothing.
+**6b. Trend basket.** `await scanFutures()` fetches the prices (30 of 30 symbols). `scanBasket(equity)` lists the 16 markets. Then give it the open futures positions, minus for shorts, for example `scanDo({ ZTH2027: -1, MTNH2027: -4 })`. It skips the month-end contracts. It answers "basket: nothing to do" or what to open, close or roll. Most evenings it is nothing.
 
 - OPEN: load the contract it names (`TradingViewApi.activeChart().setSymbol('CBOT:ZTH2027')`), open the ticket, choose Sell or Buy, then the **Market** tab (the ticket jumps back to Limit with every new symbol), the number of units, and Stop loss price on. No target. Bond prices are typed like 102'25'2, which is how the tool prints them. Read the ticket back before pressing the button.
 - CLOSE: the cross on that row of the Positions tab. Check afterwards that its stop order is gone too.
 - ROLL: close the old contract and open the same number in the new one, with the stop the tool prints. Log it as one closed and one new trade. The Positions tab shows an expiration date: anything within 7 days of it has to be rolled even if the tool doesn't say so.
-- If that market is shut (corn and soybeans stop at 7:20pm UK, and there are holidays): to close, put the position's stop and target 0.2% either side of the last price, one of them is hit soon after the open. To open, place a limit order 0.3% through the last price (lower for a sale, higher for a purchase), good till the end of the next trading day, with the same stop.
+- If that market is shut (corn and soybeans stop at 7:20pm UK, there are holidays and half days, and all of these futures pause from 9pm to 10pm UK while New York is only four hours behind, in 2027 from 15 to 26 March and 1 to 5 November): to close, put the position's stop and target 0.2% either side of the last price, one of them is hit soon after the open. To open, place a limit order 0.3% through the last price (lower for a sale, higher for a purchase), good till the end of the next trading day, with the same stop.
 - Every basket position must have its stop. Never change a size.
+
+**6c. Month end.** Straight after 6b, because it uses the same prices: `scanMonth(equity, { ZTH2027: -1, MTNH2027: -4 })`, with the same list of open futures positions (it skips the basket's contracts). If a month-end contract hit its stop this month, say so: `scanMonth(equity, held, { stopped: ['MES'] })`. The first line says how many trading days the month has left and which way the S&P goes, the others what to open or close. Outside the last week of a month it is nothing.
+
+- It starts on Monday 28 December 2026 and says so before that.
+- OPEN and CLOSE work as in 6b: Market tab, stop price on, no target, and the same way round when the market is shut. Prices are typed like 105'28'5 for ZN and 105'23 for ZB.
+- Use exactly the contracts it names: ZN, ZB and MES. The basket trades others (MTN, MWN, SPX500USD), so the two never mix, even when one is long of bonds and the other short. That is meant to happen.
+- When it says CLOSE and OPEN for the S&P on the same evening, close first.
+- Nothing of this stays open after the check on the last trading day. If that check was missed, the tool says CLOSE at the next one.
+- Each contract is its own trade in the log.
 
 **7. Record.** The Trading Log and `data.json` must say the same.
 
-- Trading Log (Claude Sheets: https://claude.ai/artifact/VrVksnKNXDt2U5pVotfw4a). Trades tab: one row per order, added under the last one, with the currency (p, $, KRW, TWD, THB, ZAc, or pts for futures) and prices in that currency. For shorts write the size as a minus number. Leave Take profit and R:R empty for the basket. Sessions tab: one row per evening, added under the last one, with the US and UK counts, the gaps from `scanTrends()`, the decision, a short note, then the ratios of the four other countries and the number of basket positions. If today already has a row, update it.
-- `data.json`: `updated`, `account.balance` (the balance shown in the panel), `market_check` (six rows: US (S&P 1500), UK (FTSE 350), South Korea, Taiwan, Thailand, South Africa, each with setups, normal, ratio and decision, then the three trends) and `trades`. A trade has `placed, symbol, status, status_date, entry, stop, target, shares, risk, fill, exit, pnl, notes, lesson, setup`, plus `expires` for orders, `"side": "short"` for shorts, and `ccy`: `"USD"` for anything priced in dollars, `"pts"` for futures and index CFDs, `"KRW"`, `"TWD"`, `"THB"` or `"ZAc"` for the other countries (leave it out for UK pence). `risk` and `pnl` are always in dollars. Status is Working, Filled, Closed - win, Closed - loss or Cancelled (also used for expired). Setup is Sell-off dip, Coins, Gold or Trend basket. Empty values are `null`.
+- Trading Log (Claude Sheets: https://claude.ai/artifact/VrVksnKNXDt2U5pVotfw4a). Trades tab: one row per order, added under the last one, with the currency (p, $, KRW, TWD, THB, ZAc, or pts for futures) and prices in that currency. For shorts write the size as a minus number. Leave Take profit and R:R empty for the basket and the month-end trades. Sessions tab: one row per evening, added under the last one, with the US and UK counts, the gaps from `scanTrends()`, the decision, a short note, then the ratios of the four other countries and the number of basket positions (month-end trades go in the note). If today already has a row, update it.
+- `data.json`: `updated`, `account.balance` (the balance shown in the panel), `market_check` (six rows: US (S&P 1500), UK (FTSE 350), South Korea, Taiwan, Thailand, South Africa, each with setups, normal, ratio and decision, then the three trends) and `trades`. A trade has `placed, symbol, status, status_date, entry, stop, target, shares, risk, fill, exit, pnl, notes, lesson, setup`, plus `expires` for orders, `"side": "short"` for shorts, and `ccy`: `"USD"` for anything priced in dollars, `"pts"` for futures and index CFDs, `"KRW"`, `"TWD"`, `"THB"` or `"ZAc"` for the other countries (leave it out for UK pence). `risk` and `pnl` are always in dollars. Status is Working, Filled, Closed - win, Closed - loss or Cancelled (also used for expired). Setup is Sell-off dip, Coins, Gold, Trend basket or Month end. Empty values are `null`.
 - Check `data.json` still parses, commit as JellyJrl (JellyJrl@users.noreply.github.com) and push to `main`. If a push stalls, add `-c push.negotiate=true`. The site updates about a minute later.
 
 **8. Watchlist and tidy up.** Jelly made a TradingView watchlist called **Claude** to show what Claude trades. Keep it in step: every open position and working buy order on it, closed and expired ones off, and BITSTAMP:BTCUSD, BITSTAMP:ETHUSD and OANDA:XAUUSD always there, as the ones waiting for a signal. Leave Jelly's other watchlists alone.
@@ -130,7 +145,7 @@ Rule: never judge a strategy on hand-picked stocks. Use index members as they st
 - `backtest/daytrade_scan.pine`, `daytrade_test.pine`: Ross Cameron's day trading rules on small stocks, one-minute candles with pre-market. The stock list is `backtest/data/smallcaps_2026.json`, built from dated lists so stocks that have since disappeared are included.
 - `backtest/orb_test.pine`: the published opening breakout day trade on the busiest stocks (`backtest/data/busy_2026.json`).
 - `backtest/account_sim.js`: the whole plan as one account. Run it in a TradingView tab: `await simLoad(); simPlan()`. The exported data sits in that browser (IndexedDB `claude_tests`), so on another computer the exports have to be run again.
-- `backtest/claude_dip_scanner.pine`: the live scanner, saved in Jelly's TradingView as "Claude dip scanner". With country FUT it hands over futures prices for the basket.
+- `backtest/claude_dip_scanner.pine`: the live scanner, saved in Jelly's TradingView as "Claude dip scanner". With country FUT it hands over futures prices for the basket and the month-end trades.
 - `backtest/dips_any.pine`, `daily_export.pine`: the dips on any list of stocks, and daily prices of anything. See `RESEARCH.md`.
 - Everything else in `backtest/` tested hand-picked stocks and is kept only as a record.
 

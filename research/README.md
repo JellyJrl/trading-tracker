@@ -17,11 +17,12 @@ Added on 24 Dec 2026:
 - `halves.py`, `ranks.py`, `tbtest.py`: which markets, which stocks and which days the dips work on.
 - `carry1.py`: what futures earn from being held.
 
-Added on 25 Dec 2026. The month-end part, which beats the live plan and waits for Jelly's decision:
+Added on 25 Dec 2026. The month-end trades, part of the live plan since that afternoon:
 
 - `MORE=new_markets_orders.txt node month_end.js` replays the whole account with and without it from the files kept here (`month_end_bonds.json`, `month_end_sp500.json`: daily results in swings; `month_end_days.json`: the days it holds something; `basket_margin15.json`: margin the trend basket ties up).
 - `month_end.py` builds those files from futures prices with real highs, lows and stops. `me2.py`: every market. `me9.py`: contract changes, calendar months, lucky months, luck from many tries. `me10.py`: the same rule on SPY, IEF and TLT. `me12.py` and `me13.js`: traded at 4pm New York prices. `me14.py`: does it matter who is ahead. `mix2.js`: more risk elsewhere on top of it.
-- `base.js`, `me6.js`: the same runs with whole contracts. They need `basket16.json`, which `export_basket.py` makes from the futures prices.
+- `live25.js`, `stats25.js`, `stress25.js`: the live plan with the basket and the month-end trades in whole contracts, its headline numbers and stress tests. `tool_data.py` and `tool_check.js` run the live tool on every evening since 2003 and compare it with the backtest, `tool_show.js` prints what it would say on chosen evenings.
+- `base.js`, `me6.js`: the same runs with month-end trades in any size. They need `basket16.json`, which `export_basket.py` makes from the futures prices.
 
 Everything else tried that day:
 

@@ -1,0 +1,16 @@
+global.window = global; require('../tools/scan.js'); const X = JSON.parse(require('fs').readFileSync('tool_px.json')), T0 = Date.UTC(2001, 0, 1);
+const mk = (now) => new Map([['ES', 'CME_MINI:ES1!', .25, 'ESH2027', 7494.25], ['ZN', 'CBOT:ZN1!', 1 / 64, 'ZNH2027', 105.890625], ['ZB', 'CBOT:ZB1!', 1 / 32, 'ZBH2027', 105.71875]].map(([k, s, tick, con, c24], i) => { const f = X[k].px.at(-1), real = [7441.5, 105.890625, 105.75][i], q = X[k].px.map(v => v * real / f); return [s, { days: [...X[k].days, 9488], px: [...q, c24], now: now[i], con, tick }]; }));
+const show = (nm, H, ...a) => { window.scanHist = H; console.log('\n' + nm); for (const l of scanMonth(...a)) console.log('   ' + l); };
+const same = [7494.25, 105.890625, 105.71875];
+show('tonight, Christmas Day', mk(same), 97998, {}, { today: '2026-12-25' });
+show('Monday, prices unchanged', mk(same), 97998, {}, { today: '2026-12-28' });
+show('Monday, S&P down 4%, bonds up 1%', mk([7194.25, 106.95, 107.2]), 97998, {}, { today: '2026-12-28' });
+show('Tuesday, holding them', mk(same), 97998, { MESH2027: -2, ZNH2027: 2, ZBH2027: 1 }, { today: '2026-12-29' });
+show('Tuesday, S&P has dropped 5% so the lead has turned', mk([7119, 105.890625, 105.71875]), 97998, { MESH2027: -2, ZNH2027: 2, ZBH2027: 1 }, { today: '2026-12-29' });
+show('Wednesday, the S&P stop was hit', mk(same), 95000, { ZNH2027: 2, ZBH2027: 1 }, { today: '2026-12-30', stopped: ['MES'] });
+show('Thursday 31 December', mk(same), 97998, { MESH2027: -2, ZNH2027: 2, ZBH2027: 1 }, { today: '2026-12-31' });
+show('5 January, nothing open', mk(same), 97998, {}, { today: '2027-01-05' });
+show('forgot to close', mk(same), 97998, { ZNH2027: 2 }, { today: '2027-01-04' });
+show('a basket contract by mistake', mk(same), 97998, { MTNH2027: -4 }, { today: '2026-12-29' });
+show('Good Friday 2027', mk(same), 97998, { ZNH2027: 2 }, { today: '2027-03-26' });
+show('account at $250,000', mk(same), 250000, {}, { today: '2026-12-28' }); show('account at $60,000', mk(same), 60000, {}, { today: '2026-12-28' });

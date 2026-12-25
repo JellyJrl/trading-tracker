@@ -6,20 +6,21 @@
     "start_date": "2026-11-29",
     "start_balance": 100000,
     "balance": 98417.99,
-    "risk_per_trade_pct": "5 per stock order (max 8 at once); 2.5 per coin; 5 on gold; 1 to 3 per basket market"
+    "risk_per_trade_pct": "5 per stock order (max 8 at once); 2.5 per coin; 5 on gold; 1 to 3 per basket market; up to 5 on each of the two month-end trades"
   },
-  "goal": "Four parts: buying sharp dips in strong stocks in six countries after broad sell-offs, holding Bitcoin and Ether while they rise, holding gold while it rises, and a basket of 16 trends in futures. Jelly's goal: $1,000,000 as fast as possible.",
+  "goal": "Five parts: buying sharp dips in strong stocks in six countries after broad sell-offs, holding Bitcoin and Ether while they rise, holding gold while it rises, a basket of 16 trends in futures, and two trades over the last five trading days of every month. Jelly's goal: $1,000,000 as fast as possible.",
   "plan": {
-    "since": "2026-12-24",
+    "since": "2026-12-25",
     "steps": [
       "Stock dips: each evening, count how many strong stocks are having a sharp dip in the US, UK, South Korea, Taiwan, Thailand and South Africa. Only buy where the whole market has sold off: at least 1.5x its normal count in the US, UK and South Africa, at least 4x in the other three.",
       "Take the 5 dipping stocks that have risen most over six months (at least +20%), all countries together. Leave a buy order one average day's range (1 ATR) below the last close, which expires after the next trading day.",
       "Sell when it bounces one day's range. The stop sits three days' range below the entry. Sell after 10 trading days if neither is hit. Risk 5% of the account on each, never more than 8 at once.",
       "Coins: while Bitcoin is above its 50-day average at the evening check, hold 25% of the account in it, with a stop 10% under the entry. Same for Ether.",
       "Gold: while gold is above its 200-day average at the evening check, hold gold worth 100% of the account, with a stop 5% under the entry.",
-      "Trend basket: 16 markets (stock indexes, US bonds, currencies, gold, copper, oil, gas, corn, soybeans). Buy one when it closes at its highest in 200 days, sell it short at its lowest, get out when it is back in the middle of that range. Small sizes, so the whole basket moves about 15% a year."
+      "Trend basket: 16 markets (stock indexes, US bonds, currencies, gold, copper, oil, gas, corn, soybeans). Buy one when it closes at its highest in 200 days, sell it short at its lowest, get out when it is back in the middle of that range. Small sizes, so the whole basket moves about 15% a year.",
+      "Month end: over the last five trading days of every month hold US 10-year and 30-year bonds, and trade the S&P 500 against its lead over bonds that month: short if it is ahead, long if it is behind. Everything closes on the last day. At most 5% at risk in each of the two trades."
     ],
-    "why": "One stock dipping alone is usually bad news about that company, and buying it earned roughly nothing. When everything drops together, strong stocks tend to bounce within days, in nearly every country tested. Coins, gold and the basket make their money at other times and use cash that would otherwise sit idle."
+    "why": "One stock dipping alone is usually bad news about that company, and buying it earned roughly nothing. When everything drops together, strong stocks tend to bounce within days, in nearly every country tested. Coins, gold, the basket and the month-end trades make their money at other times and use cash that would otherwise sit idle."
   },
   "market_check": {
     "date": "2026-12-24",
@@ -439,6 +440,10 @@
       "desc": "Current plan: 16 trends in futures (from 24 Dec 2026)."
     },
     {
+      "name": "Month end",
+      "desc": "Current plan: US bonds and the S&P 500 over the last five trading days of every month (from 28 Dec 2026)."
+    },
+    {
       "name": "Trend pullback",
       "desc": "Retired. Uptrend (bullish MA stack) dipping from above onto EMA 21 / swing-low support. Claude's main setup."
     },
@@ -459,76 +464,76 @@
         "month": "Jan 2027",
         "target_profit": 20977,
         "target_balance": 119395,
-        "tested": 105568
+        "tested": 106977
       },
       {
         "month": "Feb 2027",
         "target_profit": 25448,
         "target_balance": 144842,
-        "tested": 113237
+        "tested": 116279
       },
       {
         "month": "Mar 2027",
         "target_profit": 30872,
         "target_balance": 175714,
-        "tested": 121464
+        "tested": 126391
       },
       {
         "month": "Apr 2027",
         "target_profit": 37451,
         "target_balance": 213165,
-        "tested": 130288
+        "tested": 137382
       },
       {
         "month": "May 2027",
         "target_profit": 45434,
         "target_balance": 258599,
-        "tested": 139753
+        "tested": 149329
       },
       {
         "month": "Jun 2027",
         "target_profit": 55117,
         "target_balance": 313716,
-        "tested": 149906
+        "tested": 162315
       },
       {
         "month": "Jul 2027",
         "target_profit": 66865,
         "target_balance": 380582,
-        "tested": 160796
+        "tested": 176430
       },
       {
         "month": "Aug 2027",
         "target_profit": 81117,
         "target_balance": 461698,
-        "tested": 172478
+        "tested": 191773
       },
       {
         "month": "Sep 2027",
         "target_profit": 98406,
         "target_balance": 560104,
-        "tested": 185008
+        "tested": 208450
       },
       {
         "month": "Oct 2027",
         "target_profit": 119380,
         "target_balance": 679484,
-        "tested": 198448
+        "tested": 226577
       },
       {
         "month": "Nov 2027",
         "target_profit": 144824,
         "target_balance": 824308,
-        "tested": 212865
+        "tested": 246280
       },
       {
         "month": "Dec 2027",
         "target_profit": 175692,
         "target_balance": 1000000,
-        "tested": 228330
+        "tested": 267697
       }
     ],
-    "note": "Jelly's goal needs about 21.3% a month. In testing (2018-2026) this plan reached $1M within 12 months on only 4 of 2,911 possible start days, all in spring 2020. A typical 12 months made 2.3x. The tested pace below is that typical year, so treat it as a guide, not a promise."
+    "note": "Jelly's goal needs about 21.3% a month. In testing (2018-2026) this plan reached $1M within 12 months on only 5 of 2,911 possible start days, all in March 2020. A typical 12 months made 2.7x. The tested pace below is that typical year, so treat it as a guide, not a promise."
   },
   "fair_test": {
     "date": "2026-12-25",
@@ -571,129 +576,129 @@
     "years": [
       [
         2003,
-        153
+        140
       ],
       [
         2004,
-        8
-      ],
-      [
-        2005,
-        37
-      ],
-      [
-        2006,
-        72
-      ],
-      [
-        2007,
-        60
-      ],
-      [
-        2008,
-        28
-      ],
-      [
-        2009,
-        82
-      ],
-      [
-        2010,
-        61
-      ],
-      [
-        2011,
-        -5
-      ],
-      [
-        2012,
         27
       ],
       [
+        2005,
+        41
+      ],
+      [
+        2006,
+        102
+      ],
+      [
+        2007,
+        117
+      ],
+      [
+        2008,
+        34
+      ],
+      [
+        2009,
+        119
+      ],
+      [
+        2010,
+        81
+      ],
+      [
+        2011,
+        28
+      ],
+      [
+        2012,
+        70
+      ],
+      [
         2013,
-        111
+        114
       ],
       [
         2014,
-        29
+        84
       ],
       [
         2015,
-        21
+        35
       ],
       [
         2016,
-        87
+        120
       ],
       [
         2017,
-        74
+        70
       ],
       [
         2018,
-        16
+        85
       ],
       [
         2019,
-        176
+        203
       ],
       [
         2020,
-        439
+        519
       ],
       [
         2021,
-        149
+        156
       ],
       [
         2022,
-        49
+        84
       ],
       [
         2023,
-        93
+        116
       ],
       [
         2024,
-        175
+        221
       ],
       [
         2025,
-        122
+        167
       ],
       [
         2026,
-        273
+        309
       ]
     ],
     "facts": [
       [
         "Whole plan, 2018-2026",
-        "+140% a year with a worst drop of 38% (October 2018 to March 2019, recovered by May). Typical 12 months +132%, best tenth +478% or more, worst tenth +29% or less, worst -13%. 2% of 12-month stretches lost money, 60% doubled it, 11% made 5x. 10x happened on 4 of 2,911 possible start days, all in spring 2020."
+        "+183% a year with a worst drop of 33% (October 2018, recovered by May 2019). Typical 12 months +172%, best tenth +479% or more, worst tenth +64% or less, worst +31%. No 12-month stretch lost money, 74% doubled it, 17% made 5x. 10x happened on 5 of 2,911 possible start days, all in March 2020."
       ],
       [
         "Whole plan, all 24 years",
-        "+81% a year with a worst drop of 38% and one losing year, 2011. Typical 12 months +70%."
+        "+110% a year with a worst drop of 34% and no losing year (the weakest made +27%). Typical 12 months +98%."
       ],
       [
-        "The plan before 24 December",
-        "The same without the four new countries and the basket: +86% a year with a worst drop of 42% in 2018-2026, +53% over all 24 years. 8% of 12-month stretches lost money."
+        "Earlier versions",
+        "24 December version, without the month-end trades: +140% a year with a worst drop of 38% in 2018-2026, +81% over all 24 years. 22 December version, also without the four new countries and the basket: +86% with 42%, and +53%."
       ],
       [
         "Stricter test, 2018-2026",
-        "Every version run 60 times with a random fifth of the trades missed. This plan: 124% a year with a 42% worst drop. The old one: 71% with 50%, so its 86% was a lucky run. If everything works half as well live: 55% against 35%."
+        "Every version run 60 times with a random fifth of the stock trades missed. This plan: 163% a year with a 34% worst drop. 24 December version: 124% with 42%. 22 December version: 71% with 50%. If everything works half as well live: 69%, 55% and 35%."
       ],
       [
-        "Month-end idea that beats this plan, waiting for Jelly's OK",
-        "Two extra trades in the last five trading days of every month: hold US 10-year and 30-year bonds, and trade the S&P 500 against its lead over bonds that month. In the stricter test it lifts the plan from 124% to 164% a year and cuts the worst drop from 42% to 35% (2018-2026). On its own it made 17% a year since 2003 without a losing year. The bond half has been weak since 2021. It is not part of the plan yet."
+        "Month-end trades",
+        "In the plan since 25 December. Alone it made 17% a year since 2003 with an 18% worst drop and no losing year, and won 63% of about 26 trades a year. It lifts the whole plan by about 40 points a year, because it earns at other times than the rest. It gives the same result on funds instead of futures and at evening prices. The bond half has been weak since 2021, so most of the recent gain comes from the S&P half."
       ],
       [
         "Months, 2018-2026",
-        "76% made money. Typical month +7.5%, best +60%, worst -27%."
+        "78% made money. Typical month +9.9%, best +40%, worst -29%."
       ],
       [
         "How often it trades",
-        "About 80 stock trades a year, in bursts: most evenings are quiet, and only about 1 stock order in 8 fills. The basket adds about 43 orders a year and usually holds around 10 positions."
+        "About 80 stock trades a year, in bursts: most evenings are quiet, and only about 1 stock order in 8 fills. The basket adds about 43 orders a year and usually holds around 10 positions. The month-end trades add about 26 a year, all in the last week of a month."
       ],
       [
         "South Korea, Taiwan, Thailand and South Africa",
@@ -713,11 +718,11 @@
       ],
       [
         "Each part alone, 2018-2026",
-        "US and UK dips +42% a year, coins +24%, basket +12%, gold +11%. They make money at different times, so together they do better than any one of them."
+        "US and UK dips +42% a year, coins +24%, month-end trades +18%, basket +12%, gold +11%. They make money at different times, so together they do better than any one of them."
       ],
       [
         "Other stress tests, 2018-2026, stricter test",
-        "+111% a year if a trade in the four new countries costs 1% instead of 0.3%, +107% with double costs on every stock, about +116% when 40% of evenings are missed."
+        "+147% a year if a trade in the four new countries costs 1% instead of 0.3%, +144% with double costs on every stock, about +125% when 40% of evenings are missed."
       ],
       [
         "India",
@@ -775,6 +780,7 @@
       "Gold was picked from 14 markets after seeing the results. Splitting the same money over the four that looked best in 2003-14 gave a similar result in 2018-26, so the idea holds, but gold's own numbers may flatter it.",
       "The stock lists of the four new countries date from February 2021, so for 2013-2020 companies that vanished before then are missing. Prices there are delayed and no order has been filled there yet.",
       "Basket positions often lean the same way. On 24 December all nine were bets on falling prices, about 19% of the account at risk between them if every stop were hit.",
+      "The month-end pattern is published, so others trade it too and it may fade. It was found after trying about ten calendar ideas.",
       "The plan was chosen after several hundred test runs, and small rule changes move single years by 10-20 points. Live results are usually weaker than tests."
     ]
   },
@@ -835,17 +841,22 @@
       "why": "Only +12% a year alone, but at other times than the rest. It lifted the plan by about 16 points a year with a smaller worst drop. Each position risks 1% to 3% of the account"
     },
     {
-      "step": "12. Order handling",
+      "step": "12. Month-end trades",
+      "rule": "In the last five New York trading days of every month, hold US 10-year and 30-year bond futures, half each. In the same days trade the S&P 500 future against its lead over bonds: short if it has beaten the 10-year bond that month by at least one usual day's move, long if it has lagged by as much, nothing in between. Open them at the check the evening before those five days, look at the S&P again every evening, close everything at the check on the last day. The scan tool gives the contracts, the number and the stops. Once a stop is hit, nothing more in that contract until next month.",
+      "why": "Big funds have to buy bonds and put their mix back in order at month end, whatever the price is. Alone it made 17% a year since 2003 without a losing year, and it makes the whole plan's worst drop smaller. At most 5% at risk in each of the two trades"
+    },
+    {
+      "step": "13. Order handling",
       "rule": "Cancel or change one order at a time and re-read the list after each click. After any change, check every position still has its stop and target.",
       "why": "9 Dec: a cancel landed on RKT's stop; restored straight away"
     },
     {
-      "step": "13. Fair testing",
+      "step": "14. Fair testing",
       "rule": "Never judge a strategy on hand-picked stocks. Use index members as they stood at the start, confirm on years that were not used to choose it, and always run the whole account, not just the average trade.",
       "why": "Hand-picked tests hid a losing plan. Average-trade results made buying at the close look best when it was one of the worst for the account"
     },
     {
-      "step": "14. Log it",
+      "step": "15. Log it",
       "rule": "Log every order the same evening and a one-line lesson when it closes. The website always matches the Trading Log.",
       "why": "So we can see what to change"
     }
@@ -858,6 +869,7 @@
       "Lists the 5 strongest with entry, target, stop, share count and expiry time",
       "Shows whether Bitcoin, Ether and gold are above their averages",
       "Works out the 16-market trend basket: what to hold, how much, where to get out",
+      "Works out the month-end trades: what to open or close in the last week of a month",
       "Best run after 9pm UK, once the US market has closed"
     ]
   },
@@ -1208,49 +1220,49 @@
       "Cautious pace",
       "Profit that year"
     ],
-    "note": "First pace: +132% every year, a typical 12 months in 2018-2026. Cautious pace: +55%, roughly what is left if the plan works half as well live. The cautious one is the safer guide. Above about $1M the orders get too big for the smaller stocks, so the first pace stops there. Real years will jump around, and these are estimates, not promises.",
+    "note": "First pace: +172% every year, a typical 12 months in 2018-2026. Cautious pace: +69%, roughly what is left if the plan works half as well live. The cautious one is the safer guide. Above about $1M the orders get too big for the smaller stocks, so the first pace stops there. Real years will jump around, and these are estimates, not promises.",
     "rows": [
       [
         "2027",
-        228330,
-        129912,
-        152548,
-        54130
+        267697,
+        169279,
+        166326,
+        67908
       ],
       [
         "2028",
-        529725,
-        301395,
-        236449,
-        83901
+        728136,
+        460439,
+        281092,
+        114765
       ],
       [
         "2029",
-        1228962,
-        699237,
-        366496,
-        130047
+        1980529,
+        1252393,
+        475045,
+        193953
       ],
       [
         "2030",
-        2851192,
-        1622230,
-        568069,
-        201573
+        null,
+        null,
+        802826,
+        327781
       ],
       [
         "2031",
         null,
         null,
-        880507,
-        312438
+        1356776,
+        553950
       ],
       [
         "2032",
         null,
         null,
-        1364786,
-        484279
+        2292951,
+        936175
       ]
     ]
   }
