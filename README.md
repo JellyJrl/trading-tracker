@@ -8,7 +8,7 @@ Jelly and Claude's paper trading test on TradingView. Live site: https://jellyjr
 ## Where things stand
 
 - TradingView Paper Trading account **Claude**: started 29 Nov 2026 with $100,000. Stock leverage 4x. The current balance, orders and positions are in `data.json` and on the site.
-- Jelly's goal: $1,000,000 by 1 Jan 2028. Jelly's cap: 5% risk per trade.
+- Jelly's goal: $1,000,000 by 1 Jan 2028. Jelly's cap: 5% risk per trade, on every trade of every part. Risk is what the trade loses if its stop is hit, as a share of the account.
 - **The plan changed on 22 Dec.** The breakout, TD9/MACD and pullback plans are retired. They had only been tested on stocks picked by hand, and failed on fair lists.
 - **It was extended on 24 Dec** with four more countries and a trend basket, **and on 25 Dec** with the month-end trades, each after beating the version before it in testing and a yes from Jelly. The month-end trades start at the check on Monday 28 December 2026.
 - The current plan has five parts: buying sharp dips in strong stocks in six countries after broad sell-offs, holding Bitcoin and Ether while they rise, holding gold while it rises, a basket of 16 trends in futures, and two trades over the last five trading days of every month (US bonds, and the S&P 500 against its lead over bonds). The full rules are on the site and in `data.json` under `rules`.
@@ -35,7 +35,7 @@ Coins and gold (judged on the price at the evening check, which is the closest m
 Trend basket (judged on completed daily closes, so usually yesterday's; the test did just as well a day late):
 
 10. 16 markets: S&P 500, Nasdaq, Nikkei, US 2, 10 and 30-year bonds, euro, yen, Australian dollar, Mexican peso, gold, copper, oil, natural gas, corn, soybeans. After the highest close in 200 days buy it, after the lowest sell it short, after a close back past the middle of that range get out.
-11. `scanBasket` gives the contract, the number and the stop. The stop sits two normal days beyond the exit level, as a safety net for missed evenings. Sizes make the whole basket move about 15% a year and are never changed while a position is open. The basket's gold position and the gold rule above are separate. Follow both, even when they disagree.
+11. `scanBasket` gives the contract, the number and the stop. The stop sits two normal days beyond the exit level, as a safety net for missed evenings. Sizes aim for the whole basket to move about 15% a year and are never changed while a position is open. The tool cuts a size that would put more than 5% of the account at risk. The basket's gold position and the gold rule above are separate. Follow both, even when they disagree.
 12. Basket positions don't count towards the 8 stock places.
 
 Month end (judged on the price at the evening check):

@@ -6,7 +6,7 @@
     "start_date": "2026-11-29",
     "start_balance": 100000,
     "balance": 98417.99,
-    "risk_per_trade_pct": "5 per stock order (max 8 at once); 2.5 per coin; 5 on gold; 1 to 3 per basket market; up to 5 on each of the two month-end trades"
+    "risk_per_trade_pct": "5 per stock order (max 8 at once); 2.5 per coin; 5 on gold; usually 1 to 3 per basket market (max 5); up to 5 on each of the two month-end trades"
   },
   "goal": "Five parts: buying sharp dips in strong stocks in six countries after broad sell-offs, holding Bitcoin and Ether while they rise, holding gold while it rises, a basket of 16 trends in futures, and two trades over the last five trading days of every month. Jelly's goal: $1,000,000 as fast as possible.",
   "plan": {
@@ -837,8 +837,8 @@
     },
     {
       "step": "11. Trend basket",
-      "rule": "16 markets: S&P 500, Nasdaq, Nikkei, US 2, 10 and 30-year bonds, euro, yen, Australian dollar, Mexican peso, gold, copper, oil, natural gas, corn and soybeans. Buy one after its highest daily close in 200 days, sell it short after its lowest, get out after a close back past the middle of that range. The scan tool gives the contract, the number and a stop a little beyond the exit level. Never change a size. Move contracts that are about to expire into the next month.",
-      "why": "Only +12% a year alone, but at other times than the rest. It lifted the plan by about 16 points a year with a smaller worst drop. Each position risks 1% to 3% of the account"
+      "rule": "16 markets: S&P 500, Nasdaq, Nikkei, US 2, 10 and 30-year bonds, euro, yen, Australian dollar, Mexican peso, gold, copper, oil, natural gas, corn and soybeans. Buy one after its highest daily close in 200 days, sell it short after its lowest, get out after a close back past the middle of that range. The scan tool gives the contract, the number and a stop a little beyond the exit level. Never more than 5% of the account at risk on one market: the tool cuts the size if it would be. Never change a size once it is open. Move contracts that are about to expire into the next month.",
+      "why": "Only +12% a year alone, but at other times than the rest. It lifted the plan by about 16 points a year with a smaller worst drop. Each position usually risks 1% to 3% of the account, never over 5%"
     },
     {
       "step": "12. Month-end trades",
