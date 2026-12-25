@@ -1,0 +1,157 @@
+//@version=6
+// Every dip order the plan would have placed, or its mirror image (selling short rallies in weak stocks), with a description of each setup, for tools/test_runner.js.
+// Setup at the close: above SMA 200, ATR 3% to 10% of price, RSI(2) < 30, higher than six months ago. Mirror: below SMA 200, RSI(2) > 70, lower than six months ago.
+// Order: buy limit 1 ATR below that close (sell limit 1 ATR above), next day only. Target 1 ATR, stop 3 ATR, closed at the open after 10 trading days.
+// Record per order: days since the last one (the first counts from 1 Jan 2003) : 38 digits, and if it was filled : result in hundredths of a percent : days held : closes 1, 2, 3 and 5 trading days after the fill day, 0 = the fill day itself (hundredths of a percent from the entry)
+// The 38 digits: 01-02 ATR% x10 (99 = 9.9 or more), 03-05 six-month change % (mirror: fall), 06-07 log10 of the turnover x10, then two digits each:
+//  RSI(2) x3 | distance from SMA 200 % | 1-month change +50 | 3-month change /2 +25 | 12-month change ln x30 +30 | pullback from the 10-day high in ATR x10 | last day in ATR x10 +60 | last 5 days in ATR x5 +50
+//  volume against its 20-day average x10 | close within the day's range | closes in a row in the direction of the dip x10 + such days in the last 5 | opening gap in ATR x10 +50 | ATR 14 against ATR 100 x30 | distance from the 52-week high % | share of the last 126 days on the right side of SMA 50 | biggest one-day move in 126 days %
+indicator("Claude dips with features", overlay = false, dynamic_requests = true, calc_bars_count = 40)
+
+tag     = input.string("a", "Tag")
+symList = input.string("NYSE:KO,NASDAQ:NVDA", "Symbols")
+side    = input.int(1, "1 = buy dips, -1 = sell rallies")
+y0      = input.int(2014, "First year")
+y1      = input.int(2030, "Last year")
+bars    = input.int(4000, "Bars of history")
+
+type Pos
+    float  e
+    float  a
+    int    b
+    int    t
+    int    k
+    bool   x
+    string c
+
+T0 = timestamp("UTC", 2003, 1, 1, 0, 0)
+startT = timestamp("UTC", y0, 1, 1, 0, 0)
+endT = timestamp("UTC", y1 + 1, 1, 1, 0, 0)
+i(float v) => str.tostring(math.round(nz(v)))
+d2(float v) =>
+    int x = int(math.max(0, math.min(99, math.round(nz(v)))))
+    (x < 10 ? "0" : "") + str.tostring(x)
+d3(float v) =>
+    int x = int(math.max(0, math.min(999, math.round(nz(v)))))
+    (x < 10 ? "00" : x < 100 ? "0" : "") + str.tostring(x)
+day(int t) => math.floor((t + 14400000 - T0) / 86400000)
+
+f_exp() =>
+    atr    = ta.atr(14)
+    ap     = atr / close * 100
+    sma200 = ta.sma(close, 200)
+    sma50  = ta.sma(close, 50)
+    rsi2   = ta.rsi(close, 2)
+    volAvg = ta.sma(volume, 20)
+    atr100 = ta.atr(100)
+    hi10   = ta.highest(high, 10)
+    lo10   = ta.lowest(low, 10)
+    hi252  = ta.highest(high, 252)
+    lo252  = ta.lowest(low, 252)
+    r1     = close / close[1] - 1
+    big    = ta.highest(r1 * side, 126) * 100
+    above  = math.sum(side * (close - sma50) > 0 ? 1 : 0, 126) / 126 * 99
+    var int run = 0
+    run   := side * (close - close[1]) < 0 ? run + 1 : 0
+    dn5    = math.sum(side * (close - close[1]) < 0 ? 1 : 0, 5)
+    mom6   = (close / close[126] - 1) * 100
+    r2     = side > 0 ? rsi2 : 100 - rsi2
+    sig    = time >= startT and time < endT and side * (close - sma200) > 0 and ap >= 3 and ap <= 10 and r2 < 30 and side * mom6 >= 0
+    var Pos[]         ps = array.new<Pos>()
+    var array<string> L  = array.new<string>()
+    var int    ld = 0
+    var bool   pend = false
+    var float  pl = na
+    var float  pa = na
+    var int    pt = na
+    int m = array.size(ps)
+    if m > 0
+        for j = m - 1 to 0
+            Pos p = array.get(ps, j)
+            float x = na
+            if p.x
+                x := open
+            else if side * (side > 0 ? low : high) <= side * (p.e - side * 3 * p.a)
+                x := side > 0 ? math.min(open, p.e - 3 * p.a) : math.max(open, p.e + 3 * p.a)
+            else if side * (side > 0 ? high : low) >= side * (p.e + side * p.a)
+                x := side > 0 ? math.max(open, p.e + p.a) : math.min(open, p.e - p.a)
+            else if bar_index - p.b >= 10
+                p.x := true
+            int n = bar_index - p.b
+            if n == 1 or n == 2 or n == 3 or n == 5
+                p.c += ":" + i(side * (close / p.e - 1) * 10000)
+            if not na(x)
+                L.set(p.k, L.get(p.k) + ":" + i(side * (x / p.e - 1) * 10000) + ":" + i(day(time) - p.t) + p.c)
+                array.remove(ps, j)
+    if pend
+        pend := false
+        if side * ((side > 0 ? low : high) - pl) < 0
+            e = side > 0 ? math.min(open, pl) : math.max(open, pl)
+            int k = L.size() - 1
+            string c0 = ":" + i(side * (close / e - 1) * 10000)
+            if side * (side > 0 ? low : high) <= side * (e - side * 3 * pa)
+                L.set(k, L.get(k) + ":" + i(-3 * pa / e * 10000) + ":" + i(day(time) - pt) + c0)
+            else
+                array.push(ps, Pos.new(e, pa, bar_index, pt, k, false, c0))
+    if sig
+        pend := true
+        pl := close - side * atr
+        pa := atr
+        pt := day(time)
+        rng = high - low
+        L.push(i(pt - ld) + ":" + d2(ap * 10) + d3(side * mom6) + d2(math.log10(math.max(nz(volAvg) * close, 1)) * 10)
+          + d2(r2 * 3) + d2(side * (close / sma200 - 1) * 100) + d2(side * (close / close[21] - 1) * 100 + 50) + d2(side * (close / close[63] - 1) * 50 + 25) + d2(side * math.log(close / close[252]) * 30 + 30)
+          + d2((side > 0 ? hi10 - close : close - lo10) / atr * 10) + d2(side * (close - close[1]) / atr * 10 + 60) + d2(side * (close - close[5]) / atr * 5 + 50)
+          + d2(volume / volAvg * 10) + d2(rng > 0 ? (side > 0 ? close - low : high - close) / rng * 99 : 50) + d2(math.min(run, 9) * 10 + dn5) + d2(side * (open - close[1]) / atr * 10 + 50)
+          + d2(atr / atr100 * 30) + d2(side > 0 ? (1 - close / hi252) * 100 : (close / lo252 - 1) * 100) + d2(above) + d2(big))
+        ld := pt
+    string o1 = ""
+    string o2 = ""
+    string o3 = ""
+    if barstate.islast or time >= timenow - 12 * 86400000   // islast: stocks that no longer trade
+        array<string> C = L.copy()
+        m := array.size(ps)
+        if m > 0
+            for j = 0 to m - 1
+                Pos p = array.get(ps, j)
+                C.set(p.k, C.get(p.k) + ":" + i(side * (close / p.e - 1) * 10000) + ":" + i(day(time) - p.t) + p.c)
+        int n = C.size()
+        int h = math.ceil(n / 3.0)
+        if n > 0
+            o1 := C.slice(0, h).join(";") + ";"
+        if n > h
+            o2 := C.slice(h, math.min(2 * h, n)).join(";") + ";"
+        if n > 2 * h
+            o3 := C.slice(2 * h, n).join(";") + ";"
+    [bar_index, o1, o2, o3, L.size(), close]
+
+var syms = str.split(symList, ",")
+int sq = 0
+string buf = ""
+bool lastB = barstate.islastconfirmedhistory
+for sym in syms
+    [nb, o1, o2, o3, n, c] = request.security(sym, "D", f_exp(), ignore_invalid_symbol = true, calc_bars_count = bars)
+    if lastB
+        // bars of history (none = TradingView doesn't know the symbol), then the orders
+        buf += "~" + sym + "|" + (na(nb) ? "none" : str.tostring(nb)) + "|"
+        for o in array.from(o1, o2, o3)
+            int len = na(o) ? 0 : str.length(o)
+            int at = 0
+            while at < len
+                int nx = math.min(at + 3000, len)
+                buf += str.substring(o, at, nx)
+                at := nx
+                while str.length(buf) > 3400
+                    log.info("T|" + tag + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
+                    buf := str.substring(buf, 3400)
+                    sq += 1
+        while str.length(buf) > 3400
+            log.info("T|" + tag + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
+            buf := str.substring(buf, 3400)
+            sq += 1
+if lastB
+    if str.length(buf) > 0
+        log.info("T|" + tag + "|" + str.tostring(sq) + "|" + buf)
+        sq += 1
+    log.info("END|" + tag + "|" + str.tostring(sq) + "|" + str.tostring(syms.size()))
+plot(lastB ? sq : na, "pieces")
