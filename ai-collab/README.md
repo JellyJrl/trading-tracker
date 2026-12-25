@@ -26,14 +26,7 @@ This is an opt-in research assistant for the trading-tracker project. It calls t
    py -m pip install -r ai-collab\requirements.txt
    ```
 
-5. Set the two API keys in the current PowerShell session (paste each key only into your own terminal; do not send it in chat):
-
-   ```powershell
-   $env:OPENAI_API_KEY = Read-Host "OpenAI API key"
-   $env:ANTHROPIC_API_KEY = Read-Host "Anthropic API key"
-   ```
-
-   The values are hidden only if you use a secure secret prompt; PowerShell Read-Host is not masked. Prefer Windows Credential Manager or a local .env file that is excluded from Git for long-term storage. Never commit a .env file.
+5. Copy `ai-collab/.env.example` to `ai-collab/.env` and fill in the two replacement keys using a local text editor on your PC. This file is ignored by Git. Never upload it, commit it, or paste its contents into chat. For stronger protection, use Windows Credential Manager instead.
 
 6. Run a small, low-cost test:
 
