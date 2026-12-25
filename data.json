@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "account": {
     "name": "TradingView Paper Trading (Claude)",
     "currency": "USD",
@@ -23,11 +23,11 @@
     "why": "One stock dipping alone is usually bad news about that company, and buying it earned roughly nothing. When everything drops together, strong stocks tend to bounce within days, in nearly every country tested. Coins, gold, the basket and the month-end trades make their money at other times and use cash that would otherwise sit idle."
   },
   "market_check": {
-    "date": "2026-12-24",
+    "date": "2026-12-25",
     "rows": [
       [
         "US (S&P 1500)",
-        "18",
+        "17",
         "101",
         "0.2x",
         "No new orders"
@@ -55,9 +55,9 @@
       ],
       [
         "Thailand",
-        "4",
+        "3",
         "5",
-        "0.8x",
+        "0.6x",
         "No new orders"
       ],
       [
@@ -71,18 +71,18 @@
     "trends": [
       [
         "Bitcoin",
-        "48,492",
+        "49,421",
         "50-day",
-        "57,754",
-        "-16%",
+        "57,129",
+        "-13%",
         "No position"
       ],
       [
         "Ether",
-        "1,545",
+        "1,573",
         "50-day",
-        "1,693",
-        "-9%",
+        "1,676",
+        "-6%",
         "No position"
       ],
       [
