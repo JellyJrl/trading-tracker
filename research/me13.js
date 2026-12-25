@@ -1,0 +1,4 @@
+// The whole account with the month-end part traded at the time of the evening check (4 pm New York) and at the official closes, 2021 to 2026
+const { plan, dayNo, many, f, end, rd } = require('./base.js'); const fs = require('fs'); const leg = n => { const m = new Map(Object.entries(JSON.parse(fs.readFileSync(`leg_m_${n}.json`))).map(([k, v]) => [+k, v])); return d => m.get(d) || 0; };
+const M15 = rd('basket_margin15.json'), win = leg('win'), u = 1.25; const go = (n, o) => console.log(n.padEnd(46), f(many(o, 2021, end, 60)));
+go('live plan 2021-26', plan()); for (const [n, a, b] of [['month end at the official closes', 'b_day', 's_day'], ['month end at 4 pm New York', 'b_4pm', 's_4pm']]) { const x = leg(a), y = leg(b); go(n, plan({ add: d => (x(d) + y(d)) * u / 100, marg: d => M15(d) + (win(d) ? .15 * u : 0) })); go('   only the S&P half of it', plan({ add: d => y(d) * u / 100, marg: d => M15(d) + (win(d) ? .04 * u : 0) })); }

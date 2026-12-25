@@ -2,7 +2,9 @@
 
 **The question:** what is the best way to make $1,000,000 a year starting from $100,000?
 
-**Where it stands (24 Dec 2026):** the improved version below has been the live plan since the afternoon of 24 December, after Jelly said yes. It keeps everything from the plan of 22 December and adds two things: the same stock dips in South Korea, Taiwan, Thailand and South Africa on their worst sell-off days, and a basket of 16 trends in futures.
+**Where it stands (25 Dec 2026):** the live plan is the one from 24 December and has not changed. One new idea beats it, the month-end part right below. It waits for Jelly's yes or no, and nothing on the paper account, in the rules or in the evening check has been touched for it.
+
+The live plan keeps everything from the plan of 22 December and adds two things: the same stock dips in South Korea, Taiwan, Thailand and South Africa on their worst sell-off days, and a basket of 16 trends in futures.
 
 | 2018-2026 | Plan of 22 Dec | Live plan since 24 Dec |
 |---|---|---|
@@ -15,6 +17,60 @@
 | If everything works half as well | 35% a year | 55% a year |
 
 Nothing tested makes 10x in a year reliably. The live plan did it in one short window only: 4 of the 2,911 days it could have started on, all in March to May 2020 (best 10.7x).
+
+## Waiting for Jelly's decision: a month-end part (tested 25 December)
+
+**The rule.** Two trades in the last five trading days of every month, set at the evening check before those days begin and closed at the check on the last day.
+
+1. **Bonds:** hold US 10-year and 30-year bond futures, half each.
+2. **S&P 500 against its lead:** add up this month's daily moves of the S&P 500 and of the 10-year bond, each divided by its own usual daily move (its "swing"). If the S&P is ahead by 1 or more, sell the S&P future short. If it is behind by 1 or more, buy it. Look again every evening.
+
+Size: one swing is worth 1.25% of the account in each trade. The stop sits 4 swings away, so 5% is at risk per trade, Jelly's cap. After a stop, nothing more in that trade that month. About 26 trades a year, on futures the paper account has (ZN, ZB and MES).
+
+**Why it should work.** Big funds have to do this trading whatever the price is. Bond index funds buy longer bonds on the last days of the month when their index changes, and funds that promise a fixed mix sell what has run ahead and buy what has fallen behind. It is published: [Hartley and Schwarz](https://rodneywhitecenter.wharton.upenn.edu/wp-content/uploads/2019/12/17-19.Schwarz.pdf) for bonds, [Harvey, Mazzoleni and Melone](https://www.nber.org/papers/w33554) for the rebalancing.
+
+**What it does to the whole account** (real contracts, 60 runs with a random fifth of the stock trades missed):
+
+| | 2015-20 | 2021-26 | 2018-26 |
+|---|---|---|---|
+| Live plan | 95% a year, drop 40% | 120%, drop 36% | 124%, drop 42% |
+| With the month-end part | 132% a year, drop 32% | 150%, drop 33% | 164%, drop 35% |
+| With it at 4% risk a trade | 122% a year, drop 34% | 142%, drop 33% | 154%, drop 35% |
+
+| One run, 2018-26 | Live plan | With the month-end part |
+|---|---|---|
+| Gain a year | 140% | 184% |
+| Worst drop (counting the margin the futures tie up) | 39% | 33% |
+| Typical 12 months | +130% | +172% |
+| Worst 12 months | -18% | +32% |
+| 12-month stretches that doubled the account | 59% | 74% |
+| 12-month stretches that made 5x | 12% | 17% |
+| 12-month stretches that made 10x | 0% | 0% |
+| Typical time from $98K to $1M | 2.4 years | 2.1 years |
+
+If everything works half as well: 69% a year instead of 56%. If only the new part works half as well: 144% (stricter test). If it earns nothing at all: 125%, so it costs nothing to carry.
+
+**On its own** at that size: 17% a year since 2003 with an 18% worst drop, 18% a year since 2018 with a 13% drop, and not one losing calendar year. 63% of the trades win.
+
+**Checks it passed.**
+
+- Every stretch: Sharpe 1.0 in 2003-10, 1.7 in 2011-17, 1.5 in 2018-26 (1 is good, 2 is rare). Without its ten best months it is still 1.2.
+- The settings next to it (4 or 5 days, a lead of 0, 1 or 2, stops at 3, 4 or 5 swings, other bonds, four share indexes instead of one) all give similar results.
+- It shows up in 14 of 15 share indexes (not in China's) and in 11 of 13 bond futures (weak in Italy, missing in Australia), and not in currencies or raw materials, which is what the explanation says.
+- The S&P pattern is only there in the last four or five days, not on other days of the month.
+- Same rule on other data, the funds SPY, IEF and TLT: Sharpe 0.9 for the S&P half and 0.8 to 1.0 for bonds.
+- Traded at 4pm New York prices (9pm UK, when the evening check runs) and not at the official closes: 145% against 149% a year for the whole account in 2021-26, where the live plan makes 119%.
+
+**Catches.**
+
+- The bond half has been weak since 2021: about 2 swings a year against 4 to 9 before. Most of the gain since then comes from the S&P half: at evening prices the whole account makes 139% a year in 2021-26 with that half alone and 145% with both.
+- It is published, so it may fade.
+- About ten calendar ideas were tried to find it. Trying even 200 useless ideas on 24 years would typically turn up a best Sharpe of 0.6, and this one has 1.4.
+- It is sometimes against the crowd: short the S&P in the last week of a good month.
+
+**December.** The window is 24, 28, 29, 30 and 31 December. The S&P is ahead by 2.4 swings after the 24th, so the rule says long bonds and short the S&P: about 2 ZN, 1 ZB and 2 MES at $98K. Starting at the check on Monday 28 December would still catch the last three days, which have earned about three quarters of the whole gain on average.
+
+To replay it: `cd research`, then `MORE=new_markets_orders.txt node month_end.js` (basket in any size instead of whole contracts, so every number comes out a little higher).
 
 ## The improved version, live since 24 December
 
@@ -33,7 +89,7 @@ They were picked from 18 countries on their 2013-20 results only, and 2021-26 th
 
 **Catches.** The basket has made little since April 2024 (+12% in all, with a 25% drop on the way), so it is there to steady the plan, not to carry it. The four countries' quotes are delayed (20 minutes in Korea). The paper account accepts the orders, but none has been filled there yet (24 Dec). Their stock lists date from February 2021, so for 2015-20 companies that vanished before then are missing. Real brokers charge more there: at 1% a trade the improved version still makes 111% a year in the stricter test.
 
-To replay it: `cd research`, then `MORE=new_markets_orders.txt node improved.js`.
+To replay it: `cd research`, then `MORE=new_markets_orders.txt node improved.js`. It gives 150% a year with a 39% drop (131% and 42% in the stricter test), because it holds the basket in any size. The 140% and 124% above come from whole contracts that fit a $98K account.
 
 ## Starting a research session
 
@@ -91,6 +147,31 @@ To replay it: `cd research`, then `MORE=new_markets_orders.txt node improved.js`
 | Dips in stock indexes | Fine until 2017, about zero since 2018 |
 | Turn of the month in stock indexes | 3% to 5% a year, too small to matter |
 | Selling volatility (VIX futures) while it falls | Good until 2017, about zero since 2018 |
+| **Month end: bonds held, S&P 500 traded against its lead** (25 Dec) | **Beats the plan, waiting for Jelly's decision.** See the top of this file |
+| Other weights: coins at 37.5% each, basket at 25% or 30% | More gain only for a bigger drop: 137% with a 51% drop, 132% with 45%, 138% with 46% |
+| 8 to 12 orders a night with 8 to 16 places, as if unfilled orders took up nothing | 132% to 148% a year, drops of 46% to 48% |
+| Choosing dips by something other than the six-month gain: 16 features and mixes of them, 2003-20 | None is better. Six-month gain +0.12R, the others +0.10R to +0.12R, a random pick +0.10R |
+| Which day of a sell-off to buy | The first day pays least (+0.02R in 2003-20, +0.09R since), from the seventh day most (+0.19R in both). Skipping the early days, or buying less deep later on, still doesn't beat the plan |
+| Getting out of a dip that closes below the buying price | Wrong move: from there those trades still earn about half an ATR on average |
+| Selling index futures against the dips | Less steady, not more (weekly Sharpe 1.73 down to 1.57) |
+| The dip plan upside down: selling rallies in weak S&P 500 stocks | +0.02R a trade, nothing |
+| Dips close to a company's results, or by whether the last results beat forecasts (62,000 reports, 4,900 trades, 2015-26) | No pattern that holds in both halves |
+| Earnings surprises with the actual figures | Shares that beat by a lot and jumped do go on a little, but a book that buys them a day later and sells the S&P against them made 0% to 5% a year in 2022-26, Sharpe 0 to 0.3 |
+| Days around Fed decisions, and the "even weeks" between them | S&P on decision day: Sharpe 0.8 in 2003-10, 0.5 in 2011-17, below zero since 2018. Even weeks the same |
+| Weekdays, option expiry weeks, days before holidays, bond auctions, currency hedging and "dash for cash" at month end | Nothing steady. Currency hedging worked until 2017, the auction pattern only since 2018 |
+| US sector and country funds against the S&P in the last days of the month (17 funds) | Nothing steady. Utilities did best and have done nothing since 2018 |
+| Single stocks giving back their month in its last days | +0.5% to +0.75% for the laggards in 2021-26, not clear of luck |
+| Same-month seasonality | Futures: Sharpe 0.4, about zero since 2018. Single US stocks: the best tenth beat the average share by 0.3% to 1.1% a month in every stretch since 2003, but that means swapping 20 to 100 stocks every month, costs take a good part, and it uses margin the dips need |
+| Monthly momentum, reversal, five-year losers, calm stocks, last year's losers in January (S&P 500 and 1500 lists, 2003-26) | Nothing steady |
+| Basis momentum in raw materials: long those whose nearest contract has beaten the next one, short the opposite | Real, but too big for this account. Sharpe 0.9 in 2003-10, 0.4 in 2011-17, 1.0 in 2018-26 on 18 markets, and it would lift the plan by about 17 points a year. It lives in cattle, hogs, petrol, heating oil, platinum and palladium, whose contracts move $500 to $4,500 a day, while this account has room for about $125 in each market. On the ten markets with small contracts it is 0.2 |
+| 29 pairs of related futures coming back together | Nothing, even before costs. The two that looked good only close at different times of day |
+| Buying pullbacks inside a trend in 52 futures | Sharpe 0.2, nothing since 2018 |
+| Futures: five-year value, ranking by 12-month gain, faster trends | Value loses, ranking 0.6, trends of 20 to 100 days are worse than 200 to 300 |
+| Nasdaq above its 200-day average on top of the plan | 141% a year with a 49% drop. More risk, not a better plan |
+| Two share classes of the same company (72 pairs) | About 0.4% a trade where both classes trade enough, 42 trades a year at 2.8x the account. Too small. The big profits were all in classes that hardly trade |
+| Overnight holds in about 40 funds | 0.05% to 0.09% a night before costs, and costs take about half. Needs two runs a day |
+| Coins on 20-day highs instead of the 50-day average, and coin calendar habits | Better in 2015-20, worse in 2021-26, within luck. The habits are gone since 2022 |
+| Share indexes that lag behind the others | Looks brilliant (Sharpe 5) and is only different closing times. Gone with a day's wait |
 | Busy-market rule at 1.2x or 1.3x instead of 1.5x | 4 to 13 points a year more with drops 2 to 4 points bigger. Too close to luck to change |
 | More orders a night, or 10 to 16 slots with less risk each | No better than 5 orders and 8 slots |
 
@@ -100,10 +181,9 @@ The TradingView test is missing about a quarter of the companies on its lists, m
 
 ## Not tried yet
 
-- **Earnings surprises with the actual figures.** Beat by a lot against the forecast, using `request.earnings`. The price reaction alone showed nothing, so expect little.
-- **Overnight holds.** Buy near the close and sell at the next open. Costs are the likely problem.
-
-- **KOSDAQ and other second boards** in Korea, Taiwan (TPEX) and Thailand (mai). No dated list found yet.
+- **KOSDAQ and other second boards** in Korea, Taiwan (TPEX) and Thailand (mai). They would compete for the same eight places on the same days, so expect little.
+- **Value against growth and property against the S&P** in the last three days of the month ([Quantpedia](https://quantpedia.com/the-end-of-month-effect-in-value-growth-and-real%e2%80%91estate-equity-spreads/)). The sector funds tried here showed nothing, so expect little.
+- **Basis momentum again** once the account is near $1M and the full-size contracts fit.
 
 Tempting but not real: betting against small stocks that spike. The day's biggest gainer at the opening bell was lower by 11am on 67% of 271 days, but brokers rarely have those shares to lend, and the worst one went up another 149% in that time. A paper account would hide both problems.
 
@@ -123,6 +203,12 @@ Tempting but not real: betting against small stocks that spike. The day's bigges
 - A paper account pays no interest and no roll on CFDs. Futures prices include the roll, so a test on them makes commodity and bond trends look better than the paper account will.
 - Most slow ideas can be tested without TradingView: see `research/README.md`. `research/plan.js` replays the whole plan in seconds.
 - To copy a big result out of the browser, return it as plain text in pieces (`trText`, `trPart` in `tools/test_runner.js`). Encoded data is blocked.
+- `daily_export.pine` rounds the day, so US stocks and funds come out one day late. Take one day off before counting days of the month. Futures and coins are right.
+- The daily close of a future is the official closing price (bonds 3pm in New York, S&P 4pm), not the last trade. With "Bars" 120 and "New York hour" 16 the exporter gives 4pm prices back to July 2020, which is what the evening check trades at. "Bars" M gives monthly closes.
+- Markets that close at different times fake an edge: the later one already knows. Anything that compares two of them has to survive a one-day wait.
+- `request.earnings` shows a report the day after it came out. Run it on BITSTAMP:BTCUSD, which has a bar every day (`backtest/earnings_dates.pine`).
+- The log pane only draws about 66 pieces, so keep a batch under 200,000 characters: 3 symbols a time for "oc" since 2002, 2 for "ohlc", 40 for monthly closes. Pull at most 17 `trPart` pieces per browser call.
+- More finished results in that database: `feat <list>` (every dip order with 16 features), `short <list>`, `exp over`, `exp pairs`, `exp ohlc`, `exp ny16`, `fut2_ticks` (second contracts), `earn us`, `month us`.
 - Stock lists as they stood: https://github.com/fja05680/sp500 (S&P 500), dated Wikipedia revisions (other indexes), https://github.com/rreichel3/US-Stock-Symbols (every US stock, dated copies).
 
 ## Sessions
@@ -133,3 +219,4 @@ Tempting but not real: betting against small stocks that spike. The day's bigges
 | 23 Dec 2026 | Grading by setup, bolder versions, Ross Cameron's day trading, opening breakouts | Plan unchanged |
 | 24 Dec 2026, midday | Trend basket, wider coins, stock rotation, jumps, reversals, index dips, volatility, order limits, a check of the dips with vanished companies included | One lead: the trend basket |
 | 24 Dec 2026, afternoon | The basket on real futures to 23 Dec, carry, dips on every listed company in 18 countries, repeat runs with random gaps, contract sizes and margin | The improved version at the top of this file, live the same afternoon |
+| 25 Dec 2026 | Calendar and flow ideas in futures, 4pm prices, earnings, Fed days, every dip with 16 features, hedges, shorts, share classes, overnight holds, basis momentum, pairs, monthly habits of single stocks | One idea beats the plan: the month-end part. Waiting for Jelly's decision |

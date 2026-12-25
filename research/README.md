@@ -16,3 +16,18 @@ Added on 24 Dec 2026:
 - `robust.js`, `robust4.js`, `world3.js`, `world4.js`, `strict.js`, `stress.js`, `pace.js`: account runs with other countries, limits and costs.
 - `halves.py`, `ranks.py`, `tbtest.py`: which markets, which stocks and which days the dips work on.
 - `carry1.py`: what futures earn from being held.
+
+Added on 25 Dec 2026. The month-end part, which beats the live plan and waits for Jelly's decision:
+
+- `MORE=new_markets_orders.txt node month_end.js` replays the whole account with and without it from the files kept here (`month_end_bonds.json`, `month_end_sp500.json`: daily results in swings; `month_end_days.json`: the days it holds something; `basket_margin15.json`: margin the trend basket ties up).
+- `month_end.py` builds those files from futures prices with real highs, lows and stops. `me2.py`: every market. `me9.py`: contract changes, calendar months, lucky months, luck from many tries. `me10.py`: the same rule on SPY, IEF and TLT. `me12.py` and `me13.js`: traded at 4pm New York prices. `me14.py`: does it matter who is ahead. `mix2.js`: more risk elsewhere on top of it.
+- `base.js`, `me6.js`: the same runs with whole contracts. They need `basket16.json`, which `export_basket.py` makes from the futures prices.
+
+Everything else tried that day:
+
+- `feat.py`, `feat_export.py`, `dayf.py`, `f3.py`, `f5.py`, `f6.py`, `dep.py`, `dep.js`, `path1.py`, `hedge1.py`: every dip with 16 features, days of a sell-off, buy depths, early exits, hedges.
+- `earn1.py`, `earn2.py`, `earn3.py`: company results. `month1.py`: monthly habits of single stocks. `rev1.py`: laggards against leaders.
+- `cal1.py`, `cal3.py`, `cal4.py`, `cal5.py`, `reb1.py`, `auc1.py`, `fed1.py`: calendar and flow ideas. The Fed dates come from https://github.com/vtasca/fed-statement-scraping (`communications.csv`, saved as `dl/fed/c.csv`).
+- `bm1.py`, `bm2.py`: basis momentum. `pairs1.py`, `pull1.py`, `fac1.py`: pairs, pullbacks and other habits of futures. `coin6.py`, `legs_make.py`: other coin rules.
+
+They read prices exported with `backtest/daily_export.pine` (`ohlc.txt`, `bondetf.txt`, `ny16.txt`, `month.txt`, `tvfut/fut_ticks.txt`, `tvfut/fut2_ticks.txt`), `backtest/dips_features.pine` (`feat_a.txt`, `feat_b.txt`) and `backtest/earnings_dates.pine` (`earn.txt`). The finished exports sit in Jelly's Chrome, see "Things learned" in `RESEARCH.md`.
