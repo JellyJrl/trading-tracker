@@ -2,8 +2,8 @@
 // Every dip order the plan would have placed, or its mirror image (selling short rallies in weak stocks), with a description of each setup, for tools/test_runner.js.
 // Setup at the close: above SMA 200, ATR 3% to 10% of price, RSI(2) < 30, higher than six months ago. Mirror: below SMA 200, RSI(2) > 70, lower than six months ago.
 // Order: buy limit 1 ATR below that close (sell limit 1 ATR above), next day only. Target 1 ATR, stop 3 ATR, closed at the open after 10 trading days.
-// Record per order: days since the last one (the first counts from 1 Jan 2003) : 38 digits, and if it was filled : result in hundredths of a percent : days held : closes 1, 2, 3 and 5 trading days after the fill day, 0 = the fill day itself (hundredths of a percent from the entry)
-// The 38 digits: 01-02 ATR% x10 (99 = 9.9 or more), 03-05 six-month change % (mirror: fall), 06-07 log10 of the turnover x10, then two digits each:
+// Record per order: days since the last one (the first counts from 1 Jan 2003) : 39 digits, and if it was filled : result in hundredths of a percent : days held : closes 1, 2, 3 and 5 trading days after the fill day, 0 = the fill day itself (hundredths of a percent from the entry)
+// The 39 digits: 01-02 ATR% x10 (99 = 9.9 or more), 03-05 six-month change % (mirror: fall), 06-07 log10 of the turnover x10, then two digits each:
 //  RSI(2) x3 | distance from SMA 200 % | 1-month change +50 | 3-month change /2 +25 | 12-month change ln x30 +30 | pullback from the 10-day high in ATR x10 | last day in ATR x10 +60 | last 5 days in ATR x5 +50
 //  volume against its 20-day average x10 | close within the day's range | closes in a row in the direction of the dip x10 + such days in the last 5 | opening gap in ATR x10 +50 | ATR 14 against ATR 100 x30 | distance from the 52-week high % | share of the last 126 days on the right side of SMA 50 | biggest one-day move in 126 days %
 indicator("Claude dips with features", overlay = false, dynamic_requests = true, calc_bars_count = 40)

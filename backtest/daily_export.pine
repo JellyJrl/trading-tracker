@@ -3,6 +3,7 @@
 // "probe": first day | last day : number of bars : last price : name          (days since 1 Jan 2001)
 // "data" : first day | change from close to close in hundredths of a percent, comma after each. "+3:" in front means three days since the bar before
 // "oc"   : first day | change overnight / change from open to close, both in hundredths of a percent
+// "ohlc" : first day | change overnight / open to high / open to low / open to close, all in hundredths of a percent. Long: start it in 2010 or later
 // "ticks": first day | tick size : first price : last price, then the change in ticks, comma after each. For futures, whose joined-up history can go below zero
 // Futures: write the symbol as COMEX:GC1!. With "Join futures" on, the jumps between contracts are taken out, which is what holding and rolling them earns
 indicator("Claude daily export", overlay = false, dynamic_requests = true, calc_bars_count = 40)
@@ -10,11 +11,12 @@ indicator("Claude daily export", overlay = false, dynamic_requests = true, calc_
 tag     = input.string("a", "Tag")
 symList = input.string("OANDA:EURUSD,BINANCE:BTCUSDT", "Symbols")
 mode    = input.string("probe", "Mode")
-startT  = input.time(timestamp("2002-01-01"), "Start")
+y0      = input.int(2002, "First year")
 bars    = input.int(7000, "Bars of history")
 join    = input.bool(true, "Join futures")
 
 T0 = timestamp("UTC", 2001, 1, 1, 0, 0)
+startT = timestamp("UTC", y0, 1, 1, 0, 0)
 // Each day's text goes into a list and is joined only on the last few bars. Growing one long text bar by bar runs out of memory
 f_d() =>
     var int           n  = 0
@@ -29,7 +31,7 @@ f_d() =>
             d0 := d
             f := mode == "ticks" ? str.tostring(syminfo.mintick, "#.##########") + ":" + str.tostring(close, "#.##########") + "," : ""
         else if mode != "probe"
-            L.push((d - pd != 1 ? "+" + str.tostring(d - pd) + ":" : "") + (mode == "ticks" ? str.tostring(math.round((close - p) / syminfo.mintick)) : mode == "oc" ? str.tostring(math.round((open / p - 1) * 10000)) + "/" + str.tostring(math.round((close / open - 1) * 10000)) : str.tostring(math.round((close / p - 1) * 10000))))
+            L.push((d - pd != 1 ? "+" + str.tostring(d - pd) + ":" : "") + (mode == "ticks" ? str.tostring(math.round((close - p) / syminfo.mintick)) : mode == "oc" ? str.tostring(math.round((open / p - 1) * 10000)) + "/" + str.tostring(math.round((close / open - 1) * 10000)) : mode == "ohlc" ? str.tostring(math.round((open / p - 1) * 10000)) + "/" + str.tostring(math.round((high / open - 1) * 10000)) + "/" + str.tostring(math.round((low / open - 1) * 10000)) + "/" + str.tostring(math.round((close / open - 1) * 10000)) : str.tostring(math.round((close / p - 1) * 10000))))
         p := close
         pd := d
         n += 1
