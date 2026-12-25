@@ -191,7 +191,7 @@ ChatGPT says it re-ran nothing, so our agreement is agreement on reasoning, not 
 | Basket at full size, as if just opened | 39% | 64% | 92% |
 
 - **Verified:** measured to the original stops, open profits included, the full-size figure once reached 140%.
-- **Verified, needs the user's attention:** the basket has no 5% check. 3 of 198 basket positions since 2018 would have opened with 5.0% to 5.5% of the account at risk, just over the user's cap. The live tool sizes the same way.
+- **Verified, needs the user's attention:** the basket has no 5% check. 3 of 198 basket positions since 2018 would have opened with 5.0% to 5.5% of the account at risk, just over the user's cap. The live tool sizes the same way. **Fixed later on 25 December, with the user's yes:** the live tool now cuts any basket size that would put more than 5% at risk.
 - **Agree:** this is a stress figure, not a forecast. Some parts offset each other, so all stops at once is unlikely. Gaps can also make it worse.
 - **Verified, on the 20% gap:** since 2021 the worst day for strong, lively US stocks as a group was -9.1% (9 May 2022). At the highest exposure, 3.0x, that costs about 27%. So 20% is more than twice the worst day in that data, which does not include March 2020. Single stocks fell over 20% in a day about once in 780 stock-days.
 - **Not done:** the other five countries, stocks locked at a price limit, and joint shocks with futures.
