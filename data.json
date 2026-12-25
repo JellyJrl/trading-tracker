@@ -690,7 +690,7 @@
       ],
       [
         "Month-end trades",
-        "In the plan since 25 December. Alone it made 17% a year since 2003 with an 18% worst drop and no losing year, and won 63% of about 26 trades a year. It lifts the whole plan by about 40 points a year, because it earns at other times than the rest. It gives the same result on funds instead of futures and at evening prices. The bond half has been weak since 2021, so most of the recent gain comes from the S&P half."
+        "In the plan since 25 December. Alone they made 17% a year since 2003 with an 18% worst drop and no losing year, and won 63% of about 26 trades a year. They lift the whole plan by about 40 points a year, because they earn at other times than the rest. They do about as well on funds instead of futures, and at evening prices. The bond half has been weak since 2021, so most of the recent gain comes from the S&P half."
       ],
       [
         "Months, 2018-2026",
@@ -843,7 +843,7 @@
     {
       "step": "12. Month-end trades",
       "rule": "In the last five New York trading days of every month, hold US 10-year and 30-year bond futures, half each. In the same days trade the S&P 500 future against its lead over bonds: short if it has beaten the 10-year bond that month by at least one usual day's move, long if it has lagged by as much, nothing in between. Open them at the check the evening before those five days, look at the S&P again every evening, close everything at the check on the last day. The scan tool gives the contracts, the number and the stops. Once a stop is hit, nothing more in that contract until next month.",
-      "why": "Big funds have to buy bonds and put their mix back in order at month end, whatever the price is. Alone it made 17% a year since 2003 without a losing year, and it makes the whole plan's worst drop smaller. At most 5% at risk in each of the two trades"
+      "why": "Big funds have to buy bonds and put their mix back in order at month end, whatever the price is. Alone they made 17% a year since 2003 without a losing year, and they make the whole plan's worst drop smaller. At most 5% at risk in each of the two trades"
     },
     {
       "step": "13. Order handling",
