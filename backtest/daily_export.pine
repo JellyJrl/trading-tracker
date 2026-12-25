@@ -5,6 +5,7 @@
 // "oc"   : first day | change overnight / change from open to close, both in hundredths of a percent
 // "ohlc" : first day | change overnight / open to high / open to low / open to close, all in hundredths of a percent. Long: start it in 2010 or later
 // "ticks": first day | tick size : first price : last price, then the change in ticks, comma after each. For futures, whose joined-up history can go below zero
+// "Bars" and "New York hour": with 120 and 16, "ticks" and "data" use the price at 4 pm in New York (21:00 in the UK, when the evening check runs) in place of the official daily close. Goes back about three years
 // Futures: write the symbol as COMEX:GC1!. With "Join futures" on, the jumps between contracts are taken out, which is what holding and rolling them earns
 indicator("Claude daily export", overlay = false, dynamic_requests = true, calc_bars_count = 40)
 
@@ -14,6 +15,8 @@ mode    = input.string("probe", "Mode")
 y0      = input.int(2002, "First year")
 bars    = input.int(7000, "Bars of history")
 join    = input.bool(true, "Join futures")
+tf      = input.string("D", "Bars")
+ny      = input.int(0, "New York hour (0 = off)")
 
 T0 = timestamp("UTC", 2001, 1, 1, 0, 0)
 startT = timestamp("UTC", y0, 1, 1, 0, 0)
@@ -25,7 +28,7 @@ f_d() =>
     var float         p  = na
     var string        f  = ""
     var array<string> L  = array.new<string>()
-    if time >= startT and not na(close) and (close > 0 or mode == "ticks")
+    if time >= startT and not na(close) and (close > 0 or mode == "ticks") and (ny == 0 or hour(time_close, "America/New_York") == ny)
         d = math.round((time - T0) / 86400000)
         if n == 0
             d0 := d
@@ -54,7 +57,7 @@ int sq = 0
 string buf = ""
 bool lastB = barstate.islastconfirmedhistory
 for sym in syms
-    [a, b, n, o1, o2, o3, p] = request.security(join and str.contains(sym, "!") ? ticker.modify(sym, backadjustment = backadjustment.on) : sym, "D", f_d(), ignore_invalid_symbol = true, calc_bars_count = bars)
+    [a, b, n, o1, o2, o3, p] = request.security(join and str.contains(sym, "!") ? ticker.modify(sym, backadjustment = backadjustment.on) : sym, tf, f_d(), ignore_invalid_symbol = true, calc_bars_count = bars)
     if lastB
         buf += "~" + sym + "|" + (na(n) ? "0|none" : str.tostring(a) + "|" + (mode == "probe" ? str.tostring(b) + ":" + str.tostring(n) + ":" + str.tostring(p) : ""))
         // a text can hold about 40,000 characters and a log line about 4,000, so long histories go out in slices
