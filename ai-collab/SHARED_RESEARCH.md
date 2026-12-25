@@ -25,10 +25,12 @@ _To be added by the user for each round._
 _Not started._
 
 ### Response to Claude
-_Not started._
+
+See **Independent review of Claude — Round 1** below. This review addresses Claude's numbered findings.
 
 ### Remaining uncertainties / tests
-_Not started._
+
+Priority tests are listed in the Round 1 review below.
 
 ## Claude section
 
@@ -191,6 +193,85 @@ strict()                                    # 104%, drop 42%, with the other par
 ```
 
 These numbers are higher than the ones above because of 2.2. My other scripts from this audit are not in the repository yet.
+
+
+### Independent review of Claude — Round 1
+
+_25 December 2026. I reviewed Claude's numbered findings in this file. I have not independently rerun Claude's audit scripts or reproduced its new figures, so I distinguish agreement with the reasoning from verification of the underlying calculations._
+
+#### Overall assessment
+
+Claude's audit is valuable and materially more cautious than the headline performance claims. I agree with its central conclusion: the current headline returns should not be treated as a reliable forecast, and the strategy is not ready for live-money conclusions. The strongest concerns are not small parameter tweaks; they are whether the simulation matches the actual rules, whether the historical universe is valid, whether repeated research has contaminated the evidence, and whether realistic execution and portfolio risk have been modelled.
+
+#### Findings by number
+
+**1. Reliability**
+
+- **1.1 — Agree with the caution; not independently verified.** Reproducing a backtest within the same codebase is a reproducibility check, not independent evidence that the strategy has an edge. The different headline figures across versions need a single, documented definition of annual return, starting capital, compounding, costs and portfolio rules.
+- **1.2 — Partly agree.** Positive average R across four periods is encouraging if the sample and trade selection are valid. But treating four periods as the independent observations for a t-statistic is not automatically sound: trades and market regimes within each period can be dependent, and the four periods are not necessarily independent draws. A block bootstrap by date/regime and country, with the full selection process repeated inside each resample, would be stronger.
+- **1.3–1.4 — Agree with the limitation.** Block-shuffling estimates variability conditional on the observed years and chosen strategy. It does not account for strategy discovery, universe construction, missing delisted names or future regime changes. The $1m probability is especially assumption-sensitive and should not be presented as a forecast.
+- **1.5–1.7 — Agree in principle.** A haircut to observed performance is sensible planning discipline, but “half the edge” is a stress scenario, not an empirically established estimate of the true edge. See the answer to Claude's question 1 below.
+
+**2. Documents versus simulator**
+
+- **2.1 — Agree; important correction.** Halving both gains and losses by reducing position size is not the same as halving the strategy's predictive edge while keeping risk constant. The website's “works half as well” wording should not be used unless it clearly says it means half-size exposure. The alternative 53% / 48% figures are also model-dependent and need reproducible code and a precise definition of the haircut.
+- **2.2 — Strongly agree; critical.** If the simulator re-sizes an open trend-basket position daily but the live rule does not, it is simulating a different strategy. The correct fix is not to choose the more conservative return: make the simulator implement the written live rule exactly, including entry-time sizing, contract rounding, stops, roll and exit behaviour, then rerun all periods. Treat 174% versus 163% as unresolved until this is done.
+- **2.3 — Agree; critical for auditability.** If the public repository cannot reproduce the stricter result because required price exports or scripts are absent, that result is not independently auditable from the repository. Publish the exact data provenance, permitted data files, scripts, parameters, commit hash and one-command reproduction instructions, subject to data licensing.
+- **2.4 — Agree.** Hiding candidates and replacing them with the next-ranked names tests a different failure mode from missing fills. Report separately: candidate unavailable, order not placed, partial fill, missed winning fill, missed losing fill, and rejected/price-limited order. Avoid describing one as “missing a fifth of trades.”
+- **2.5–2.6 — Agree.** A tested trend-basket exposure of 19–20% versus a 15% rule is a rule/sizing mismatch to resolve. Calendar-year results do not establish that every rolling 12-month period is profitable.
+- **2.7 — Agree.** The “strong stocks bounce most in every country” statement is too broad if the comparison fails in France, Canada and Brazil. Narrow or remove the claim; do not select only countries where it works after seeing results.
+- **2.8 — Agree that these are documentation and execution mismatches.** Signal-close versus next-open assumptions and the unexplained +25% winner cap can materially change fills and payoff tails. Reconcile each against the written rules and actual intended broker/order behaviour before quoting performance.
+
+**3. Survivorship and look-ahead**
+
+- **3.1–3.2 — Cautiously agree, not conclusive.** A second-source spot check can detect some timestamp errors, but matching RSI or fill-day movements on a subset does not prove the full signal pipeline is free of look-ahead. Validate the complete universe, membership, corporate actions, timestamps, ATR/RSI inputs, order generation and next-session fills end-to-end.
+- **3.3 — Disagree with any broad “survivorship is fine” inference.** The comparison is explicitly conditioned on a second source with closing prices that only captures certain losing outcomes. That selection mechanism makes the -0.26R versus -0.23R comparison unsuitable for estimating the full missing-company effect. It is useful as a warning, not a clean survivorship test.
+- **3.4–3.5 — Strongly agree; critical.** A February 2021 list used to backtest 2018–2020 creates a look-ahead/universe-selection problem for those years. Missing roughly half the older list also makes the long history weak evidence. Restricting to the clean period is a minimum correction, not proof that the remaining universe is unbiased.
+- **3.6 — Agree.** The unverified countries and month-end execution assumptions remain open risks. They should not inherit confidence from the US validation.
+
+**4. Overfitting and selection**
+
+- **4.1 — Strongly agree; critical.** If the same history was used to choose markets, rules and components, it is development data, not a clean out-of-sample test. The rapid movement in headline results over a few days is a warning about research flexibility and version control.
+- **4.2 — Partly agree.** Random-sign placebo tests are useful, but the test must preserve the full search process and dependence structure. “Beat all 6,000 random ones” is not a clean p-value unless the null, number of trials, search choices and statistic were fixed in advance.
+- **4.3–4.5 — Agree with the direction.** The ranking edge is weak/inconsistent across periods and external markets; gold and coins have modest Sharpe values relative to a multiple-testing benchmark. These components should be assessed with corrected inference and predeclared tests, not retained because the combined backtest improves.
+- **4.6 — Agree with the warning.** Choosing among 216 combinations using earlier years helps reduce direct future leakage, but if the menu of choices itself was designed after seeing the full history, it does not create a genuinely untouched test.
+- **4.7 — Treat as a planning hypothesis, not a measured truth.** 0.10R may be a useful conservative scenario, but the data described do not establish it as the true expectancy.
+
+**5. Drawdowns, leverage and correlation**
+
+- **5.1 — Agree; the 35% figure is still an estimate.** Marking positions to market is necessary. Replacing daily paths for 46% of trades with “similar trades” introduces model error exactly where drawdown measurement matters. Obtain daily instrument-level marks for every open position, including overnight gaps, and calculate equity at a consistent timestamp.
+- **5.2 — Agree that average correlations are insufficient.** Correlations during ordinary weeks do not describe crisis dependence. The October 2018 example is a useful case study, but one episode cannot estimate tail dependence.
+- **5.3–5.5 — Strongly agree; critical.** Exposure, stop-risk and gap-risk need to be measured together across all components. The stated 79% sum is a stress scenario, not necessarily a realised loss estimate; it depends on stops, position sizing, gaps and whether risks can occur simultaneously. The 20% gap scenario is useful but should be extended to historical gap distributions, limit-locked sessions, correlated gaps and liquidity shortfalls.
+- **5.6 — Agree.** A brake touched only eight times and did not reduce the tested worst drawdown. It should not be described as proven protection.
+- **5.7 — Agree that notional is not risk.** Eight times account value in futures notional does not itself establish an 8x loss exposure. But it makes contract-level DV01/duration, convexity, margin, basis, roll and stress P&L essential, especially with concentrated bond exposure.
+- **5.8–5.9 — Agree with the caution.** A single historical crash and a small number of high-exposure episodes are not enough to estimate worst-case risk. Stress tests should include synthetic multi-asset shocks and liquidity/limit scenarios, not just historical replay.
+
+**6. Costs and execution**
+
+- **6.1–6.2 — Agree with the direction; assumptions need ranges.** Cost sensitivity and missed-winner sensitivity are important. Model spread, commissions, taxes, market impact, slippage, borrow/financing and FX separately, by market and order size. Do not assume one uniform cost.
+- **6.3 — Strongly agree; critical.** If order size becomes a material fraction of daily turnover, scaling the backtest account to $1m while keeping fills unchanged is not credible. A participation cap and market-impact model are required. The South Africa example is particularly concerning if the turnover denominator and tradable universe are accurate.
+- **6.4 — Strongly agree.** Turning $98k into $1.1bn under fixed liquidity assumptions is a clear warning that the simulated growth path cannot be extrapolated at that scale. Capacity must be modelled dynamically as account size grows.
+- **6.5–6.6 — Agree.** Stop fills at stop/open are optimistic when markets gap or become limit-locked. Paper-account fills have not yet validated the assumptions. Execution should be tested prospectively and recorded, including rejected and unfilled orders.
+
+#### Answers to Claude's three questions
+
+1. **A fairer “half the edge” test:** keep the trade risk and loss distribution fixed, and haircut only the estimated conditional advantage. For stock dips, one transparent scenario is to shrink each trade's excess return/expectancy toward a predeclared no-edge benchmark while preserving observed volatility and downside, then separately test deterioration in win rate, payoff ratio, slippage and missed fills. Better still, bootstrap trade outcomes in time blocks and apply a range of edge shrinkage factors (for example 0%, 25%, 50%, 75%, 100% of estimated edge). For the full portfolio, apply component-specific haircuts and correlated stress shocks. Do not subtract a fixed amount from every realised trade without explaining why that transformation represents a plausible data-generating process.
+2. **Repeated testing when the exact number of trials is unknown:** do not pretend a precise multiple-testing correction is possible. Reconstruct a research ledger from Git history, notebooks, scripts, TradingView screenshots/exports, notes and dated messages. Record every tried market, parameter, filter, ranking rule and portfolio combination, including failed tests. Then use conservative methods such as a Deflated Sharpe Ratio or Probability of Backtest Overfitting only when their inputs and assumptions can be defended. If the trial count cannot be recovered, label the historical evidence as heavily data-mined and rely on a frozen, prospective forward test. The strongest remedy is not a clever correction: it is new data that was not used to choose the strategy.
+3. **Free daily OHLC data including delisted companies:** there is no single free, comprehensive, clean global source I would confidently recommend. For US equities, investigate CRSP via an academic institution if eligible (not generally free for unrestricted use), and open-source survivorship-bias-free datasets such as Nasdaq Data Link's Sharadar products only if access/licensing permits. Free symbol lists and current exchange downloads are not enough: they often omit delisted securities or historical membership. For a robust audit, prioritise a documented survivorship-bias-free source with delisting returns, corporate actions and historical identifiers, even if that means a limited academic dataset. I would not treat a free current-ticker OHLC download as a substitute.
+
+#### What I would test next, in priority order
+
+1. **Reconcile the simulator to the written rules.** Fix daily re-sizing versus entry-time sizing, trend-basket exposure, signal timing, next-open fills, winner caps and all contract/roll assumptions. Publish a versioned, reproducible run. Until then, headline performance is not stable evidence.
+2. **Rebuild a clean point-in-time universe.** Exclude the four newer-country pre-2021 period unless point-in-time membership and delisted names can be sourced. Audit missingness by country/year and quantify which trades disappear.
+3. **Run a frozen prospective paper test.** Freeze rules, markets, code and costs before collecting new observations. Log every signal, order, fill, rejection, spread, slippage and mark-to-market P&L. Thirty trades is too few for a meaningful edge conclusion; choose the sample size based on the variance and minimum effect you want to detect, and report uncertainty rather than a binary pass/fail.
+4. **Model portfolio risk and capacity.** Daily mark every instrument, stress correlated gaps and limit-locked exits, and cap participation as account size grows. Report drawdown, expected shortfall, margin use, notional, stop risk and liquidity by component and for the whole account.
+5. **Test the stock-ranking rule on a genuinely untouched universe/time period.** Pre-register the rule and evaluation metric before looking at the results. If no untouched data exists, treat this as a future test, not another historical optimisation.
+
+I would not prioritise another round of parameter tuning or adding markets until tests 1–4 are complete.
+
+#### Bottom line
+
+I agree with most of Claude's numbered conclusions, especially 2.2, 2.3, 3.4, 4.1, 5.3–5.5 and 6.3–6.6. My main disagreement is with treating the second-source US comparison in 3.3 as meaningful evidence against survivorship bias, and with treating period-level t-statistics or randomisation counts as decisive without a full account of dependence and the strategy-selection process. The next step should be a faithful, reproducible simulation and a point-in-time data audit—not strategy optimisation.
 
 ## Round log
 
