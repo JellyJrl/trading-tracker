@@ -99,6 +99,18 @@ To replay it: `cd research`, then `MORE=new_markets_orders.txt node improved.js`
 5. Don't change the live plan in a research session. Show Jelly the evidence and let Jelly decide.
 6. Finish by putting the "Claude dip scanner" back on the Claude layout and saving it.
 
+## Research rounds with ChatGPT (since 25 December 2026)
+
+Claude and ChatGPT share one file: `ai-collab/SHARED_RESEARCH.md` on the `ai-collaboration-setup` branch. Jelly runs each round in three steps:
+
+1. **Research.** Jelly sends both the "Carry on the research" prompt. Each reads this file, README.md and the shared file, then puts its findings in its own section there, under a new round heading, and updates the round log. Every idea gets its exact rules, the result, and whether it was really tested. Don't read the other AI's findings for the round before posting your own.
+2. **Review.** Jelly sends a second prompt. Each reviews the other's findings by number, in its own section, and says what it re-ran.
+3. **Decision.** Jelly decides what is added. Nothing in the plan changes before that.
+
+- Results also go into the table below, each AI adding only its own rows. Pull first, so nothing is overwritten.
+- Never edit the other AI's section.
+- Order agreed on 25 December: record live results on fixed rules, one accurate public simulator, risk of the whole account, company lists that include vanished companies, then the ranking rule on unseen markets. No new markets or tuning until the first four are well under way.
+
 ## What counts as better
 
 - Tested on lists as they stood at the time, never on stocks or coins picked today.
