@@ -1,0 +1,35 @@
+//@version=6
+// Every earnings report TradingView knows for a list of stocks, for tools/test_runner.js. Run it on a daily chart of BITSTAMP:BTCUSD, which has a bar every day since August 2011.
+// Per symbol: days since the last report (the first counts from 1 Jan 2003) : earnings per share x100 : what analysts expected x100
+indicator("Claude earnings dates", overlay = false, dynamic_requests = true, calc_bars_count = 5600)
+
+tag     = input.string("a", "Tag")
+symList = input.string("NYSE:KO,NASDAQ:NVDA", "Symbols")
+
+T0 = timestamp("UTC", 2003, 1, 1, 0, 0)
+var syms = str.split(symList, ",")
+var array<string> L = array.new<string>(syms.size(), "")
+var array<int>    D = array.new<int>(syms.size(), 0)
+int day = math.floor((time - T0) / 86400000)
+int k = 0
+for sym in syms
+    a = request.earnings(sym, earnings.actual, barmerge.gaps_on, barmerge.lookahead_off, ignore_invalid_symbol = true)
+    e = request.earnings(sym, earnings.estimate, barmerge.gaps_on, barmerge.lookahead_off, ignore_invalid_symbol = true)
+    if not na(a)
+        L.set(k, L.get(k) + str.tostring(day - D.get(k)) + ":" + str.tostring(math.round(a * 100)) + ":" + (na(e) ? "x" : str.tostring(math.round(e * 100))) + ";")
+        D.set(k, day)
+    k += 1
+if barstate.islastconfirmedhistory
+    string buf = ""
+    int sq = 0
+    for i = 0 to syms.size() - 1
+        buf += "~" + syms.get(i) + "|" + str.tostring(D.get(i)) + "|" + L.get(i)
+        while str.length(buf) > 3400
+            log.info("T|" + tag + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
+            buf := str.substring(buf, 3400)
+            sq += 1
+    if str.length(buf) > 0
+        log.info("T|" + tag + "|" + str.tostring(sq) + "|" + buf)
+        sq += 1
+    log.info("END|" + tag + "|" + str.tostring(sq) + "|" + str.tostring(syms.size()))
+plot(k)
