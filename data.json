@@ -531,7 +531,7 @@
     "note": "Jelly's goal needs about 21.3% a month. In testing (2018-2026) this plan reached $1M within 12 months on only 4 of 2,911 possible start days, all in spring 2020. A typical 12 months made 2.3x. The tested pace below is that typical year, so treat it as a guide, not a promise."
   },
   "fair_test": {
-    "date": "2026-12-24",
+    "date": "2026-12-25",
     "intro": "Stock dips tested on every company in the index at the start of each period, so nobody could pick winners with hindsight. 5% risk per order, max 8 at once, 0.3% costs on every trade. The table shows the US and UK dips on their own.",
     "periods": [
       [
@@ -684,6 +684,10 @@
         "Every version run 60 times with a random fifth of the trades missed. This plan: 124% a year with a 42% worst drop. The old one: 71% with 50%, so its 86% was a lucky run. If everything works half as well live: 55% against 35%."
       ],
       [
+        "Month-end idea that beats this plan, waiting for Jelly's OK",
+        "Two extra trades in the last five trading days of every month: hold US 10-year and 30-year bonds, and trade the S&P 500 against its lead over bonds that month. In the stricter test it lifts the plan from 124% to 164% a year and cuts the worst drop from 42% to 35% (2018-2026). On its own it made 17% a year since 2003 without a losing year. The bond half has been weak since 2021. It is not part of the plan yet."
+      ],
+      [
         "Months, 2018-2026",
         "76% made money. Typical month +7.5%, best +60%, worst -27%."
       ],
@@ -754,6 +758,14 @@
       [
         "Opening breakout day trades (published 2024)",
         "The 20 busiest stocks each morning from June 2025 to Dec 2026, about 5,000 trades. The version Claude is quick enough to trade broke even before costs and lost 0.1% a trade after them. The one with very tight stops looked great on 15-minute candles, but the last two months' trades went from +0.19% to -0.01% each when replayed on one-minute candles."
+      ],
+      [
+        "Other ideas tried on 25 December",
+        "About 25, none better than the plan: company results, Fed days, other ways to choose or leave the dips, shorting weak stocks, hedging, overnight holds, pairs, calendar habits and monthly habits of single stocks. Every result is in RESEARCH.md on GitHub."
+      ],
+      [
+        "Raw materials by their contract prices (basis momentum)",
+        "Tested well enough to add about 17 points a year, but it needs full-size cattle, petrol, heating oil and platinum contracts, which are far too big for this account. Worth another look near $1M."
       ]
     ],
     "limits": [
