@@ -5,7 +5,7 @@
 // "oc"   : first day | change overnight / change from open to close, both in hundredths of a percent
 // "ohlc" : first day | change overnight / open to high / open to low / open to close, all in hundredths of a percent. Long: start it in 2010 or later
 // "ticks": first day | tick size : first price : last price, then the change in ticks, comma after each. For futures, whose joined-up history can go below zero
-// "Bars" and "New York hour": with 120 and 16, "ticks" and "data" use the price at 4 pm in New York (21:00 in the UK, when the evening check runs) in place of the official daily close. Goes back about three years
+// "Bars" and "New York hour": with 120 and 16, "ticks" and "data" use the price at 4 pm in New York (21:00 in the UK, when the evening check runs) in place of the official daily close. Goes back to July 2020. "M" gives monthly closes
 // Futures: write the symbol as COMEX:GC1!. With "Join futures" on, the jumps between contracts are taken out, which is what holding and rolling them earns
 indicator("Claude daily export", overlay = false, dynamic_requests = true, calc_bars_count = 40)
 
@@ -41,7 +41,7 @@ f_d() =>
     string o1 = ""
     string o2 = ""
     string o3 = ""
-    if barstate.islast or time >= timenow - 12 * 86400000
+    if barstate.islast or time >= timenow - (tf == "M" ? 75 : 12) * 86400000
         int m = L.size()
         int k = math.ceil(m / 3.0)
         if m > 0
