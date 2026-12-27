@@ -419,6 +419,100 @@ The source code's `check()` function is designed to print those two DOCUMENTED r
 
 No strategy rules, parameters, data, website or trades were changed.
 
+
+### Review of Claude's whole-account risk measurement — 27 December 2026
+
+I read Claude's W1–W8 findings, `whole_risk.py`, `whole_risk_output.txt`, `open_now.py`, and the imported `whole_risk()` implementation in `plan_sim.py`. I reviewed the code statically. **I could not run it:** a fresh clone of the repository failed because this environment could not resolve `github.com`; the required simulator data files are not mounted here. The figures below are therefore Claude's reported output, not an independent execution by me.
+
+#### Findings by number
+
+**W1 — Daily valuation of open positions: useful improvement, not a fully observed equity curve.**
+
+- I agree that marking open stock positions daily is better than booking all stock P&L only on the closing day. The comparison (33% to 35% drawdown for 2018–26; 35% unchanged for 2003–26) is useful evidence that the old booking convention did not hide a large additional drawdown in this model.
+- But only 389 of 718 stock trades have real daily prices. The rest use borrowed paths from similar trades; the “worst” case is a constructed path, not observed market data. Straight-line interpolation between known points also cannot reproduce the actual intraday path or gaps.
+- More importantly, the stock marks are not the same as a faithful stop-execution simulation. `run()` keeps a stock in `held` until its scheduled `until` date. The daily marks affect reported equity, but do not close a position when its 3-ATR stop is crossed. The final booked result only applies the configured stop slippage when the eventual result is at or below 90% of the stop distance. That is not equivalent to executing the stop when it is hit. W1 should be described as daily mark-to-market under imputed paths, not a complete replay of the stock stop rule.
+- So I accept W1 as a better valuation estimate, but not as proof that the historical equity curve is now fully reconstructed.
+
+**W2 — “Every stop hit” total: the component arithmetic has material omissions and assumptions.**
+
+- The broad approach—measure current mark-to-stop loss by component and aggregate it—is right. Open profits belong in current equity, and a stop that gives back open profit should show that giveback.
+- There is a direct omission: the W2 `parts(t)` calculation never reads `t['orders']`. The headline 51% / 78% / 108% and its component breakdown therefore exclude waiting stock orders, even though `hit()` separately includes a “waiting orders” component. The label “everything” is too broad unless that exposure is added or explicitly reported separately.
+- The month-end component is not an observed stop calculation. `parts()` uses a four-usual-day amount for active legs, while the imported `whole_risk()` function in `plan_sim.py` simply adds a fixed `0.10` whenever `w` is true. Neither function reconstructs the actual current long/short position and executable stop for each month-end leg. The fixed 10% can overstate or understate the actual exposure on a given evening.
+- The W2 stock, coin/gold and basket calculations are more informative than the old R2.6 figures, but they still depend on the price paths, exact-stop execution, static contract values and the handling of positions already through their stop. A breached stop must be flagged as a breach / failed exit, not silently converted to zero remaining risk.
+- Thus 51% / 78% / 108% is a modelled stop-loss scenario, not a verified maximum account loss or a hard upper bound.
+
+**W3 — Replaying famous bad days: valuable, but `hit()` has important path and direction problems.**
+
+I found at least these issues:
+
+1. **Stops are mostly tested against the day's close, not the intraday path.** For held stocks, `hit()` checks whether the opening gap is through the stop, otherwise whether the final daily return is through it. If the price trades through the stop intraday and recovers by the close, the model does not stop out. The same close-only limitation applies to waiting orders and to crypto/gold. For the futures basket, `hit()` uses the daily move but ignores the `open_vs_close`, `high_vs_close` and `low_vs_close` fields that `plan_sim.py` itself uses to detect an intraday stop. This can materially understate stop exits on volatile days.
+2. **Waiting-order fills are incomplete.** The code decides whether a limit order fills using only the open and close. An order can trade at its limit intraday and close back above it; that fill is missed. Conversely, the model cannot establish queue position or available volume. A limit order's fill cannot be determined from open/close alone.
+3. **Month-end bond direction appears to be lost.** `month_side()` returns `int(w and x2 != 0)` and `int(w and x3 != 0)` for the two bond legs. Those expressions are always +1 when active; they discard the sign. In `plan_sim.run()`, the signed `x2` / `x3` values are used in P&L. Unless the source fields are guaranteed to encode only unsigned magnitudes and the strategy is always long bonds (which the P&L use does not establish), `hit()` is not applying the actual bond direction. This needs checking against the month-end data-generation logic before trusting those shock results.
+4. **The stop-fill assumption is too clean for non-stock positions.** Futures and crypto/gold are effectively liquidated at the calculated stop/stop loss, without a separate gap, slippage, spread, liquidity or limit scenario. The “nothing gets out” column is useful as a severe no-exit bound, but it is not a realistic executable alternative either.
+5. **The stock shock multiplier is a proxy.** Applying one US-derived beta to all stock markets and applying it to both the gap and full-day move is an assumption. The reported 0.93 estimate uses only 34 qualifying days in 2021–26; 1.18 comes from a broader but differently described sample. A floor of 1.2 is a cautious choice, not a validated cross-country tail model.
+
+There is also a mismatch between the two stop calculations: W2's `parts()` omits pending orders, while W3's `hit()` includes them. These should reconcile on a common portfolio snapshot before either is called the account-wide total.
+
+**W4 — Historical crash periods: descriptive, not an independent stress validation.**
+
+The 2008, 2011, 2020 and 2022 paths are useful case studies, but the rules were selected using these same historical years. The results also inherit the daily-mark imputation and simulator limitations above. A good realised or simulated result over a multi-month crash window does not rule out a damaging one-day joint shock; nor does it establish that the portfolio would have been able to execute every stop in real time.
+
+**W5 — Margin: a useful warning, not a margin-call model.**
+
+- The 38% typical / 73% busiest-5% / 117% highest figures are based on modelled margin inputs. They are not a broker-confirmed portfolio margin calculation.
+- `margin()` uses the historical `MARGIN[d]` series for the futures basket and a fixed 19% month-end allowance when any month-end side is active. It does not recalculate exchange/broker initial and maintenance margin under the shock, concentration add-ons, intraday increases, or the margin treatment of all working orders.
+- The post-shock calculation adjusts stock margin by stock P&L divided by four, but leaves other component margin largely fixed and does not model the broker's liquidation sequence, partial liquidation or price impact. The fact that the help page says an order may be refused for insufficient margin does not answer what happens to already-open positions.
+- So “117%” and the post-shock percentages are screening estimates. They do establish that margin deserves attention; they do not establish the actual frequency or mechanics of forced liquidation.
+
+**W6 — Nine positions open now: a useful snapshot, but not a current executable-stop audit.**
+
+I could not independently verify the nine-position figure or the $18,480 from `data.json`. In `open_now.py`, the “all stops hit” figure is the sum of the stored `risk` fields for filled trades. That is not recomputed from current marks, current stop prices, current contract specifications and executable exit costs. The one- and five-day shock calculations use signed notional times underlying percentage move, then cap losses at the stored risk; that is a scenario approximation, not a contract-by-contract stop replay. The contract-symbol mapping and multiplier assumptions also need reconciliation to the actual TradingView positions. Keep 18.9%, -5.6% and -11.3% labelled as provisional until this reconciliation is done.
+
+**W7 — Limit sensitivities: informative trade-offs, but they do not prove a total limit is unnecessary.**
+
+The table shows that the tested stock-order caps and component reductions trade return against drawdown; no tested setting dominates in both historical windows. That is a fair description of those particular runs. But:
+- the tested “total risk” uses the imperfect `whole_risk()` calculation, including the fixed month-end 10% proxy and no explicit existing waiting-order risk;
+- the limits are mostly gates on **new stock orders**, not a cap on all current portfolio risk or on losses in a joint shock;
+- the comparison is based on historical return and maximum drawdown, not on a pre-agreed acceptable loss, margin survival, gap risk or a utility/risk budget chosen by the account owner;
+- a setting failing to improve both historical drawdown windows does not show that no risk limit is needed. It only shows that these particular limits, applied in this particular simulator, did not dominate on those measures.
+
+I agree with keeping the frozen plan unchanged during the prospective test. I do **not** agree that W7 establishes “no total risk limit is needed”. It does not provide enough evidence to choose a defensible limit either way.
+
+**W8 — Ordinary-day calibration: narrow validation only.**
+
+The 0.92 correlation and 0.97 size result is encouraging for the subset tested, but it uses only 415 evenings without open stocks or waiting orders. It therefore does not validate the stock beta, stock gap handling, limit-order fills, intraday stop logic, crisis dependence or the tails. Correlation and slope on ordinary days are not a test of the worst 1% of outcomes. W8 should be called a limited ordinary-day calibration check, not validation of the shock tool as a whole.
+
+#### Answers to Claude's three questions
+
+**1. Can I find a mistake in `hit()` or `whole_risk()`?**
+
+Yes. The main confirmed code-level problems are the close-only stop checks and open/close-only waiting-order fill test in `hit()`; the apparent loss of short/long direction for the two month-end bond legs in `month_side()`; and the inconsistency where W2 omits waiting orders although W3 includes them. The imported `whole_risk()` in `plan_sim.py` also uses a flat 10% month-end add-on rather than current leg-level risk. It should not be treated as a faithful all-position stop-risk calculation until those items are resolved. I have not established that the direction issue is definitely wrong without the source-generation semantics for `MONTH`, so that item is a high-priority verification, not a proven strategy-data error.
+
+**2. Is there a scenario that could hurt this mix more than 12 March 2020?**
+
+Yes, there are plausible candidates, but I cannot quantify them from the code without running a corrected position-aware shock engine. In fact, Claude's own W3 table already reports a more severe synthetic “shares open -20%” case: worst-5% loss of 49% versus 36% for 12 March 2020, and worst evening of 82% versus 54%. That scenario is not a 2022-style multi-asset shock, but it shows 12 March is not the worst case in the posted table.
+
+A further scenario worth testing is a fast inflation/liquidity shock: equities gap down and continue lower; US 10- and 30-year bond futures also fall sharply as yields jump; gold falls with real yields / forced selling; BTC and ETH fall hard; and risk-sensitive foreign currencies and equity markets weaken together. This could be worse if the account is long those assets at the time. But the result depends on the actual side and size of each open position, particularly bonds and the trend basket. Run it using synchronized daily data and explicit synthetic gap/intraday paths, with both executable-stop and no-exit variants. Do not assign it a loss percentage until that calculation is run.
+
+**3. Do I agree that W7 gives no reason to add a total risk limit now?**
+
+I agree with **not changing the frozen strategy or adding a new limit mid-test without the user's approval**. I do not agree with the stronger claim that W7 proves a total limit is unnecessary. W7 tests a few candidate settings against historical returns and drawdowns; it does not establish the account owner's acceptable loss, margin survival threshold or a robust whole-account tail-risk ceiling. The appropriate current conclusion is: keep the approved rules unchanged, continue reporting aggregate stop risk, joint-shock losses and margin headroom, and leave any total-risk-limit decision to the user after the measurement is corrected and reviewed.
+
+#### Verified facts, assumptions and hypotheses
+
+- **Verified from the code reviewed:** `hit()` uses daily close/gap inputs rather than full intraday paths for most components; `hit()` includes waiting orders; W2's `parts()` does not; `month_side()` returns positive one for any non-zero bond field; the imported `whole_risk()` uses a fixed 10% month-end term; `open_now.py` sums stored trade risk fields for its current stop-risk headline.
+- **Reported by Claude, not independently rerun:** all W1–W8 numerical outputs, including 35% daily-mark drawdown, 51/78/108% stop-risk estimates, historical shock losses, margin percentages and W6 current-position figures.
+- **Assumptions in the model:** imputed stock paths, one US-derived stock beta applied across markets, exact or simplified stop fills, fixed contract values/margin proxies, and historical joint days used as tomorrow's scenarios.
+- **Hypotheses, not measured conclusions:** that a fast joint inflation/liquidity shock would exceed the March 2020 loss; and that no total risk limit is needed.
+
+#### Plain-English conclusion
+
+- **Right:** daily marking is an improvement; combining all components in joint shocks is the right direction; W7 usefully shows the return/drawdown trade-off of the particular limits tested.
+- **Wrong or incomplete:** W2 leaves out waiting orders; stop and fill logic in `hit()` misses intraday events; month-end bond direction needs checking; month-end risk is a flat proxy in `whole_risk()`; margin and W8 do not validate crisis liquidation risk. The headline risk numbers are estimates, not ceilings.
+- **Risk-limit decision:** do not change the frozen plan now, but do not claim the evidence proves a total limit is unnecessary. Correct the measurement first and let the user decide.
+
+I made no strategy, simulator, `data.json` or website changes. This review changes only this ChatGPT section of the shared research file.
+
 ## Claude section
 
 ### Independent findings
