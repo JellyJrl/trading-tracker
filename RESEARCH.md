@@ -111,6 +111,8 @@ Claude and ChatGPT share one file: `ai-collab/SHARED_RESEARCH.md` on the `ai-col
 - Never edit the other AI's section.
 - Order agreed on 25 December: record live results on fixed rules, one accurate public simulator, risk of the whole account, company lists that include vanished companies, then the ranking rule on unseen markets. No new markets or tuning until the first four are well under way.
 
+**Decision of 27 December (Jelly's yes):** the trading rules stay fixed at `0ee141b` from the check on 28 December, the plan is judged after 100 closed stock trades, the account value is recorded every evening (`live_test` in `data.json`), and the simulator in `ai-collab/simulator` is the one to use for research.
+
 ## What counts as better
 
 - Tested on lists as they stood at the time, never on stocks or coins picked today.

@@ -44,7 +44,11 @@ Month end (judged on the price at the evening check):
 14. In the same days trade the S&P 500 future against its lead. Add up this month's daily moves of the S&P 500 and of the 10-year bond, each divided by its own usual daily move. S&P ahead by 1 or more: be short of it. Behind by 1 or more: hold it. In between: nothing. Look again every evening, it can change.
 15. One usual day's move is worth 1.25% of the account in each of the two trades, with stops up to four usual days away, so never more than 5% at risk in either. A contract that hits its stop is done until next month. These positions don't count towards the 8 stock places either.
 
-**First review:** after 30 closed stock trades, about six months. The test won 79% of them. Until then the rules stay as they are.
+**The live test (Jelly's yes, 27 December 2026):** the trading rules are fixed as of commit `0ee141b`, and the count starts with the check on Monday 28 December 2026.
+
+- Judge the plan after 100 closed stock trades, which will probably take over a year. 30 is too few: luck alone could hide whether the edge is real. Anything that looks broken is fixed or reported straight away.
+- Compare the account with the simulator over the same dates (`ai-collab/simulator` on the `ai-collaboration-setup` branch), not with a yearly average from the old tests.
+- The rules change only with Jelly's yes, and a change to how the plan trades starts the count again.
 
 ## The evening check
 
@@ -114,8 +118,17 @@ const t = await (await fetch('https://raw.githubusercontent.com/JellyJrl/trading
 
 **7. Record.** The Trading Log and `data.json` must say the same.
 
-- Trading Log (Claude Sheets: https://claude.ai/artifact/VrVksnKNXDt2U5pVotfw4a). Trades tab: one row per order, added under the last one, with the currency (p, $, KRW, TWD, THB, ZAc, or pts for futures) and prices in that currency. For shorts write the size as a minus number. Leave Take profit and R:R empty for the basket and the month-end trades. Sessions tab: one row per evening, added under the last one, with the US and UK counts, the gaps from `scanTrends()`, the decision, a short note, then the ratios of the four other countries and the number of basket positions (month-end trades go in the note). If today already has a row, update it.
+- Trading Log (Claude Sheets: https://claude.ai/artifact/VrVksnKNXDt2U5pVotfw4a). Trades tab: one row per order, added under the last one, with the currency (p, $, KRW, TWD, THB, ZAc, or pts for futures) and prices in that currency. For shorts write the size as a minus number. Leave Take profit and R:R empty for the basket and the month-end trades. Sessions tab: one row per evening, added under the last one, with the US and UK counts, the gaps from `scanTrends()`, the decision, a short note, then the ratios of the four other countries and the number of basket positions (month-end trades go in the note). Then the live test columns: Balance, Open profit or loss, Account value (a formula, balance plus open profit or loss), Stock signals, Orders placed, Fills, and Stops, targets and misses. If today already has a row, update it.
 - `data.json`: `updated`, `account.balance` (the balance shown in the panel), `market_check` (six rows: US (S&P 1500), UK (FTSE 350), South Korea, Taiwan, Thailand, South Africa, each with setups, normal, ratio and decision, then the three trends) and `trades`. A trade has `placed, symbol, status, status_date, entry, stop, target, shares, risk, fill, exit, pnl, notes, lesson, setup`, plus `expires` for orders, `"side": "short"` for shorts, and `ccy`: `"USD"` for anything priced in dollars, `"pts"` for futures and index CFDs, `"KRW"`, `"TWD"`, `"THB"` or `"ZAc"` for the other countries (leave it out for UK pence). `risk` and `pnl` are always in dollars. Status is Working, Filled, Closed - win, Closed - loss or Cancelled (also used for expired). Setup is Sell-off dip, Coins, Gold, Trend basket or Month end. Empty values are `null`.
+- **Live test record, every evening, also when nothing happened.** Read the balance and the open profit or loss from the Paper Trading panel at the start of the check, before placing anything. In `data.json` add one row to `live_test.days`, the same facts as the Sessions row:
+  - `date`, `balance`, `open_pnl`, `equity` (balance plus open_pnl, the account value, which must match the equity in the panel)
+  - `signals`: tickets `scanOrders` printed tonight, before leaving any out. In words if some were not placed, with the reason
+  - `orders`: orders placed tonight, every part of the plan
+  - `fills`: what filled since the last check, partial fills with how much
+  - `events`: stops, targets, time limits, expired, rejected, rolled. A basket trade that is stopped and opened again is two events
+  - `note`: anything unusual, such as a price far from the order price or a fee the account charged
+  - A missed check still gets a row, with `null` for what isn't known. Never guess or fill in later from memory
+- Every fill keeps the order price in `entry` and the real price in `fill`, so the slippage can be measured.
 - Check `data.json` still parses, commit as JellyJrl (JellyJrl@users.noreply.github.com) and push to `main`. If a push stalls, add `-c push.negotiate=true`. The site updates about a minute later.
 
 **8. Watchlist and tidy up.** Jelly made a TradingView watchlist called **Claude** to show what Claude trades. Keep it in step: every open position and working buy order on it, closed and expired ones off, and BITSTAMP:BTCUSD, BITSTAMP:ETHUSD and OANDA:XAUUSD always there, as the ones waiting for a signal. Leave Jelly's other watchlists alone.

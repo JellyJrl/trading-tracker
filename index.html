@@ -77,6 +77,9 @@
   <h2>Equity</h2>
   <div class="panel chart"><svg id="equity" viewBox="0 0 1000 220" preserveAspectRatio="none"></svg></div>
 
+  <h2>Live test</h2>
+  <div class="panel" id="live"></div>
+
   <h2>The plan</h2>
   <div class="panel" id="plan"></div>
 
@@ -158,7 +161,10 @@ function render(d) {
   const pts = [{date: d.account.start_date, v: d.account.start_balance}];
   let bal = d.account.start_balance;
   closed.forEach(t => { bal += t.pnl; pts.push({date: t.status_date, v: bal}); });
-  pts.push({date: d.updated, v: d.account.balance});
+  // from the first evening it was recorded, the account value with open trades included
+  const days = ((d.live_test || {}).days || []).filter(z => z.equity !== null && z.equity !== undefined);
+  if (days.length) days.forEach(z => pts.push({date: z.date, v: z.equity})); else pts.push({date: d.updated, v: d.account.balance});
+  if (days.length) for (let i = pts.length - 1; i >= 0; i--) if (pts[i].date >= days[0].date && !days.some(z => z.date === pts[i].date && z.equity === pts[i].v)) pts.splice(i, 1);
   const svg = document.getElementById("equity");
   const vals = pts.map(p => p.v);
   let lo = Math.min(...vals, d.account.start_balance), hi = Math.max(...vals, d.account.start_balance);
@@ -180,10 +186,22 @@ function render(d) {
   const col = d.account.balance >= d.account.start_balance ? "#2ebd85" : "#f0616d";
   g += `<path d="${path}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
   pts.forEach((p, i) => {
-    g += `<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="${col}"/>`;
-    g += `<text x="${x(i)}" y="${H - 8}" fill="#8a909c" font-size="11" text-anchor="middle">${fmtDate(p.date)}</text>`;
+    if (pts.length <= 40) g += `<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="${col}"/>`;
+    if (i % Math.ceil(pts.length / 12) === 0) g += `<text x="${x(i)}" y="${H - 8}" fill="#8a909c" font-size="11" text-anchor="middle">${fmtDate(p.date)}</text>`;
   });
   svg.innerHTML = g;
+
+  // Live test
+  const lt = d.live_test;
+  if (lt) {
+    const dips = closed.filter(t => t.setup === "Sell-off dip").length, all = (lt.days || []), on = all.filter(z => z.date >= lt.start && z.equity !== null);
+    let top = 0, drop = 0; on.forEach(z => { top = Math.max(top, z.equity); drop = Math.max(drop, 1 - z.equity / top); });
+    const c = v => v === null || v === undefined || v === "" ? "-" : esc(v);
+    document.getElementById("live").innerHTML = `<p class="note pad" style="padding-top:14px">The rules are fixed from ${fmtDate(lt.start)}. ${dips} of ${lt.review_after} closed stock trades so far. ${on.length ? `Since the start: ${((on[on.length - 1].equity / on[0].equity - 1) * 100).toFixed(2)}%, worst drop ${(drop * 100).toFixed(1)}%.` : "The first evening hasn't been recorded yet."}</p><table>
+    <tr><th>Evening</th><th class="num">Account value</th><th class="num">Balance</th><th class="num">Open P&amp;L</th><th class="num">Signals</th><th class="num">Orders</th><th class="num">Fills</th><th>Stops, misses</th><th>Note</th></tr>
+    ${[...all].reverse().slice(0, 15).map(z => `<tr><td class="sym">${fmtDate(z.date)}</td><td class="num">${z.equity === null ? "-" : fmtMoney(z.equity)}</td><td class="num">${z.balance === null ? "-" : fmtMoney(z.balance)}</td><td class="num">${z.open_pnl === null ? "-" : fmtMoney(z.open_pnl, true)}</td><td class="num">${c(z.signals)}</td><td class="num">${c(z.orders)}</td><td class="num">${c(z.fills)}</td><td class="note">${c(z.events)}</td><td class="note">${c(z.note)}</td></tr>`).join("")}
+  </table>`;
+  }
 
   // Open trades
   document.getElementById("open").innerHTML = open.length ? `<table>

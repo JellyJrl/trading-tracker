@@ -9,6 +9,57 @@
     "risk_per_trade_pct": "5 per stock order (max 8 at once); 2.5 per coin; 5 on gold; usually 1 to 3 per basket market (max 5); up to 5 on each of the two month-end trades"
   },
   "goal": "Five parts: buying sharp dips in strong stocks in six countries after broad sell-offs, holding Bitcoin and Ether while they rise, holding gold while it rises, a basket of 16 trends in futures, and two trades over the last five trading days of every month. Jelly's goal: $1,000,000 as fast as possible.",
+  "live_test": {
+    "start": "2026-12-28",
+    "rules_version": "0ee141b",
+    "review_after": 100,
+    "days": [
+      {
+        "date": "2026-12-22",
+        "balance": 98417.99,
+        "open_pnl": 0,
+        "equity": 98417.99,
+        "signals": 0,
+        "orders": 0,
+        "fills": 0,
+        "events": null,
+        "note": "Before the live test"
+      },
+      {
+        "date": "2026-12-23",
+        "balance": 98417.99,
+        "open_pnl": 0,
+        "equity": 98417.99,
+        "signals": 0,
+        "orders": 0,
+        "fills": 0,
+        "events": null,
+        "note": "Before the live test"
+      },
+      {
+        "date": "2026-12-24",
+        "balance": 98417.99,
+        "open_pnl": -425.13,
+        "equity": 97992.86,
+        "signals": 0,
+        "orders": 9,
+        "fills": 9,
+        "events": null,
+        "note": "Before the live test"
+      },
+      {
+        "date": "2026-12-25",
+        "balance": 98417.99,
+        "open_pnl": -429.13,
+        "equity": 97988.86,
+        "signals": 0,
+        "orders": 0,
+        "fills": 0,
+        "events": null,
+        "note": "Before the live test"
+      }
+    ]
+  },
   "plan": {
     "since": "2026-12-25",
     "steps": [
@@ -857,7 +908,7 @@
     },
     {
       "step": "15. Log it",
-      "rule": "Log every order the same evening and a one-line lesson when it closes. The website always matches the Trading Log.",
+      "rule": "Log every order the same evening and a one-line lesson when it closes. Log the account's value every evening, open trades included. The website always matches the Trading Log. Judge the plan after 100 closed stock trades, with the rules fixed until then.",
       "why": "So we can see what to change"
     }
   ],
