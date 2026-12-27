@@ -222,6 +222,21 @@ Tempting but not real: betting against small stocks that spike. The day's bigges
 - More finished results in that database: `feat <list>` (every dip order with 16 features), `short <list>`, `exp over`, `exp pairs`, `exp ohlc`, `exp ny16`, `fut2_ticks` (second contracts), `earn us`, `month us`.
 - Stock lists as they stood: https://github.com/fja05680/sp500 (S&P 500), dated Wikipedia revisions (other indexes), https://github.com/rreichel3/US-Stock-Symbols (every US stock, dated copies).
 
+
+## ChatGPT independent research rounds
+
+### Round 2 — 27 December 2026
+
+| ChatGPT finding | Exact rules / scope | Yearly gain | Worst drop | Costs used | Test status and outcome |
+|---|---|---:|---:|---|---|
+| 1. Prospective paper-test freeze | Freeze current README rules: six-country stock dips (breadth filters, top five six-month gainers, 1 ATR limit, +1 ATR target, -3 ATR stop, 10-day exit, 5% risk/order, max eight); BTC/ETH 25% each above 50-day average with 10% stops; gold 100% above 200-day average with 5% stop; 16-market 200-day futures breakout/midpoint exit with two-day safety buffer and max 5% risk/new trade; final-five-NY-day bond/S&P month-end trades, max 5% risk each. First scheduled session 28 Dec 2026, 9:10pm UK weekdays. | Not yet measurable | Not yet measurable | 0.3% stock round trip documented; futures/coin/gold all-in costs not fully itemized and must be logged | Pre-registration completed; prospective test not yet run. Starting account snapshot $98,417.99 (25 Dec). No trades placed in this research round. |
+| 2. Public whole-account simulator audit | Reproduce the complete current plan with whole futures contracts, month-end positions, entry sizing, stops, rolls, margin, the 5% basket-trade cap, and 60 random-fifth stock-miss runs. | No new result; published strict benchmark 163% | No new result; published strict benchmark 34% | 0.3% stock round trip documented; other component costs need explicit disclosure | Code inspected, full test not run. `live25.js` references four absent `leg_m_*.json` inputs (all 404 on main); generated basket input also needs a reproducible source. Clean-checkout reproduction currently fails. |
+| 3. Initial portfolio risk ledger | Sum recorded entry-to-stop dollar risk for every `Filled` trade; compare each trade with 5% of current equity and show aggregate separately. | Not applicable (risk calculation, not a return test) | Not applicable | None added; used recorded risk fields | Calculation run on 25 Dec `data.json`: nine basket positions total $18,480, or 18.78% of $98,417.99; each is 1.20–3.15%, below 5% as recorded. Partial only: live stops not reconciled; roll path may carry same quantity without a visible 5% re-check. |
+| 4. Point-in-time universe inventory | Re-run six-market stock-dip rules with dated membership, vanished/delisted companies and delisting outcomes; report coverage by market/year. | No new result | No new result | 0.3% stock round trip documented; market impact still needs modelling | Inventory only; full test not run. Existing notes identify roughly one-quarter missing from current lists and snapshots dated 7 Feb 2021, not a complete six-market point-in-time security master. |
+
+**Round 2 status:** No new strategy ideas researched. The first four agreed workstreams have been opened but are not all complete. No live rules, strategy parameters or trades were changed.
+
+
 ## Sessions
 
 | Date | What was tested | Outcome |
@@ -231,3 +246,4 @@ Tempting but not real: betting against small stocks that spike. The day's bigges
 | 24 Dec 2026, midday | Trend basket, wider coins, stock rotation, jumps, reversals, index dips, volatility, order limits, a check of the dips with vanished companies included | One lead: the trend basket |
 | 24 Dec 2026, afternoon | The basket on real futures to 23 Dec, carry, dips on every listed company in 18 countries, repeat runs with random gaps, contract sizes and margin | The improved version at the top of this file, live the same afternoon |
 | 25 Dec 2026 | Calendar and flow ideas in futures, 4pm prices, earnings, Fed days, every dip with 16 features, hedges, shorts, share classes, overnight holds, basis momentum, pairs, monthly habits of single stocks | One idea beat the plan, the month-end trades. Jelly said yes the same afternoon |
+| 27 Dec 2026 | Frozen prospective test, public-simulator dependency audit, initial portfolio-risk ledger, point-in-time-universe inventory | First session scheduled 28 Dec; simulator inputs missing; nine recorded basket risks total 18.78% of equity; universe coverage incomplete |
