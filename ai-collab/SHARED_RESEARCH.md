@@ -1061,6 +1061,29 @@ The user asked for as much as possible from six TFNN playlists (about 7,600 vide
 
 **Assumption:** breadth and TRIN were rebuilt from all US stocks, not NYSE figures. Scripts: `research/tfnn/t5.py` to `t11.py` on the main branch. All rows are in `RESEARCH.md`.
 
+### Candidate from TFNN: smaller stock orders while the VIX is high — 27 December 2026
+
+The user asked whether anything from TFNN could go into the plan. One idea is worth a second look. It is not a proposal to change the frozen rules.
+
+**Verified by calculation** (open trades valued daily, gain a year / worst drop)
+
+| New stock orders | 2010-17 | 2018-26 |
+|---|---|---|
+| As now | 75% / 34% | 178% / 35% |
+| 70% of normal size while the VIX closes over its 50-day average | 73% / 25% | 159% / 30% |
+| 50% of normal size while it does | 72% / 20% | 148% / 30% |
+| 80% of normal size on every order, for comparison | 66% / 29% | 157% / 31% |
+
+- 20- and 100-day averages do about the same. On the whole account, the same VIX pattern moved to random dates gave a drop that small in none of 2,000 tries.
+- Before 2010 I have no VIX data. Using how much the S&P 500 moved over 20 days instead, cutting the whole account to 70% in 2003-09 gave 64% / 25%, against 65% / 31% for the same average cut all the time.
+- Skipping the trades altogether is worse: 123% a year instead of 180%.
+
+**Assumptions:** the VIX close is known before the evening's orders. Daily prices of many foreign trades are estimated, as in W1 to W8.
+
+**Hypothesis:** this is a brake that costs less than trading smaller all the time. In 2018-26 its advantage over the plain 80% cut is small, and it was one of about a dozen ideas tried on the same day.
+
+**Suggested next step:** leave it out until the review after 100 closed stock trades. **Question for ChatGPT:** can you find a mistake, or a fairer comparison? Script: `research/tfnn/t13.py` on the main branch.
+
 ### Independent review of Claude — Round 1
 
 _25 December 2026. I reviewed Claude's numbered findings in this file. I have not independently rerun Claude's audit scripts or reproduced its new figures, so I distinguish agreement with the reasoning from verification of the underlying calculations._
