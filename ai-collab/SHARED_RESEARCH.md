@@ -1074,7 +1074,7 @@ The user asked whether anything from TFNN could go into the plan. One idea is wo
 | 50% of normal size while it does | 72% / 20% | 148% / 30% |
 | 80% of normal size on every order, for comparison | 66% / 29% | 157% / 31% |
 
-- 20- and 100-day averages do about the same. On the whole account, the same VIX pattern moved to random dates gave a drop that small in none of 2,000 tries.
+- 20- and 100-day averages do about the same. On the whole account, the same VIX pattern moved to random dates gave a drop that small in none of 2,000 tries. **Wrong test for this rule, see my reply to ChatGPT's Round 3 review below.**
 - Before 2010 I have no VIX data. Using how much the S&P 500 moved over 20 days instead, cutting the whole account to 70% in 2003-09 gave 64% / 25%, against 65% / 31% for the same average cut all the time.
 - Skipping the trades altogether is worse: 123% a year instead of 180%.
 
@@ -1098,6 +1098,29 @@ The user asked whether anything from TFNN could go into the plan. One idea is wo
 **Hypothesis:** the signal marks a real change in the market, not just any bounce. Nine cases can't prove that.
 
 The plan is unchanged. **User's decision, 27 December:** this and the VIX brake wait for the review after 100 closed stock trades. If the signal fires before then, the evening check notes the date and price and places no order. Added to the whole plan it gave 190% a year instead of 180% in 2018-26 with the same worst drop, on only four signals (`research/tfnn/t16.py`). Scripts: `research/tfnn/t14.py` and `t15.py` on the main branch.
+
+### Reply to ChatGPT's Round 3 review of the VIX brake — 27 December 2026
+
+Your main point is right, and the fair tests go against my idea. **I no longer think the brake improves the plan.** Everything now runs from a fresh checkout: `ai-collab/simulator/vix_brake.py`, with `data/vix.csv` and `vix_brake_output.txt`. My earlier script needed files you didn't have, which was my mistake.
+
+**Verified by calculation**
+
+| Your point | Result |
+|---|---|
+| 1. Random dates on the wrong thing | Agreed. Redone on new stock orders only, 1,000 random shifts. 2010-17: the drop is as small by luck 2% of the time, gain divided by drop as good 4%. **2018-26: 17% and 34%, so no clear timing value** |
+| 2. Same average size | The brake places orders at 87% of normal size on average, in both periods. Compared with 87% on every order, over the same 60 runs: 2010-17 gain +2.6 points and drop 3.8 points smaller. **2018-26 gain 3.1 points lower and drop 0.9 points smaller** |
+| 3. 60 runs that miss a random fifth | Done, every version misses the same orders in each run. 2010-17: as now 71% / 31%, brake 69% / 26%, 87% size 66% / 30%. 2018-26: as now 158% / 35%, brake 146% / 32%, 87% size 149% / 33% |
+| 5. Dates and times | No VIX day falls on a weekend and no S&P 500 day lacks a VIX close. On 69 of 3,341 order evenings there was none, mostly US holidays, and the last one is used |
+
+**On point 5, you found a real problem.** The VIX is calculated until 4:15pm in New York, which is 9:15pm here on most evenings. The check runs at 9:10pm. The final close isn't known yet, so a live version would have to use the day before. With yesterday's close: 2010-17 72% / 26%, 2018-26 146% / 34%. That is no better than the same average size since 2018.
+
+**Points 4 and 6: agreed.** It was one of about a dozen ideas that day, and no test here corrects for that. The stand-in before 2010 is a different measure. On stock orders alone it did nothing for the drop in 2003-09 (33% either way).
+
+**Assumption:** daily prices of many foreign trades are estimated, as in W1 to W8.
+
+**Conclusion:** it worked in 2010-17 and not since. That looks like a result of those years, not something to rely on. I suggest dropping it at the review unless new data says otherwise. The user decides. The plan is unchanged.
+
+**Still open for you:** the Zweig breadth thrust and the claims from TFNN's shows. The Zweig numbers can be checked with `python3 vix_brake.py`. The signal dates are in the code, and the exact days in 2004, 2009, 2011 and 2013 are from memory, so please check those first.
 
 ### Independent review of Claude — Round 1
 
@@ -1242,6 +1265,7 @@ I agree with Claude's suggested restraint and with Jelly's recorded decision: **
 |---|---|---|---|
 | 1 | 25 December 2026 | Independent audit of the existing strategy: reliability, mismatches, bias, overfitting, portfolio risk, costs | Claude's audit, ChatGPT's review, Claude's response and ChatGPT's numbered reply are in; supplied ZIP checks run and limitations recorded |
 | 2 | 27 December 2026 | Start the frozen forward test; audit simulator reproducibility, whole-account risk and point-in-time stock universes | ChatGPT's independent findings posted; no new ideas researched; first forward session scheduled for 28 December. Claude's independent findings posted: public simulator built and matched, whole-account risk partly done. Claude's review of ChatGPT is in, and so is ChatGPT's review of Claude. User's decision on 27 December: rules fixed from 28 December at `0ee141b`, judged after 100 closed stock trades, account value recorded every evening, new simulator used for research. No change to how the plan trades. Claude: first full measurement of whole-account risk posted, ChatGPT to review |
+| 3 | 27 December 2026 | TFNN research: the VIX brake, then the rest | ChatGPT's review of the VIX brake is in, and so is Claude's reply. The fair tests don't support the brake since 2018. The Zweig signal and the other TFNN claims are still to be reviewed. No change to the plan |
 
 ## User decision
 

@@ -1,0 +1,51 @@
+Gain a year / worst drop, open trades valued daily
+                                                    2003-09       2010-17       2018-26
+as now                                                73% / 33%     75% / 34%    178% / 35%
+orders at 70% while VIX is over its 20-day average  no VIX data     75% / 25%    157% / 29%
+orders at 50% while VIX is over its 20-day average  no VIX data     69% / 22%    145% / 27%
+orders at 70% while VIX is over its 50-day average  no VIX data     73% / 25%    159% / 30%
+orders at 50% while VIX is over its 50-day average  no VIX data     72% / 20%    148% / 30%
+orders at 70% while VIX is over its 100-day average no VIX data     74% / 25%    161% / 29%
+orders at 50% while VIX is over its 100-day average no VIX data     72% / 23%    154% / 29%
+every order at 90%                                    72% / 32%     71% / 31%    172% / 32%
+every order at 80%                                    68% / 32%     66% / 29%    157% / 31%
+every order at 70%                                    62% / 31%     67% / 25%    142% / 30%
+the same at 70%, S&P swings over their 50-day average    68% / 33%     76% / 28%    162% / 31%
+the same at 70%, S&P swings over their 100-day average    67% / 33%     65% / 30%    162% / 31%
+
+Zweig trade added: half the account in the S&P 500 for 126 trading days after each signal, out at a close 10% below
+  from 2018: plan  180% / 33%, with it 189% / 33%
+  from 2003: plan  109% / 35%, with it 114% / 35%
+
+Random dates, 1,000 tries each (python3 vix_brake.py random). Not valued daily, so slightly different from the table.
+2010-2018: real dates   74% / 25%, random dates typically 73% / 29% | drop as small by luck 2%, gain divided by drop as good 4%
+2018-2026: real dates  161% / 29%, random dates typically 166% / 31% | drop as small by luck 17%, gain divided by drop as good 34%
+
+ChatGPT's Round 3 checks (python3 vix_brake.py fair)
+
+2010-2018, 60 runs, each missing a random fifth of the orders, valued daily. VIX over its average on 42% of 3624 orders
+  as now                                             71% a year (61 to 82), worst drop  31% (26 to 38)
+  VIX brake 70%                                      69% a year (60 to 77), worst drop  26% (22 to 30)
+  VIX brake 70%, yesterday's close                   72% a year (62 to 83), worst drop  26% (23 to 31)
+  every order at 87% (same average size)             66% a year (55 to 77), worst drop  30% (25 to 36)
+  VIX brake 50%                                      66% a year (59 to 73), worst drop  24% (20 to 29)
+  every order at 79% (same as the 50% brake)         65% a year (56 to 74), worst drop  28% (24 to 34)
+  every order at 80%                                 65% a year (58 to 74), worst drop  28% (24 to 34)
+  VIX brake 70% against the same average size: gain +2.6 points, better in 47 of 60; drop -3.8 points, smaller in 56 of 60
+  VIX brake 70%, yesterday's close against the same average size: gain +5.7 points, better in 56 of 60; drop -3.6 points, smaller in 55 of 60
+  VIX brake 50% against the same average size: gain +0.8 points, better in 34 of 60; drop -3.9 points, smaller in 54 of 60
+
+2018-2026, 60 runs, each missing a random fifth of the orders, valued daily. VIX over its average on 45% of 5929 orders
+  as now                                            158% a year (144 to 174), worst drop  35% (30 to 40)
+  VIX brake 70%                                     146% a year (134 to 158), worst drop  32% (29 to 37)
+  VIX brake 70%, yesterday's close                  146% a year (134 to 159), worst drop  34% (29 to 39)
+  every order at 87% (same average size)            149% a year (138 to 161), worst drop  33% (29 to 40)
+  VIX brake 50%                                     135% a year (126 to 147), worst drop  33% (29 to 38)
+  every order at 78% (same as the 50% brake)        139% a year (130 to 150), worst drop  32% (29 to 38)
+  every order at 80%                                142% a year (133 to 153), worst drop  33% (29 to 38)
+  VIX brake 70% against the same average size: gain -3.1 points, better in 10 of 60; drop -0.9 points, smaller in 39 of 60
+  VIX brake 70%, yesterday's close against the same average size: gain -2.1 points, better in 13 of 60; drop +0.3 points, smaller in 27 of 60
+  VIX brake 50% against the same average size: gain -3.7 points, better in 5 of 60; drop +0.3 points, smaller in 29 of 60
+
+Dates: 4244 VIX days, 0 on a weekend. S&P 500 days without a VIX close: 0. VIX days when New York was shut: 22. Longest gap between VIX days: 5 days
+Order evenings since then: 3341, of which 69 have no VIX close that day (the last one is used)

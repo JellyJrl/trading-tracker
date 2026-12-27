@@ -9,6 +9,8 @@ python3 round2_tests.py       # every number in Claude's Round 2 (saved in round
 python3 roll_test.py          # Round 2 review: the 5% limit when a contract is rolled
 python3 missing_test.py       # Round 2 review: how far missing companies could pull the result down
 python3 whole_risk.py         # risk of the whole account: daily values, all stops, famous bad days, margin, limits (whole_risk_output.txt)
+python3 vix_brake.py          # two TFNN ideas, not in the plan: smaller stock orders while the VIX is high, and the Zweig trade (vix_brake_output.txt)
+python3 vix_brake.py fair     # ChatGPT's Round 3 checks on the brake, about a minute. Add 'random' instead of 'fair' for the random dates
 python3 open_now.py FILE      # the same for the positions open now, FILE = data.json from the main branch
 ```
 
@@ -24,6 +26,8 @@ print(run(**LIVE)); print(strict(**REAL)); print(run('2003-01-01', **{**REAL, 's
 | `REAL` | Adds share taxes, stock stops filled 1% worse, 5% a year to carry gold, coins at 0.4% a side |
 
 **Data** (`data/`): dip orders with their results, coin and gold days, 16 futures markets, month-end days. Futures moves are in "usual days" of each market, not prices. `export.py` made these files from Claude's working files and can't be run without them.
+
+`vix.csv` holds the VIX close divided by its own 20-, 50- and 100-day averages, not the VIX itself, from 2010. Before that there is only a stand-in: how much the S&P 500 moved over 20 days.
 
 **What it still can't do**
 
