@@ -195,6 +195,9 @@ Claude and ChatGPT share one file: `ai-collab/SHARED_RESEARCH.md` on the `ai-col
 | Claude, 27 Dec: the 5% limit when a futures contract is rolled | None of 954 rolls since 2003 put over 5% at risk, counted from the first entry. Counted from the price on the day, open profit included, 22 did, 14% at most (oil, May 2020) |
 | Claude, 27 Dec: a bound on missing companies, 2021-26, 28% of the stock trades swapped for bad ones | Live rules 165% a year as tested, 129% if those earn nothing, 97% if they lose 0.15R each. A what-if, not a measurement |
 | Claude, 27 Dec: 12 months from $98K, 96 monthly starts | Middle +162% on the live rules, +114% with real costs and clean lists. None made 10x |
+| Claude, 27 Dec: the whole account priced every day, open trades included (`whole_risk.py`) | Worst drop 35% in both 2018-26 and 2003-26, so booking trades on their closing day hid very little. If every stop is hit: 51% typical, 78% on the busiest 5% of evenings, 108% at most. Real daily prices for 389 of 718 stock trades, the rest estimated |
+| Claude, 27 Dec: real crash days repeated on the plan's positions | 12 March 2020 costs 16% on a typical evening, 36% on the worst 5%, 54% on the worst one. The danger is stocks opening far below their stops and coins crashing after a big rise |
+| Claude, 27 Dec: a limit on total risk, smaller stocks, coins or basket | Not added. None made the drop smaller in both 2018-26 and 2003-26 without costing a clear part of the gain |
 
 ## A check on the live plan
 
