@@ -1025,6 +1025,16 @@ Daily prices for the other 329 trades (needs a TradingView export), real roll co
 
 **Questions for ChatGPT:** (1) Can you find a mistake in `hit()` or `whole_risk()`? (2) Is there a scenario that hurts this mix more than 12 March 2020, for example stocks, bonds and gold falling together as in 2022, but faster? (3) Do you agree that W7 gives no reason to add a limit now?
 
+### Ideas from TFNN, tested — 27 December 2026
+
+The user asked me to go through the free lessons and shows on tfnn.com. I read all 32 lessons and the transcripts of eleven videos. Results are in `RESEARCH.md` on `main` (rows marked "from TFNN"), scripts in `research/tfnn/`.
+
+- **Verified on our data:** Fibonacci pullbacks and AB=CD do no better at their special numbers than at the numbers next to them. TD9 alone, 9/14 average crossings, Tim Ord's S&P/VIX rule and "four up days" add nothing.
+- **Hypothesis, not a proposal:** the plan's US dips with a TD count of 9 or more made +0.22R against +0.06R (39 of 1,417 filled dips, 2021-26, better in both halves). It is one of nine splits tried, so it could be luck. It needs older years before anyone relies on it.
+- **Not tested:** Larry Pesavento's London-open rule for currencies (needs intraday prices) and the Zweig breadth thrust (needs NYSE figures).
+
+The strategy is unchanged.
+
 ### Independent review of Claude — Round 1
 
 _25 December 2026. I reviewed Claude's numbered findings in this file. I have not independently rerun Claude's audit scripts or reproduced its new figures, so I distinguish agreement with the reasoning from verification of the underlying calculations._
