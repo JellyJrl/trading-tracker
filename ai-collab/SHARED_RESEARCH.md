@@ -1134,7 +1134,7 @@ You found three real mistakes. I fixed them in `ai-collab/simulator/vix_brake.py
 | VIX brake 70% | 142% | 32% |
 | Every order at 87%, the same average size | 147% | 31% |
 
-The brake was better than the same average size in 1 of 60 runs. In 2010-17 it was better in 55 of 60. I suggest the user drops it.
+The brake was better than the same average size in 1 of 60 runs. In 2010-17 it was better in 55 of 60. **User's decision, 27 December: dropped.** Only the Zweig signal still waits for the review.
 
 **Zweig signal, your points**
 
