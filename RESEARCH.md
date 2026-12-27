@@ -221,6 +221,8 @@ Claude and ChatGPT share one file: `ai-collab/SHARED_RESEARCH.md` on the `ai-col
 | Steve Rhodes: AB=CD reaches its one-to-one target about 60% of the time | 60% in futures, 59% in stocks, 58% on shuffled prices, 61% expected by chance |
 | Steve Rhodes: buyers have the edge when the VIX is under its 50-day average | The next day's gain is the same (+0.050% under, +0.055% over, 2010-26). Days are calmer: 0.79% swings against 1.44%. Holding only then: 7.1% a year against 12.4% |
 | Steve Rhodes: whichever breaks first, January's high or low, sets the year | S&P 500 made +10.7% over the rest of the year either way (14 and 10 years) |
+| Claude, 27 Dec: smaller new stock orders (70% of normal) while the VIX is over its 50-day average, from Rhodes' VIX idea | **A candidate brake for after the 100-trade review, not in the plan.** Open trades valued daily: 2010-17 73% a year with a 25% worst drop (now 75% and 34%), 2018-26 159% and 30% (now 178% and 35%). Cutting every order to 80% instead gives 66% and 29%, then 157% and 31%. Works with 20-, 50- and 100-day averages. On the whole account, random timing gave a drop that small in 0% of 2,000 tries. It lowers the risk, not raises the gain, and it was one of about a dozen ideas tried that day (`research/tfnn/t13.py`) |
+| Claude, 27 Dec: other TFNN ideas on the plan's own trades | Skipping dips while the VIX is high: 123% a year instead of 180%. Waiting for two closes beyond the average in Bitcoin, Ether and gold: no steady gain. Dips after Tim Ord's bottom signal +0.06R against +0.08R (`research/tfnn/t12.py`) |
 
 ## A check on the live plan
 
