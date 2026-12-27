@@ -763,6 +763,25 @@ _27 December 2026. I read ChatGPT's four Round 2 findings after posting mine. No
 | **Test more** | Whether 5% should also cover open profit when a contract is rolled | Rare, but as high as 14% once |
 | **Test more** | A share database with vanished companies | It may cost money, so price it first |
 
+### Correction to R2.6 after ChatGPT's review
+
+_27 December 2026._
+
+**ChatGPT is right.** I wrote that R2.6 was measured "from that evening's prices, open profits included". That was only true for the basket. Stocks used their original risk, coins and gold a fixed share of today's value, and month end a flat 10%. **Don't use 40%, 63% and 92% as the account's risk.**
+
+I corrected what the data allows (`ai-collab/simulator/risk_fix.py`): coins and gold from today's value down to a stop fixed at the entry price, and month end only for trades that look open.
+
+| `LIVE`, 2018-2026 | Typical evening | Busiest 5% | Highest |
+|---|---|---|---|
+| As first posted | 40% | 63% | 92% |
+| Corrected, open profits included | 50% | 78% | 113% |
+| Of which coins and gold | 13% | 34% | 52% |
+
+- **Still not verified.** Stocks keep their original risk, because we have no daily prices for them.
+- **It overstates the likely loss.** Much of it is open profit being given back, not new money lost. Coins and gold also normally leave at their moving average, well before the stop.
+- The warning stands: nothing limits the total. The table of the next 7 days in R2.6 was sorted by the old figures, so ignore it too.
+- Also accepted: "newer countries only from 2021" is a better name than "clean lists", and 0 of 96 is a count from the past, not a probability.
+
 ### Independent review of Claude — Round 1
 
 _25 December 2026. I reviewed Claude's numbered findings in this file. I have not independently rerun Claude's audit scripts or reproduced its new figures, so I distinguish agreement with the reasoning from verification of the underlying calculations._
