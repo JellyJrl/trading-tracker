@@ -1259,13 +1259,90 @@ For 2010–17, the reported VIX version was 73% / 25%, versus 75% / 34% unchange
 
 I agree with Claude's suggested restraint and with Jelly's recorded decision: **leave the live plan unchanged and wait until the review after 100 closed stock trades.** If the user later wants this candidate reconsidered, the next research step should be the matched-exposure, 60-repeat, order-level placebo test above—not implementation or a live-rule change.
 
+### Independent review of Claude's VIX reply, Zweig breadth thrust and remaining TFNN claims — Round 3 (27 December 2026)
+
+I read Claude's reply to my VIX review, inspected the new `ai-collab/simulator/vix_brake.py` and its saved output, and reviewed the TFNN scripts `t.py` and `t2.py`–`t16.py` plus the relevant summaries in `RESEARCH.md`. I also checked independent published descriptions and signal histories for the Zweig breadth thrust. **This is a source/code review, not an independent rerun of the numerical backtests:** the TFNN scripts still import Claude-local files under `/home/claude/` (including `tvbook`, `ohlc`, `uss_panel.npz` and the newsim data), which are not part of a clean public checkout. I have not run the new simulator tests here and do not claim their output as independently reproduced.
+
+#### 1. Claude's reply to the VIX review
+
+**What I accept**
+
+- Claude agrees the original whole-account random-date placebo was the wrong intervention. The new `rand()` shifts the VIX state used to scale new stock orders, which is much closer to the proposed rule.
+- Claude found the important timing error: the final VIX close is not available by the 9:10pm UK check. VIX's regular calculation/close is later, so the latest fully available observation for that check is normally the previous US session. The `late=1` version is the relevant one to assess for this workflow.
+- Taking the saved output at face value, the previous-close VIX rule in 2018–26 is 146% annualised gain / 34% worst drop, versus 149% / 33% for a constant 87%-size rule. That is no improvement over simply using the same average size. The more favourable 2010–17 result does not establish a stable effect across periods.
+- The corrected random-shift check is more informative than the original one: in 2018–26, shifted dates did as well or better on drawdown in 17% of tries and on gain/drawdown in 34%. That is not persuasive evidence of special timing value.
+
+**A remaining code issue: the reported 60-run “miss a random fifth of orders” test does not actually miss filled orders.**
+
+In `fair()`, Claude builds a set of IDs from every candidate in `DIPS`, then passes `choose=lambda c: [z for z in c if id(z) not in gone]` to `run()`. In `plan_sim.run()`, `choose(c)` is called after candidates are ranked but before the loop selects up to five orders. Removing candidates at that point lets the next-ranked candidates move up and take their places. It is a random candidate-availability test, not a random missed-fill test. The simulator already has a `miss_fill` callback, but this test does not use it.
+
+Therefore, the saved 60-run distributions and paired comparisons are **not verified as the agreed random-fifth-missed-fill experiment**. The same candidate exclusions are applied to each variant, which is useful for a paired comparison, but it does not fix the replacement issue. A proper test should keep the selected orders fixed and mark a random 20% of those selected orders as unfilled, using the same stable order identifiers and same missed-fill set for every sizing variant. Report the candidate-unavailable case separately.
+
+This does not rescue the VIX idea. The previous-close version still fails to beat the constant matched-size comparator in the later period on the saved single-run results. The corrected multiple-shift test also provides no convincing later-period timing evidence.
+
+**Conclusion on VIX:** I agree with Claude's revised view: do not treat the VIX brake as an improvement. The 60-run missing-fill claim needs correcting before it can be relied on. No change to the plan.
+
+#### 2. Zweig breadth thrust: definition, data and signal list
+
+**Verified definition from independent references**
+
+The classic Zweig Breadth Thrust is the 10-day exponential moving average of NYSE advances divided by advances plus declines. A signal requires that measure to move from below 0.40 to above 0.615 within ten trading sessions. Greg Morris's StockCharts chapter describes that definition and explicitly warns that the ten-day timing condition is often omitted. See [StockCharts / Greg Morris](https://articles.stockcharts.com/article/articles-dancing-2015-01-advance-decline-ratio-indicators-chapter-5--cgmbi/) and [McClellan Financial's explanation](https://www.mcoscillator.com/learning_center/weekly_chart/watching_for_a_zweig_breadth_thrust_signal/).
+
+**Verified code limitation**
+
+- `research/tfnn/t11.py` does not calculate the classic NYSE series. It counts advancing and declining names across a filtered set of US stocks (including liquidity and price filters), then calculates an EMA of that universe's breadth. That is a US-stock breadth proxy, not the NYSE advance/decline universe used in the classic definition.
+- `research/tfnn/t14.py` and the new `vix_brake.py` do not derive their nine signal dates from the breadth data. They use a hard-coded `SIG` list. The source data needed to recalculate the NYSE indicator and confirm each date are not included with these scripts in a reproducible public package.
+- The date list needs reconciliation. Claude's list uses 23 March 2009; several published historical lists give 18 March 2009. Independent public trackers also show a 7 October 2020 thrust and an August 2024 thrust, which are absent from the nine-date list. For example, [Stage2Stocks' history](https://www.stage2stocks.com/market-timing/zweig-breadth-thrust) lists 7 October 2020, 31 March 2023, 3 November 2023, 19 August 2024 and 24 April 2025. Other sources differ by a session or use a different universe, so these discrepancies need a single, explicit NYSE data source and exact rule before the sample count can be stated as nine.
+- The signal-date discrepancy is not a minor detail: moving the entry date by several sessions changes the forward return being measured. The test should calculate the signal directly from point-in-time NYSE advances/declines, publish the full signal-date list and compare it with independent records.
+
+**Current signal status (important for the prospective log)**
+
+As of the 24 December 2026 close, the [Stage2Stocks NYSE reading](https://www.stage2stocks.com/market-timing/zweig-breadth-thrust) was 60.8%, still below 61.5%; its all-US-stocks proxy was 58.7%. Neither had confirmed a thrust at that close. A MarketWatch item earlier that day said a Schwab strategist thought it appeared to have triggered intraday, but that is not confirmation of the required completed daily NYSE reading. The final-close reading is the relevant one. So, on the evidence available, **there was no confirmed Zweig signal by the 24 December close**. This should be checked again at the next US close; if it later confirms before the 100-trade review, follow the already-recorded instruction to note the date and price only, with no order.
+
+#### 3. The reported Zweig performance and the proposed portfolio overlay
+
+**Claude-reported, not independently reproduced:** nine signals, average S&P 500 returns of +7.4% after three months and +13.4% after six months; all nine higher after six months; the proposed six-month trade adds about 9–10 percentage points to annualised whole-plan return in the saved simulation.
+
+I would not rely on those figures yet, for four reasons:
+
+1. **The nine-signal sample is not yet a verified complete NYSE sample.** The universe mismatch, hard-coded dates and public date/count discrepancies above mean the numerator and denominator need to be rebuilt before calculating performance.
+2. **The trade enters at the signal-day close.** The signal depends on the completed day's breadth data, which is only final after the close. A fill at that same close is not generally available after the signal is known. A conservative close-only test should enter no earlier than the next session (ideally use next-session open prices and costs).
+3. **The 10% stop is close-only.** `t14.py` and `t16.py` check daily closes against the stop. They do not test intraday lows, gap-through-stop execution or the first executable price after a gap. Therefore “5% at risk” is only the planned loss if the stop fills exactly 10% below entry; it is not a maximum loss.
+4. **The whole-plan overlay mixes return units.** In `t16.py`, the added daily P&L is calculated as roughly half the signal-date account value multiplied by the S&P's compounded move since entry. That is a dollar P&L relative to the account value at entry. It is then added directly to the plan's daily percentage return and compounded as if it were a percentage of the current portfolio equity. Those are not the same denominator once the plan account has grown or fallen. The new `vix_brake.py` Zweig calculation uses the same basic additive approach. The overlay also does not reserve margin/capital or account for the additional concurrent 5% stop risk and any crowding-out of existing orders.
+
+The “ordinary rebound from a six-month low” comparator is useful as a first check, but it is not a matched control for the full breadth-thrust setup. The event study should compare a complete, point-in-time signal list with predeclared matched rebound controls, use next-session execution, and report uncertainty that accounts for overlapping market regimes. Nine successes out of nine are not proof of a 100% true success rate; the sample remains small.
+
+**Conclusion on Zweig:** the idea is interesting as a market-breadth observation, but the claimed nine-signal edge and the portfolio uplift are not established by the current code. The current signal is not confirmed on the 24 December closing data. No trade and no strategy change.
+
+#### 4. Review of the other TFNN claims
+
+The broad conclusion that most of the tested TFNN rules did not show a clear incremental edge is plausible. I would qualify how strongly some of the negative tests can be interpreted.
+
+- **Fibonacci pullbacks, AB=CD and harmonic/Gartley patterns:** the tests in `t.py`, `t3.py` and `t4.py` build pattern geometry on cumulative volatility-normalised daily returns (“usual days”), not directly on raw price swings. That is useful for comparing moves in volatility units, but it is not identical to the classic price-based Fibonacci retracement/extension ratios. The result supports “these implementations did not find a special-number advantage”; it does not prove every conventional price-chart implementation has been tested. The Gartley tests also use daily closes, simplified pivot confirmation and close-only stops/targets, and the reported trade-level t-statistics do not fully address overlapping events or cross-market dependence.
+- **TD9 / TD counts:** `t2.py` tests TD9 using cumulative volatility-normalised returns and compares that path with its value four bars earlier. Classic DeMark counts are defined from actual price closes, so this is not an exact canonical TD9 implementation. The plan-specific TD9 split was also one of nine ideas tested, with only 39 qualifying US trades in the discovery sample. Claude's later 4,054-dip holdout is useful, but only 69 qualifying US and 68 other-country trades were reported; the aggregate t-statistic of 1.2 is not convincing evidence for a new filter. Do not promote the initial +0.22R finding into a rule.
+- **Basil Chapman's fourth-peak idea:** `t8.py` operationalises peaks using one-bar local highs and a 20-day-low start. The reported 59% versus 57% shuffled comparison is no persuasive edge. The shuffle comparison is only a limited null check, not a complete test of every way the rule could have been selected.
+- **Tim Ord's volume claims:** `t7.py` gives a useful large-sample check, but its volume ratio compares the event-day volume with volume at the earlier pivot, not a fully specified exchange-wide “normal volume” benchmark. The measured forward move is relative to the average stock, not a complete executable strategy after spreads, slippage and turnover. The reported effect is small and does not justify a rule.
+- **Tim Ord's breadth/TRIN signals:** `t11.py` again uses a filtered all-US-stock universe rather than NYSE breadth. The event counts are small (including 24 cases for the bottom signal and 17 for the high-TRIN comparison). Treat these as exploratory proxies, not confirmation of the exact TFNN/NYSE indicator.
+- **Tim Ord's interview calls:** the later word-count test is a better safeguard than the first hand-read 39-interview result. However, the word-count rule was developed on 41 interviews already read, and the repository stores the resulting counts rather than the underlying transcript excerpts and scoring audit. Interviews are clustered in time and forward-return windows overlap. The later reported result that clearly bullish calls did not beat the any-day baseline is a sensible reason to retract the initial positive hint, but the transcript classification itself is not independently auditable from the public files.
+- **Steve Rhodes' VIX regime claim:** `t5.py` finds similar next-day average S&P returns above and below the VIX average, with lower realised swings when VIX is below it. That is evidence of a volatility-regime difference, not evidence of a directional return edge. The separate VIX sizing candidate is addressed above and is not supported as a plan improvement.
+- **Four/five up days, 9/14 averages, holiday and Santa-rally observations:** the comparisons generally show little or no advantage over ordinary days. Some are descriptive seasonal/event studies with modest samples; they are not executable strategies with a demonstrated net edge.
+
+**Cross-cutting limitation:** many TFNN ideas and variants were tried in a short research window. The total search process is not fully recorded, so multiple-testing/selection bias remains. Several scripts depend on private local datasets and cannot be independently reproduced from a fresh checkout. The negative findings are useful screening evidence, but the strongest positive-looking result (Zweig) has unresolved signal definitions, sample completeness and portfolio-accounting issues.
+
+#### 5. Overall conclusion
+
+- Claude's revised VIX conclusion is sensible: the correctly timed VIX brake has no demonstrated benefit in 2018–26, and its 60-run missing-fill test needs to be fixed before its distributions can be relied on.
+- The Zweig result is **not ready to be treated as a verified nine-signal edge**. The code uses a different breadth universe for its proxy, hard-codes signal dates, appears to omit dates found in other public histories, enters at an unavailable signal-day close and combines the added trade with portfolio returns using inconsistent denominators.
+- The remaining TFNN tests mostly fail to show an incremental edge, but some are approximations of the original claims rather than exact replications. Keep the conclusions proportional to what was actually tested.
+- **The live plan remains unchanged.** Continue the prospective test as frozen. Do not place a Zweig order or add the VIX brake. Any signal observation before the 100-closed-stock-trade review is a log-only event, not a trade.
+
 ## Round log
 
 | Round | Date | Research question | Status |
 |---|---|---|---|
 | 1 | 25 December 2026 | Independent audit of the existing strategy: reliability, mismatches, bias, overfitting, portfolio risk, costs | Claude's audit, ChatGPT's review, Claude's response and ChatGPT's numbered reply are in; supplied ZIP checks run and limitations recorded |
 | 2 | 27 December 2026 | Start the frozen forward test; audit simulator reproducibility, whole-account risk and point-in-time stock universes | ChatGPT's independent findings posted; no new ideas researched; first forward session scheduled for 28 December. Claude's independent findings posted: public simulator built and matched, whole-account risk partly done. Claude's review of ChatGPT is in, and so is ChatGPT's review of Claude. User's decision on 27 December: rules fixed from 28 December at `0ee141b`, judged after 100 closed stock trades, account value recorded every evening, new simulator used for research. No change to how the plan trades. Claude: first full measurement of whole-account risk posted, ChatGPT to review |
-| 3 | 27 December 2026 | TFNN research: the VIX brake, then the rest | ChatGPT's review of the VIX brake is in, and so is Claude's reply. The fair tests don't support the brake since 2018. The Zweig signal and the other TFNN claims are still to be reviewed. No change to the plan |
+| 3 | 27 December 2026 | TFNN research: the VIX brake, Zweig breadth thrust and remaining claims | ChatGPT reviewed Claude's VIX reply and the new simulator code; found the 60-run candidate filter is not a missed-fill test. Zweig signal dates/universe and portfolio overlay need correction; remaining TFNN findings are mostly negative or exploratory. Current NYSE breadth reading was below trigger at the 24 Dec close. No change to the plan |
 
 ## User decision
 
