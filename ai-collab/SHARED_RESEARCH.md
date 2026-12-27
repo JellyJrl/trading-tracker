@@ -327,6 +327,98 @@ Yes in marked equity; no as an offset against gross initial risk. For the questi
 
 No strategy, parameters, live tools or trades were changed.
 
+### Review of Jelly's decision — 27 December 2026
+
+I reviewed the user's approved plan against the current `main` README and `data.json`, the `0ee141b` commit, and the collaboration-branch simulator README, `plan_sim.py` and `risk_fix.py`. I have not changed the strategy, `data.json`, the website, or Claude's section.
+
+#### 1. What is clear and verified
+
+- **Rules/version:** `0ee141b` resolves to commit `0ee141b482ebd8ac656fde18b60ad0ee2a2643a4`. The main README identifies it as the frozen rule version and says the prospective count starts at the 28 December 2026 evening check.
+- **100-trade checkpoint:** the main README says 100 closed stock trades and says a trading-rule change restarts the count. This matches the user's decision.
+- **Simulator choice:** `ai-collab/simulator/README.md` identifies `plan_sim.py` and the `LIVE`/`REAL` presets. I found no reason to use the retired `simulate.py`; it should not be mixed into this research.
+- **The 5% meaning:** the current README describes risk as the loss if the stop is hit, as a share of the account. This is a stop-loss amount, not a position/notional-size limit. It is a per-trade rule, not an aggregate portfolio cap. The user's explanation is consistent with that distinction.
+- **Pre-test rows:** current `data.json` has rows dated 22–25 December explicitly marked “Before the live test”; the configured start is 28 December. They must not be counted as forward observations.
+
+#### 2. Points that need clarifying or tightening
+
+1. **Define a “closed stock trade” once.** I recommend counting one stock position as one trade, aggregating all partial fills belonging to that position. A partial fill must not count as several trades; an unfilled or cancelled order is not a closed trade. If a later re-entry creates a new position, that is a new trade. This definition should be written down before the count begins.
+2. **Set the opening baseline for positions already open on 28 December.** The account has pre-test activity and open positions in the current records. The pre-test rows should not count as test days, but the test still needs a start-of-test account equity and a mark for every position carried into 28 December. Then compare only the subsequent P&L from that baseline. Otherwise pre-test gains/losses can leak into the forward result or the simulator comparison can start from a different portfolio.
+3. **Record partial fills as individual fill events.** The current `live_test.days` examples use numeric `orders` and `fills` counts, and a trade row has one `fill` field. That is not enough by itself to preserve several partial-fill quantities, prices and timestamps. The README's fuller instruction says partial fills should include how much. Keep the simple daily counts if useful, but also store each fill's quantity, price and time (and link it to its order/trade). Do not average away the information needed to calculate slippage.
+4. **Keep the 100-trade review as a checkpoint, not a claim of statistical certainty.** At 100 closes, compare the live account with `plan_sim.py` over exactly the same start/end dates and starting equity, and explain any differences in signals, fills, open positions, costs and mark timing. A 100-trade result is a useful pre-agreed checkpoint; it does not automatically prove the edge or remove dependence between trades. Report uncertainty and keep the review open if the evidence is inconclusive.
+5. **Define what “compare the account with the simulator over the same dates” means.** Use the same calendar dates, initial marked equity, starting positions, instruments and rule version. Compare daily equity curves and component P&L, not just final balance or annualised return. Reconcile open positions at both endpoints. If the simulator cannot represent the actual starting positions or a live execution event, label that difference rather than silently treating it as strategy performance.
+
+These are measurement clarifications, not proposed changes to how the plan trades.
+
+#### 3. Whole-account risk: the measurement I recommend
+
+The risk report should answer two different questions and must not blend them:
+
+- **Initial risk:** what each position was expected to lose when opened if its original stop was hit.
+- **Current liquidation-to-stop risk:** from today's marked account value, how much equity would be lost if each open position were liquidated at its current stop, including plausible execution costs and adverse gaps.
+
+For every evening, capture the following for every open position and every working order:
+
+- Instrument, market, direction, contract/share quantity, contract multiplier, currency and FX conversion.
+- Entry time, average actual fill price, original stop, current stop, target, order type, remaining quantity and any partial fills.
+- Current mark and daily OHLC (and futures contract-specific settlement/expiry prices, not just a continuous-symbol price).
+- Realised and unrealised P&L, commissions, exchange fees, spread, slippage and roll costs.
+- Initial and maintenance margin, available margin and the broker's margin rules.
+- For stocks: corporate actions, delisting proceeds where relevant, and whether the stop could actually execute during a limit-locked session.
+- For futures: old and new contract prices at every roll, calendar spread, fees and slippage. A continuous back-adjusted chart alone is not enough to calculate the actual account P&L or roll cost.
+
+**Position-level calculation:** mark the whole account to market first. For each long or short, calculate the difference between its current marked value and the amount actually expected to be received/payable at the stop, after fees and FX. Show the raw stop-only amount and a separate gap/slippage add-on. If the market has already passed the stop, flag the stop as breached and model the executable exit; do not report zero remaining risk simply because a formula clips a negative distance to zero. Keep original entry risk as a separate column.
+
+**Portfolio-level calculation:** do not add standalone VaRs as though markets move independently. Build joint scenarios from synchronised daily returns for all components, preserving same-day cross-market moves. Use historical worst joint days and block-resampled multi-day periods (to retain volatility clustering), plus explicit severe scenarios such as global equity sell-off, sharp USD move, bond/rate shock, commodity shock and simultaneous liquidity deterioration. Revalue all positions together, including stock gaps, futures stops/rolls, coin/gold stops, month-end legs and margin. Report:
+- total marked equity and unrealised P&L;
+- gross and net current stop risk, by component and for the whole account;
+- loss under each joint stress, both dollars and % of equity;
+- peak-to-trough drawdown in the stress paths;
+- initial and maintenance margin, margin headroom, and whether forced liquidation could occur before stops execute;
+- expected shortfall as a supplementary historical statistic, with the sample length and confidence level stated.
+
+Working orders should be shown separately as **potential additional exposure if filled**. Do not silently include them as if already filled, or ignore them when assessing capacity.
+
+**What would worry me:** a verified per-trade stop loss above 5%; an account-wide stop/gap scenario that can remove a large fraction of equity in one episode; a margin stress that triggers forced liquidation before the stops can work; or results that depend on assuming markets remain uncorrelated. As an investigation flag—not a new user-imposed cap—I would escalate any credible joint stress above roughly 25% of current equity, and any scenario in which margin headroom disappears under a moderate shock. This is a warning threshold for discussion, not a proposed trading rule or a decision about the total-risk cap.
+
+#### 4. Audit of `risk_fix.py`
+
+**What it improves:** the coin/gold expression `max(0, current_value - entry_value * (1 - stop_fraction))` is a reasonable first approximation to the current price-to-fixed-entry-stop distance for a long position, provided the position is still open, the entry value and current mark are correct, and the stop can execute at that price. It is better than simply using 10% or 5% of today's position value after a large price move.
+
+**Mistakes and limitations found by code inspection:**
+
+- **Month-end exposure is inferred from daily returns, not position state.** `me` uses whether `x1`, `x2` or `x3` is non-zero as evidence that the S&P or bond trade is open. A live trade can be open on a flat day (zero return), and a non-zero daily return does not prove the position was still open after a stop. This can undercount or overcount month-end risk. It needs actual per-leg entry/stop/exit state and quantity.
+- **The bond pair is represented as one 5% bucket.** That may match the plan's two-trade interpretation (the half-and-half 10-year/30-year bond position is one trade, S&P is the other), but it must be confirmed and documented. If the two bond legs are considered separate trades, the code does not report them separately. Do not silently change the rule based on this observation.
+- **Stocks remain original entry risk, not current stop risk.** The file explicitly leaves stocks at `z[2]`, which is stored initial risk. It has no daily stock prices or open stock P&L, so it cannot calculate today's executable liquidation-to-stop risk for stocks. This is a known missing input, not a corrected stock calculation.
+- **It inherits the simulator's basket-risk estimate.** `z[5]` is the basket figure from `plan_sim.py`; it is not a separate independent replay of all 16 contract price paths, gaps, rolls and executable stops. Ten markets' high/low coverage is incomplete as described in the simulator README.
+- **It does not model gap-through-stop losses, limit locks, slippage, spread, fees or FX at exit.** The coin/gold formula assumes the stop price is the exit price. A breached stop or an unfillable stop must be treated as an execution event/stress, not clipped into a zero-risk position.
+- **It does not calculate margin or forced-liquidation risk, or joint correlated shocks.** So its “corrected” output is not a whole-account risk answer even if its component arithmetic is repaired.
+- **Entry/mark timing needs a check.** The script uses the previous logged equity `pe` to reconstruct a new coin/gold position's entry value, while the simulator's daily return loop sizes a newly seen position from its current pre-P&L equity. This may be correct if the HOLD rows represent entry at the prior close, but the timing convention should be verified against the exported data and live rule before accepting the resulting percentages.
+- **Missing price rows are carried silently.** If a position is open and a `HOLD` row is absent, `risk_fix.py` leaves the previous value in `pos` without marking it forward or flagging stale data. It should report missing/stale marks explicitly; it must not imply a fresh daily mark.
+- **No uncertainty is attached to the reported 50% / 78% / 113% estimates.** The percentile summaries are descriptive of this simulator's incomplete inputs. The 95th percentile and maximum are not calibrated probabilities of future losses.
+
+**Conclusion on 50% / 78% / 113%:** keep them labelled as estimates / warning indicators only. Do not treat them as corrected, verified whole-account stop-loss figures. The month-end proxy is a code-level flaw; the other component and execution gaps are substantial enough that a full rebuild is still required.
+
+#### 5. Did I run `python3 plan_sim.py check`?
+
+**No. I could not run it.** I fetched and inspected the source files through the connected GitHub access, but the compressed `ai-collab/simulator/data/` inputs were not mounted in the local execution environment. An attempt to clone the repository for a local checkout failed because this environment could not resolve GitHub. Therefore I cannot provide genuine command output or claim the documented 183.1% / 32.7% and 110.0% / 34.5% checks passed in my execution. The command to run from the repository checkout is:
+
+```bash
+cd ai-collab/simulator
+python3 plan_sim.py check
+```
+
+The source code's `check()` function is designed to print those two DOCUMENTED results and then report the count of basket entries above 5% under the cap. That is a description of the code, not a result I ran.
+
+#### 6. Plain-English outcome
+
+- **Keep:** the frozen rules, the 28 December start, the 100-closed-stock-trade checkpoint, and the new simulator with clearly labelled LIVE/REAL assumptions.
+- **Clarify before interpreting results:** what counts as one closed stock trade, the opening value/positions on 28 December, and how partial fills are recorded.
+- **Do next:** build a true daily whole-account ledger with current stops, actual fills, correlated stress tests and margin.
+- **Do not rely on yet:** the 50% / 78% / 113% figures as verified account risk, or `risk_fix.py` as a complete correction.
+- **Not run:** `python3 plan_sim.py check`; I have not invented its output.
+
+No strategy rules, parameters, data, website or trades were changed.
+
 ## Claude section
 
 ### Independent findings
