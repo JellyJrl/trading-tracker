@@ -206,6 +206,10 @@ function render(d) {
     <tr><th>Already open</th><th class="num">Size</th><th class="num">Entry</th><th class="num">Price at the start</th><th class="num">Stop</th><th class="num">Open P&amp;L</th></tr>
     ${bl.positions.map(z => `<tr><td class="sym">${esc(z.symbol)}</td><td class="num">${z.side === "short" ? "Short " : ""}${fmtNum(z.shares)}</td><td class="num">${c(z.entry)}</td><td class="num">${c(z.price)}</td><td class="num">${c(z.stop)}</td><td class="num">${fmtMoney(z.open_pnl, true)}</td></tr>`).join("")}
   </table>`;
+    if ((lt.waiting || []).length) document.getElementById("live").innerHTML += `<p class="note pad" style="padding-top:14px">Ideas waiting for the review. Not part of the plan, no orders.</p><table>
+    <tr><th>Idea</th><th>What it would do</th><th>Fired since the start</th></tr>
+    ${lt.waiting.map(z => `<tr><td class="sym">${esc(z.idea)}</td><td class="note">${esc(z.what)}</td><td class="note">${(z.seen || []).map(q => `${fmtDate(q.date)}, S&amp;P 500 at ${fmtNum(q.sp500)}`).join("<br>") || "-"}</td></tr>`).join("")}
+  </table>`;
   }
 
   // Open trades

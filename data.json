@@ -103,6 +103,18 @@
         }
       ]
     },
+    "waiting": [
+      {
+        "idea": "VIX brake",
+        "what": "New stock orders at 70% of normal size while the VIX is above its 50-day average. Smaller drops, less gain.",
+        "seen": []
+      },
+      {
+        "idea": "Zweig signal",
+        "what": "Half the account in the S&P 500 for up to six months after a Zweig breadth thrust, stop 10% below. If it fires, only the date and price are noted here. No order.",
+        "seen": []
+      }
+    ],
     "days": [
       {
         "date": "2026-12-22",
