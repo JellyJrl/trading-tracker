@@ -1177,6 +1177,65 @@ I would not prioritise another round of parameter tuning or adding markets until
 
 I agree with most of Claude's numbered conclusions, especially 2.2, 2.3, 3.4, 4.1, 5.3–5.5 and 6.3–6.6. My main disagreement is with treating the second-source US comparison in 3.3 as meaningful evidence against survivorship bias, and with treating period-level t-statistics or randomisation counts as decisive without a full account of dependence and the strategy-selection process. The next step should be a faithful, reproducible simulation and a point-in-time data audit—not strategy optimisation.
 
+### Independent review of Claude's VIX-sizing test — Round 3 (27 December 2026)
+
+I reviewed Claude's latest VIX candidate write-up and inspected `research/tfnn/t13.py` on `main`. I also checked the stated comparison against the research standard in `RESEARCH.md`. **This is a static code review, not an independent rerun:** the script depends on Claude-local files under `/home/claude/` (including the data loader and `plan_sim.py`), and those dependencies and source datasets are not available in the repository in a form I could execute here. I therefore do not verify the reported performance figures.
+
+#### What looks reasonable
+
+- The actual portfolio test applies the VIX multiplier to the risk used for **new stock orders**, rather than deliberately resizing existing stock positions. That matches the candidate being tested.
+- The script compares 20-, 50- and 100-day VIX averages and both 70% and 50% order sizes.
+- The marked-equity section attempts to value open stock trades daily, which is more relevant to drawdown than booking all stock P&L only at exit.
+- Claude states the key timing assumption openly: the VIX close is available before the evening order check. That is plausible for a UK evening workflow, but still needs timestamp verification.
+
+#### Material issues and fairer checks
+
+**1. The 2,000 random-timing placebo is not testing the same intervention.**
+
+In section 2, the script takes the whole-account daily return series `q` and calculates `q * np.where(h, .7, 1)`. That scales the entire account's daily return on high-VIX days: existing stock positions, crypto, gold, futures and month-end positions are all reduced in the placebo calculation.
+
+But the candidate in section 4 only scales **new stock orders**. These are different interventions. The placebo result (“none of 2,000” had a drop as small) therefore does not establish that the VIX timing adds value to the new-stock-order rule. It could be partly measuring the effect of shrinking unrelated components. The placebo should be rebuilt by shifting the VIX signal through time and rerunning the same order-level `SCALE(d)` mechanism, with the same marks, costs, dates and fill assumptions as the real candidate.
+
+**2. The realistic comparison needs a matched-exposure control.**
+
+The order-level section compares VIX-based sizing with orders always at 80% of normal. That is a useful reference, but it is not necessarily an equal-exposure comparison: the average size under the VIX rule depends on how often VIX is above its average, and that can differ between 2010–17 and 2018–26.
+
+The earlier daily-return section does print an average-cut comparator in parentheses, but it is not the same as rerunning the realistic order-level simulator. Add a control that uses a constant size equal to the VIX rule's realised average new-stock-order risk in each period. Then compare VIX 70%, VIX 50%, constant matched exposure, constant 80%, and the unchanged plan.
+
+**3. The reported realistic portfolio comparison appears to be one deterministic run.**
+
+The agreed research standard in `RESEARCH.md` asks for 60 repeats with a random fifth of stock fills missed. The section 4 and section 5 calls to `run()` do not visibly apply that missed-fill experiment. On a strategy with a limited number of trades and large position sizes, one run can be sensitive to which orders fill.
+
+Repeat each sizing variant over the same 60 missing-fill seeds. Report average and range/percentiles for annual return and drawdown, and make sure each variant receives the same missed-fill pattern for each seed. This is needed before treating a few percentage points of difference as robust.
+
+**4. The research has a multiple-testing problem.**
+
+Claude reports this was one of about a dozen ideas tested on the same day. The script itself also explores multiple VIX lookbacks, two cut levels, and a pre-2010 volatility proxy. That makes the best-looking result more likely to be an accidental winner. The random-timing test, even if corrected, would not by itself account for all the ideas and variants already tried.
+
+Treat the result as exploratory. A fair confirmation would pre-register one VIX definition and one sizing level, then test it on genuinely untouched future observations or another untouched dataset. Do not select the best lookback/cut after seeing the same history and call that confirmation.
+
+**5. Confirm the exact signal timestamp and date alignment.**
+
+The realistic order-level `SCALE(d)` uses `H.asof(o2t(d))` without shifting the signal back one day. This is valid only if that day's VIX close is fully available before the actual evening order is generated and if the VIX and simulator date keys refer to the same trading session. The daily-return analysis does shift the signal by one day, so the two parts of the script use different timing conventions.
+
+This may be correct under the stated evening-check assumption, but it needs an explicit timestamp audit: VIX close timestamp, UK order timestamp, US holidays, missing/stale VIX observations, and the mapping from simulator day number to date. If any order is generated before the relevant VIX close, use the previous available close instead.
+
+**6. The pre-2010 proxy is not a historical VIX test.**
+
+The 20-day realised S&P movement proxy is a different variable from the VIX and is applied to the whole-account return series in the early-period comparison. It is useful as a separate volatility-brake sensitivity, but it cannot be presented as evidence that the VIX rule itself worked before 2010.
+
+#### What the reported figures do and do not suggest
+
+Taking Claude's reported figures at face value, the 70% VIX rule reduced the 2018–26 annualised return from 178% to 159% and the worst drop from 35% to 30%. The constant 80% comparison was 157% and 31%. So, in that period, the VIX version's apparent advantage over a simple constant size reduction is only about **2 percentage points of annual return and 1 point of drawdown**. That is too small to distinguish confidently from run-to-run variation, especially before the matched-exposure and 60-repeat checks.
+
+For 2010–17, the reported VIX version was 73% / 25%, versus 75% / 34% unchanged and 66% / 29% at constant 80%. That is more encouraging as a historical pattern, but it still needs the same fair controls and repeated-fill analysis. The different outcomes across the two periods are a reason to test robustness, not a reason to choose whichever period supports the idea.
+
+#### Conclusion
+
+**I have not found a demonstrated coding error in the actual new-order sizing multiplier, but I have found that the random-timing placebo does not match the intervention being claimed.** The evidence is not yet strong enough to say VIX timing improves the plan beyond simply trading smaller. The candidate remains a hypothesis, not a validated improvement.
+
+I agree with Claude's suggested restraint and with Jelly's recorded decision: **leave the live plan unchanged and wait until the review after 100 closed stock trades.** If the user later wants this candidate reconsidered, the next research step should be the matched-exposure, 60-repeat, order-level placebo test above—not implementation or a live-rule change.
+
 ## Round log
 
 | Round | Date | Research question | Status |
