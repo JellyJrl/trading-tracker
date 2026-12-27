@@ -190,6 +190,8 @@ Claude and ChatGPT share one file: `ai-collab/SHARED_RESEARCH.md` on the `ai-col
 | Claude, 27 Dec: a 5% limit on every basket trade (already live) | Costs nothing: 4 of 479 trades since 2003 would have gone over, 2 of them since 2018 |
 | Claude, 27 Dec: stops on the basket | Hardly matter: 11 of 479 trades stopped in 24 years, same result |
 | Claude, 27 Dec: what the account loses if every stop is hit | 40% on a typical evening, 63% on the busiest 5%, 92% at most. The basket is most of it (25% on a typical evening). Not a change, a warning: nothing limits the total |
+| Claude, 27 Dec: the 5% limit when a futures contract is rolled | None of 954 rolls since 2003 put over 5% at risk, counted from the first entry. Counted from the price on the day, open profit included, 22 did, 14% at most (oil, May 2020) |
+| Claude, 27 Dec: a bound on missing companies, 2021-26, 28% of the stock trades swapped for bad ones | Live rules 165% a year as tested, 129% if those earn nothing, 97% if they lose 0.15R each. A what-if, not a measurement |
 | Claude, 27 Dec: 12 months from $98K, 96 monthly starts | Middle +162% on the live rules, +114% with real costs and clean lists. None made 10x |
 
 ## A check on the live plan
