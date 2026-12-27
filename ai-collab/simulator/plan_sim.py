@@ -63,8 +63,14 @@ def month_size(money):
     while mes > 0 and cap / (mes * SWING['mes']) < 3: mes -= 1
     return mes, zn, zb
 
-def run(start='2018-01-01', end=END, risk=.05, places=8, a_night=5, coin=.25, gold=1.0, basket=.15, month=True, stocks=True, whole=True, choose=None, miss_fill=None, rank=None, **over):
-    o = {**LIVE, **over}; a, b = day(start), day(end); E = S = top = 1.0; held = []; pos = {}; fut = {}; q = None; lastwin = -99; eq = []; log = []; trades = []; done = []
+def whole_risk(held, pos, pos0, fut, d, A, w):
+    now = A * START
+    return sum(p['size'] * max(0, p['far'] + p['mark']) / 100 for p in held) / A + sum(max(0, v - pos0[k] * (.95 if k == 'gold' else .9)) for k, v in pos.items()) / A + sum(max(0, p['side'] * p['run'] + p['far']) / p['ud'] * p['lots'] * MARKETS[m]['usd_per_usual_day'] * MARKETS[m]['step'] / now for m, p in fut.items()) + (.10 if w else 0)
+
+def run(start='2018-01-01', end=END, risk=.05, places=8, a_night=5, coin=.25, gold=1.0, basket=.15, month=True, stocks=True, whole=True, choose=None, miss_fill=None, rank=None, marks=None, trace=None, total_cap=None, max_lev=4, **over):
+    # marks(order, day) = daily price of a stock trade against its entry, in %: the account is then valued every day with open trades. trace = a list that gets every evening's positions.
+    # total_cap = no new stock order if all stops together would cost more than this share of the account (a test, not a rule)
+    o = {**LIVE, **over}; a, b = day(start), day(end); E = S = top = 1.0; held = []; pos = {}; pos0 = {}; fut = {}; q = None; lastwin = -99; A = 1.0; eq = []; log = []; trades = []; done = []
     for d in range(a, b):
         y = dt.date.fromordinal(d).year; pnl = 0; E0 = E
         # stocks: booked on the day they close
@@ -81,11 +87,13 @@ def run(start='2018-01-01', end=END, risk=.05, places=8, a_night=5, coin=.25, go
             h = HOLD.get((d, k))
             if not h or not w: continue
             r, st = h; r -= o['gold_carry'] / 252 if k == 'gold' else o['coin_extra'] / 100 * {'e': 1, 'x': 1, 's': 1, 'b': 2}.get(st, 0)
-            v = pos.get(k) or w * E; g = v * r; pnl += g
-            if st in 'he': pos[k] = v + g
+            v = pos.get(k) or w * A; g = v * r; new = k not in pos; pnl += g
+            if st in 'he':
+                pos[k] = v + g
+                if new: pos0[k] = v
             else: pos.pop(k, None)
         # trend basket: money = account in dollars, a position is (side, lots, dollars per usual day, usual day at entry, moves since entry, stop distance)
-        money = E * START; bk = 0.0
+        money = A * START; bk = 0.0
         if basket and d in BASKET:
             for m, sig, ud, mv, room, wt, sp, op, hi, lo in BASKET[d]:
                 p = fut.get(m); one = MARKETS[m]['usd_per_usual_day'] * MARKETS[m]['step']
@@ -113,25 +121,31 @@ def run(start='2018-01-01', end=END, risk=.05, places=8, a_night=5, coin=.25, go
             if w and (q is None or d - lastwin > 12): q = month_size(money)
             if w: lastwin = d
             if q and (x1 or x2 or x3): pnl += (q[0] * SWING['mes'] * x1 + q[1] * SWING['zn'] * x2 + q[2] * SWING['zb'] * x3) / START
-        E = max(1e-9, E + pnl); eq.append(E)
+        E = max(1e-9, E + pnl)
+        if marks:
+            for p in held: p['mark'] = p['path'].get(d, p['mark'])
+        A = max(1e-9, E + sum(p['size'] * p['mark'] / 100 for p in held)) if marks else E; eq.append(A)
         # tonight's stock orders
+        tonight = []
         if stocks and d in DIPS:
             ok = [l for l in lists(y) if not (l in ('kr5', 'tw5', 'th3', 'za1') and y < o['new_from'])]; have = {p['sym'] for p in held}
             c = [z for z in DIPS[d] if z['list'] in ok and z['sell'] >= NEED.get(z['list'], 1.5) and z['sym'] not in have]; c.sort(key=lambda z: ok.index(z['list']))
             c.sort(key=rank or (lambda z: z['gain']), reverse=True)
             if choose: c = choose(c)
-            at = sum(p['k'] for p in held) / E; inv = sum(p['size'] for p in held) / E; free = places - len(held); n = 0
-            lev = 4 * (1 - sum(v / E / (50 if k == 'gold' else 10) for k, v in pos.items()) - (MARGIN[d] * basket / .15 if basket else 0) - (.19 if w and month else 0)); f = risk / 2 if S < .75 * top else risk
+            at = sum(p['k'] for p in held) / A; inv = sum(p['size'] for p in held) / A; free = places - len(held); n = 0
+            lev = 4 * (1 - sum(v / A / (50 if k == 'gold' else 10) for k, v in pos.items()) - (MARGIN[d] * basket / .15 if basket else 0) - (.19 if w and month else 0)); f = risk / 2 if S < .75 * top else risk
+            tot = whole_risk(held, pos, pos0, fut, d, A, w and month) if total_cap else 0; lev = min(lev, max_lev)
             for z in c:
                 if free <= 0 or n >= a_night: break
                 far = 3 * z['atr'] / (1 - z['atr'] / 100); size = f / (far / 100)
-                if at + f > places * risk + 1e-9 or inv + size > lev: continue
-                at += f; inv += size; free -= 1; n += 1
-                if z['filled'] and not (miss_fill and miss_fill()): held.append(dict(list=z['list'], sym=z['sym'], placed=d, until=d + z['days'], size=size * E, k=f * E, res=z['res'], far=far))
+                if at + f > places * risk + 1e-9 or inv + size > lev or (total_cap and tot + f > total_cap): continue
+                tot += f; at += f; inv += size; free -= 1; n += 1; tonight.append((z['list'], size, z['atr'], far))
+                if z['filled'] and not (miss_fill and miss_fill()): held.append(dict(list=z['list'], sym=z['sym'], placed=d, until=d + z['days'], size=size * A, k=f * A, res=z['res'], far=far, mark=0.0, path=marks(z, d) if marks else None))
         # risk tonight, as a share of the account, if every stop is hit from here
-        now = E * START; br = 0; bn = 0
+        now = A * START; br = 0; bn = 0
         for m, p in fut.items(): one = MARKETS[m]['usd_per_usual_day'] * MARKETS[m]['step']; br += max(0, p['side'] * p['run'] + p['far']) / p['ud'] * p['lots'] * one / now
-        log.append((d, E, sum(p['k'] for p in held) / E, sum(v * .1 for k, v in pos.items() if k != 'gold') / E, pos.get('gold', 0) * .05 / E, br, .10 if w and month else 0, sum(p['size'] for p in held) / E, len(fut)))
+        log.append((d, A, sum(p['k'] for p in held) / A, sum(v * .1 for k, v in pos.items() if k != 'gold') / A, pos.get('gold', 0) * .05 / A, br, .10 if w and month else 0, sum(p['size'] for p in held) / A, len(fut)))
+        if trace is not None: trace.append(dict(d=d, A=A, held=[(p['list'], p['size'] / A, p['far'], p['mark'], p['placed']) for p in held], pos={k: (v / A, pos0[k] / A) for k, v in pos.items()}, orders=tonight, fut={m: dict(p) for m, p in fut.items()}, q=month_size(now) if month else None, w=w))
     return Result(a, eq, log, trades, done)
 
 def strict(runs=60, miss=.2, how='candidates', **kw):

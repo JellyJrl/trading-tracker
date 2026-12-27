@@ -1,0 +1,5 @@
+account 97988.86 | all stops hit: 18480 (18.9%) | size of all positions 414135 (4.2x the account)
+1 day(s): 1 in 20 -1.6%, 1 in 100 -2.6%, worst -5.6% (2008-10-29); with no stops at all worst -5.6%
+   worst one by position: {'ZTH2027': -311, 'MTNH2027': 112, 'M6EH2027': -510, 'MJYH2027': -185, 'M6AH2027': -1088, '6MH2027': 0, '1OZG2027': -267, 'MHGH2027': -1711, 'MZCH2027': -1487}
+5 day(s): 1 in 20 -3.6%, 1 in 100 -5.4%, worst -11.3% (2008-12-10); with no stops at all worst -12.8%
+   worst one by position: {'ZTH2027': -912, 'MTNH2027': -1141, 'M6EH2027': -1758, 'MJYH2027': -1133, 'M6AH2027': -1314, '6MH2027': -1033, '1OZG2027': -1296, 'MHGH2027': 624, 'MZCH2027': -3100}

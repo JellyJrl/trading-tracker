@@ -8,6 +8,8 @@ python3 plan_sim.py           # main results, about a minute
 python3 round2_tests.py       # every number in Claude's Round 2 (saved in round2_output.txt)
 python3 roll_test.py          # Round 2 review: the 5% limit when a contract is rolled
 python3 missing_test.py       # Round 2 review: how far missing companies could pull the result down
+python3 whole_risk.py         # risk of the whole account: daily values, all stops, famous bad days, margin, limits (whole_risk_output.txt)
+python3 open_now.py FILE      # the same for the positions open now, FILE = data.json from the main branch
 ```
 
 ```python
@@ -25,7 +27,7 @@ print(run(**LIVE)); print(strict(**REAL)); print(run('2003-01-01', **{**REAL, 's
 
 **What it still can't do**
 
-- Stock trades are booked on the day they close, with results already worked out. The dip rule itself (RSI, entry, target, stop) can't be changed here.
+- Stock trades are booked on the day they close unless `marks` is given (`whole_risk.py` does). Daily prices are known for 389 of the 718 trades since 2018, the rest are estimated. Results are already worked out. The dip rule itself (RSI, entry, target, stop) can't be changed here.
 - Highs and lows are known for 6 of the 16 basket markets, from 2010. The others use closes.
 - Month-end trades come as daily results with the stop always 4 usual days away. Live it can be a little closer, to stay within 5%.
 - Futures count what one contract is worth today, in every year.

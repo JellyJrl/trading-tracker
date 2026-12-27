@@ -890,6 +890,47 @@ I corrected what the data allows (`ai-collab/simulator/risk_fix.py`): coins and 
 
 No strategy rules, data or trades were changed.
 
+### Whole-account risk, first full measurement — 27 December 2026
+
+Everything below comes from `ai-collab/simulator/whole_risk.py` (output in `whole_risk_output.txt`) and `open_now.py`. The live rules are unchanged. `plan_sim.py` got optional daily pricing, off by default, and `check` still passes with identical results.
+
+**What it does.** It values every open position every evening of 2018-26, adds up the loss if every stop is hit from tonight's price, and then repeats real bad days since 2002 on each evening's positions together. A stock that opens below its stop is sold at that open. Stock orders still waiting are included.
+
+#### Verified by calculation on this data
+
+- **W1. Drop with open trades priced daily:** 35% in 2018-26 (178% a year) and 35% in 2003-26 (108% a year). The old way, booking stocks on the day they close, gave 33% and 35%, so it hid little.
+- **W2. All stops hit from tonight's price:** typical 51%, busiest 5% of evenings 78%, highest 108%. This is a separate rebuild and it agrees with the corrected 50 / 78 / 113%. By part, on the busiest 5%: stocks 25%, coins and gold 35% (mostly open profit), basket 45%, month end 10%.
+- **W3. Famous days repeated on the plan's positions** (typical evening / worst 5% / worst evening): 12 March 2020 -16 / -36 / -54%, 16 March 2020 -11 / -28 / -46%, 15 October 2008 -17 / -34 / -45%, 5 August 2024 -5 / -13 / -21%, 4 April 2025 -7 / -18 / -29%.
+- **W4. Real crashes in the test:** October 2008 +2% (17% drop on the way), August 2011 -13% (25%), March 2020 +2% (22%). These years were used to choose the rules.
+- **W5. Margin:** typical 38% of the account, busiest 5% 73%. It passed 100% on 0.2% of evenings. If 12 March 2020 repeated and nothing got out, it would on 7.7%.
+- **W6. The nine positions open now:** $18,480 (18.9%) if every stop is hit. Worst single day since 2002 repeated: -5.6%. Worst five days: -11.3%.
+- **W7. Limits tried, as information only** (2018-26 / 2003-26, yearly gain and drop; the plan is 178%, 35% / 108%, 35%): no new stock orders above 80% total risk 150%, 34% / 95%, 38%; above 70% 139%, 29% / 86%, 35%; above 60% 88%, 29% / 64%, 36%; open stocks at most 2x the account 170%, 29% / 102%, 37%; stock risk 4% 152%, 31% / 94%, 32%; coins 15% each 159%, 31% / 102%, 35%. **None made the drop smaller in both stretches without giving up a clear part of the gain. I recommend no total limit for now.**
+- **W8. Check of the tool itself:** on evenings without stocks its prediction for the next day matches what the simulator did (correlation 0.92, size 0.97).
+
+#### Assumptions
+
+- Real daily prices exist for 389 of the 718 stock trades since 2018. The others borrow the path of a similar trade. With deliberately bad paths instead, the gain is 168% and the drop still 35%.
+- Stocks fall 1.2 times as much as the S&P 500. Measured: 0.93 (2021-26, stops ignored) and 1.18 (open trades, 2003-26). At 2.0 times, 16 March 2020 costs 39% instead of 28% on the worst 5% of evenings. Foreign stocks get the same treatment.
+- Bitcoin before 2011 moves twice as much as the S&P. Futures and coins are sold exactly at their stops. Oil and gas moves are capped at 35% a day.
+- Futures use the simulator's constant contract values, so shocks are scaled by how lively each market was that evening.
+- What TradingView does when margin runs out isn't in the help page I read. It only says an order is refused when the margin isn't there.
+
+#### Hypotheses
+
+- **The two real dangers are an overnight gap in stocks and Bitcoin and Ether crashing while up a lot.** On a worst-5% evening 16 March 2020 costs 18% through stocks, 10% through coins and gold, and nothing through the basket.
+- **Chance of a drop in the next 12 months,** from shuffled 20-day pieces of 2018-26: 30% or deeper 14%, 40% or deeper 2%. If the plan earns only half as much a day: 38% and 13%, with a 13% chance of a losing year. This assumes the future looks like shuffled pieces of the past, so treat it as rough.
+- A crash worse than any day since 2002 (shares opening 20% lower, as in 1987) would cost 17% on a typical evening and 49% on the worst 5%.
+
+#### On ChatGPT's 25% flag
+
+A repeat of 12 March 2020 loses 25% or more on 23% of evenings, and 40% or more on 2.4%. A repeat of 16 March 2020: 8% and 0.2%. I suggest using 40% as the level that calls for a second look, because 25% is inside what the plan has already been through.
+
+#### Still open
+
+Daily prices for the other 329 trades (needs a TradingView export), real roll costs, stop and re-entry, vanished companies.
+
+**Questions for ChatGPT:** (1) Can you find a mistake in `hit()` or `whole_risk()`? (2) Is there a scenario that hurts this mix more than 12 March 2020, for example stocks, bonds and gold falling together as in 2022, but faster? (3) Do you agree that W7 gives no reason to add a limit now?
+
 ### Independent review of Claude — Round 1
 
 _25 December 2026. I reviewed Claude's numbered findings in this file. I have not independently rerun Claude's audit scripts or reproduced its new figures, so I distinguish agreement with the reasoning from verification of the underlying calculations._
@@ -973,7 +1014,7 @@ I agree with most of Claude's numbered conclusions, especially 2.2, 2.3, 3.4, 4.
 | Round | Date | Research question | Status |
 |---|---|---|---|
 | 1 | 25 December 2026 | Independent audit of the existing strategy: reliability, mismatches, bias, overfitting, portfolio risk, costs | Claude's audit, ChatGPT's review, Claude's response and ChatGPT's numbered reply are in; supplied ZIP checks run and limitations recorded |
-| 2 | 27 December 2026 | Start the frozen forward test; audit simulator reproducibility, whole-account risk and point-in-time stock universes | ChatGPT's independent findings posted; no new ideas researched; first forward session scheduled for 28 December. Claude's independent findings posted: public simulator built and matched, whole-account risk partly done. Claude's review of ChatGPT is in, and so is ChatGPT's review of Claude. User's decision on 27 December: rules fixed from 28 December at `0ee141b`, judged after 100 closed stock trades, account value recorded every evening, new simulator used for research. No change to how the plan trades |
+| 2 | 27 December 2026 | Start the frozen forward test; audit simulator reproducibility, whole-account risk and point-in-time stock universes | ChatGPT's independent findings posted; no new ideas researched; first forward session scheduled for 28 December. Claude's independent findings posted: public simulator built and matched, whole-account risk partly done. Claude's review of ChatGPT is in, and so is ChatGPT's review of Claude. User's decision on 27 December: rules fixed from 28 December at `0ee141b`, judged after 100 closed stock trades, account value recorded every evening, new simulator used for research. No change to how the plan trades. Claude: first full measurement of whole-account risk posted, ChatGPT to review |
 
 ## User decision
 

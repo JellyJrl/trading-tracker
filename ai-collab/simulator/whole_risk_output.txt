@@ -1,0 +1,77 @@
+US dip stocks fell 0.93 times as much as the S&P 500 on 34 days when it lost 2% or more, 2021-26 (worst day 2.5 times). With the open trades of 2003-26 it was 1.18. Used below: 1.2
+Stock trades since 2018 with real daily prices: 389 of 718
+
+1. The account valued every day, open stock trades included (LIVE, 2018-26)
+   booked on the closing day (old way): 180% a year, worst drop 33%
+   valued daily, unknown prices similar : 178% a year, worst drop 35% to 35%
+   valued daily, unknown prices worst   : 168% a year, worst drop 35% to 35%
+   valued daily, 2003-26: 108% a year, worst drop 35% (old way: 109% a year, worst drop 35%)
+
+2. Lost if every stop is hit from tonight's price
+   everything         typical 51%, busiest 5% 78%, highest 108%
+     stocks           typical 5%, busiest 5% 25%, highest 39%
+     coins and gold   typical 14%, busiest 5% 35%, highest 52%
+     basket           typical 25%, busiest 5% 45%, highest 54%
+     month end        typical 0%, busiest 5% 10%, highest 11%
+   size of all open stock trades against the account: typical 0.8x when any are open, busiest 5% of evenings 1.9x, highest 2.8x
+
+3. If tomorrow repeated a famous bad day, with the positions of every evening 2018-26
+                                                                stops work, gaps included              nothing gets out
+                                                          typical    worst 5%       worst   typical  worst 5%     worst
+   2008-10-15 (S&P -9%, during the crash)                    -17%        -34%        -45%      -19%      -38%      -61%
+   2011-08-08 (S&P -6.5%)                                     -8%        -20%        -29%       -9%      -21%      -31%
+   2018-02-05 (S&P -4%, sudden)                               -8%        -19%        -28%      -10%      -21%      -32%
+   2020-03-09 (opened -7%, oil crash)                         -9%        -22%        -35%      -10%      -23%      -36%
+   2020-03-12 (S&P -9.6%, Bitcoin -39%)                      -16%        -36%        -54%      -23%      -44%      -67%
+   2020-03-16 (opened -10%)                                  -11%        -28%        -46%      -12%      -30%      -48%
+   2024-08-05 (Japan crash)                                   -5%        -13%        -21%       -6%      -14%      -21%
+   2025-04-04 (tariffs, S&P -6%)                              -7%        -18%        -29%       -7%      -19%      -31%
+   made up: shares open -20% (as in 1987)                    -17%        -49%        -82%      -22%      -55%      -94%
+   which part loses on 16 March 2020, on a worst-5% evening: {'stocks': '-18%', 'waiting orders': '-0%', 'coins and gold': '-10%', 'basket': '-0%', 'month end': '0%'}
+   any evening with any day since 2002: loses 5% or more 2.6% , 10% or more 0.36% , 20% or more 0.048%
+
+4. Margin
+   margin used, share of the account: typical 38% , busiest 5% 73% , highest 117% ; evenings over 100%: 0.2%
+   after 2020-03-12 (S&P -9.6%, Bitcoin -39%): margin above the account on 7.7% of evenings if nothing gets out
+   after 2020-03-16 (opened -10%): margin above the account on 3.1% of evenings if nothing gets out
+   after made up: shares open -20% (as in 1987): margin above the account on 10.3% of evenings if nothing gets out
+
+5. What the plan did in the real crashes (valued daily, 2003-26)
+   October 2008   plan +2%, deepest drop inside it 17%, S&P 500 -37%
+   May 2010       plan +14%, deepest drop inside it 10%, S&P 500 -12%
+   August 2011    plan -13%, deepest drop inside it 25%, S&P 500 -16%
+   August 2015    plan -7%, deepest drop inside it 14%, S&P 500 -9%
+   February 2018  plan -6%, deepest drop inside it 13%, S&P 500 -7%
+   March 2020     plan +2%, deepest drop inside it 22%, S&P 500 -34%
+   2022           plan +83%, deepest drop inside it 22%, S&P 500 -25%
+   August 2024    plan +12%, deepest drop inside it 4%, S&P 500 -4%
+   April 2025     plan +1%, deepest drop inside it 4%, S&P 500 -12%
+   worst single days 2018-26: 2021-01-21 -10%, 2020-02-25 -10%, 2020-03-08 -9%, 2020-09-03 -9%, 2021-05-19 -8%
+
+6. What a limit would have done (LIVE, valued daily). Worst case = 12 March 2020 repeated on the worst evening
+                                                          2018-26         2003-26  worst 5%   worst
+   no limit (the plan)                                178% -  35%      108% - 35%      -36%    -54%
+   no new stock orders above 80% total risk           150% -  34%       95% - 38%      -33%    -52%
+   no new stock orders above 70% total risk           139% -  29%       86% - 35%      -31%    -46%
+   no new stock orders above 60% total risk            88% -  29%       64% - 36%      -29%    -37%
+   no new stock orders above 50% total risk            68% -  35%       50% - 34%      -28%    -37%
+   open stocks at most 2x the account                 170% -  29%      102% - 37%      -35%    -49%
+   open stocks at most 1.5x the account               141% -  31%       86% - 38%      -33%    -44%
+   open stocks at most 1x the account                 117% -  28%       71% - 33%      -31%    -41%
+   stock risk 4% each                                 152% -  31%       94% - 32%      -34%    -52%
+   coins 15% each                                     159% -  31%      102% - 35%      -31%    -49%
+   basket at 10% swings                               167% -  34%      102% - 36%      -35%    -56%
+
+7. Chance of a drop this deep in the next 12 months (20-day pieces of the tested years, shuffled 4,000 times)
+                                                  20%+   30%+   40%+   50%+  losing year
+   as tested 2018-26                               59%    14%     2%     0%           1%
+   as tested 2003-26                               57%    13%     2%     0%           2%
+   half the daily gain, 2018-26                    82%    38%    13%     3%          13%
+   no gain at all, 2018-26                         97%    76%    48%    23%          59%
+
+8. Extra checks
+   with real-world costs (REAL), valued daily: 151% a year, worst drop 37% | 2003-26: 91% a year, worst drop 38%
+   2020-03-12 (S&P -9.6%, Bitcoin -39%): loses 25% or more on 23% of evenings, 40% or more on 2.4%
+   2020-03-16 (opened -10%): loses 25% or more on 8% of evenings, 40% or more on 0.2%
+   does the shock tool get ordinary days right? evenings without stocks: correlation with the real next day 0.92, size 0.97 (1 = exact), 415 days
+   16 March 2020 with stocks falling 1.0 / 1.2 / 1.5 / 2.0 times the S&P, worst 5%: -25%, -28%, -32%, -39%
