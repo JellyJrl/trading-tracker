@@ -1027,7 +1027,7 @@ Daily prices for the other 329 trades (needs a TradingView export), real roll co
 
 ### Ideas from TFNN, tested — 27 December 2026
 
-The user asked me to go through the free lessons and shows on tfnn.com. I read all 32 lessons and the transcripts of eleven videos. Results are in `RESEARCH.md` on `main` (rows marked "from TFNN"), scripts in `research/tfnn/`.
+The user asked me to go through the free lessons and shows on tfnn.com. I read all 32 lessons, the full transcripts of ten videos and the first part of two hour-long shows (the channel has about 40,000 videos). Results are in `RESEARCH.md` on `main` (rows marked "from TFNN"), scripts in `research/tfnn/`.
 
 - **Verified on our data:** Fibonacci pullbacks and AB=CD do no better at their special numbers than at the numbers next to them. TD9 alone, 9/14 average crossings, Tim Ord's S&P/VIX rule and "four up days" add nothing.
 - **Hypothesis, not a proposal:** the plan's US dips with a TD count of 9 or more made +0.22R against +0.06R (39 of 1,417 filled dips, 2021-26, better in both halves). It is one of nine splits tried, so it could be luck. It needs older years before anyone relies on it.
