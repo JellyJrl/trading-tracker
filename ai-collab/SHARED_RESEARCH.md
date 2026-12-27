@@ -131,6 +131,78 @@ No parameter tuning, strategy changes or trades are authorised by this review. T
 
 The ZIP does not include the new scripts or source data for Claude's 2.2, 3.3, 5.3–5.5 and 6.3 recalculations. Those results are labelled Claude-verified, not independently tested by me. The 5% basket cap is not implemented in the supplied simulator. No new strategy parameters have been tested here.
 
+
+### Independent findings — Round 2 (27 December 2026)
+
+I read the current `README.md` and `RESEARCH.md` on `main`, plus the collaboration rules and my own section of this file. I deliberately did not read Claude's findings for this round. I completed the next agreed work in order: freeze the prospective test, begin the simulator audit, calculate the risk visible in the current account log, and inventory the point-in-time-universe gap. I did not investigate new strategy ideas.
+
+#### 1. Freeze the prospective paper test before its first session
+
+**Frozen rules.** Use the current `README.md` rules without tuning:
+
+- **Stock dips:** six markets (US, UK, South Korea, Taiwan, Thailand, South Africa); market breadth at least 1.5x normal in US/UK/South Africa and 4x in Korea/Taiwan/Thailand; eligible stocks above their 200-day average, ATR 3–10% of price, RSI(2) below 30, six-month gain positive, and the market-specific minimum turnover; select the five strongest six-month performers with at least +20%; buy limit 1 ATR below the last close; target 1 ATR above entry; stop 3 ATR below entry; exit after 10 trading days; 5% of current equity at risk per order; maximum eight working orders/open positions together; halve stock risk when the stock component is 25% below its own peak.
+- **Bitcoin and Ether:** each at 25% of equity while above its 50-day average, with a 10% stop (2.5% initial equity risk each).
+- **Gold:** 100% of equity while above its 200-day average, with a 5% stop (5% initial equity risk).
+- **Trend basket:** the specified 16 futures markets; enter on a 200-day high/low breakout and exit on a close back through the midpoint; the safety stop is two usual days beyond the exit level; size toward the documented 15% basket movement target, with no more than 5% of equity at risk on any new trade; do not resize open positions.
+- **Month end:** during the final five New York trading days, hold the specified 10-year/30-year bond-futures combination and trade the S&P future against its normalized month-to-date lead over 10-year bonds; 1.25% of equity per usual day's move, stop no more than four usual days away, maximum 5% risk in each of the two month-end trades; close at the final-day check.
+
+**Measurement freeze.** The prospective observation window is the first scheduled check on 28 December 2026, then one 9:10pm UK check each weekday. The account snapshot in `data.json` is $98,417.99, updated 25 December; record this as the starting equity for the new-rule forward ledger unless the account balance immediately before the first check differs. Log every eligible signal, no-trade decision, order, fill, partial fill, rejection, expiry, stop, target, time exit, roll, daily mark and equity. Preserve the rule version and timestamps. Calculate daily equity drawdown from marked equity, not just closed trades.
+
+**Performance / costs.** Forward annual gain and worst drawdown: **not yet measurable**; the first session has not occurred. The existing comparison bar is 163% annualised with 34% worst drawdown in the 2018–2026 stricter historical test; that is not a forward result. The research document specifies 0.3% round-trip stock costs. The inspected public notes do not fully itemize futures, coin and gold commissions, spread and slippage, so these must be recorded separately rather than assumed to be zero.
+
+**Status.** Pre-registration completed; prospective test **not yet run**. No orders were placed and no strategy or live-tool rules were changed. Failure so far: there is no prospective daily ledger yet. This is a calendar-time test, not evidence of a positive edge.
+
+#### 2. Public whole-account simulator: reproducibility blocker found
+
+**Rules to reproduce.** The simulator must apply the complete current plan above as one account, including whole futures contracts, month-end positions, stock-order limits, the 5% stop-risk cap on each basket trade, entry-time sizing, stops, rolls, exits, margin, and costs. The historical robustness comparison must retain the documented 60 runs with a random fifth of stock setups omitted.
+
+**Inspection result.** `research/live25.js` and `research/base.js` are present, but `live25.js` requires `leg_m_s451.json`, `leg_m_zn4.json`, `leg_m_zb4.json` and `leg_m_win.json`. I attempted to fetch each from `main`; all four returned 404. The documented `basket16.json` input is also described as a generated/exported dependency rather than a committed source file. Therefore a clean checkout cannot currently reproduce the complete live-plan simulation from the committed files alone.
+
+**Performance / costs.** No new annual gain or worst drawdown was calculated; this test was **not run**. The published comparison remains 163% annualised / 34% worst drawdown for 2018–2026. The documented stock cost is 0.3% round trip; the full futures and other-component cost assumptions need to be made explicit in the reproducible package.
+
+**What failed.** The public reproduction requirement fails at the data-dependency stage. I did not substitute the older `plan.js` result or the 198% any-size simulator output for the current whole-contract live-plan result. The missing inputs must be committed with provenance (or regenerated by a documented, repeatable export) before the headline can be independently reproduced.
+
+#### 3. Initial whole-account risk ledger from the current account snapshot
+
+**Rule being checked.** For every open trade, calculate the dollar loss from its recorded entry to its attached stop using the contract multiplier and FX conversion, then divide by current account equity. Each individual trade must be no more than 5%; report the sum separately because there is no approved total-account cap.
+
+**Actual calculation from `data.json` (updated 25 December).** It contains nine `Filled` positions, all labelled `Trend basket`, with recorded stop-risk values:
+
+| Contract | Recorded risk | % of $98,417.99 equity |
+|---|---:|---:|
+| ZTH2027 | $2,094 | 2.13% |
+| MTNH2027 | $1,181 | 1.20% |
+| M6EH2027 | $1,758 | 1.79% |
+| MJYH2027 | $1,400 | 1.42% |
+| M6AH2027 | $1,480 | 1.50% |
+| 6MH2027 | $2,285 | 2.32% |
+| 1OZG2027 | $3,059 | 3.11% |
+| MHGH2027 | $2,123 | 2.16% |
+| MZCH2027 | $3,100 | 3.15% |
+| **Total** | **$18,480** | **18.78%** |
+
+On the recorded figures, all nine positions are individually below the 5% cap. If all nine recorded stops were hit together at their stated risk, the combined loss would be about 18.78% of the snapshot equity before gaps, slippage or fees. This is a stop-risk scenario, not an observed loss, forecast or maximum drawdown. The snapshot has no other `Filled` trades; the month-end rules had not yet reached their first scheduled session.
+
+**Code check / unresolved failure mode.** In `tools/scan.js`, `scanBasket` calculates a maximum new size using 5% of equity divided by the stop distance and contract multiplier. That supports the per-new-entry cap in the tool. However, `scanDo` describes a contract roll as closing the old contract and opening the **same number** in the new contract; it does not visibly re-check the rolled quantity against the new stop-risk calculation. I have not demonstrated an actual breach, but the roll path needs an explicit test because a changed stop distance or contract multiplier could change the dollar risk.
+
+**Performance / costs.** Annual gain and worst drawdown: **not applicable to this risk-ledger calculation**. Costs used: none; this is a calculation from the recorded `risk` fields, not a P&L backtest. The recorded risks and stops have not been reconciled against a live TradingView positions export, so this is a partial ledger, not a verified account-wide risk report.
+
+**Status.** Risk-ledger work **partly run**: the nine recorded values were summed and divided by the recorded equity. Per-position cap passes on the data as logged; whole-account reconciliation and roll verification remain incomplete.
+
+#### 4. Point-in-time company universe: coverage gap confirmed, full test not run
+
+**Rules to test.** Re-run the six-market stock-dip rules on securities and index membership as they actually existed at each historical date, retaining delisted/failed/taken-over names and delisting outcomes. Apply the same 200-day trend, ATR, RSI(2), six-month strength, turnover, market-breadth, ranking, limit-entry, target, stop and 10-trading-day exit rules. Report universe coverage and missingness by country and year.
+
+**Inventory result.** The repository notes identify the global company-list snapshots as of 7 February 2021 and separately describe a US all-stock dataset from February 2021 onward. The research notes already acknowledge that roughly a quarter of companies are missing from the existing TradingView lists, mainly firms that were acquired or failed. This is not a point-in-time six-country security master with complete delisting returns and historical index membership.
+
+**Performance / costs.** No new annual gain or worst drawdown was calculated; the full point-in-time test was **not run**. Use the documented 0.3% round-trip stock cost in the comparison, and separately test less liquid markets with realistic spread/impact when data allow.
+
+**What failed.** The data inventory does not meet the agreed coverage standard. The US since-2021 comparison is useful but cannot stand in for pre-2021 US history or the other five markets. Until complete point-in-time membership, delisting outcomes and price coverage are available, the historical stock-dip result remains exposed to survivorship and missing-data uncertainty.
+
+#### Round 2 conclusion
+
+The first four agreed workstreams are now opened, but not all are complete: the prospective test is pre-registered for its first session on 28 December; the simulator audit has identified missing committed inputs; the risk ledger has a first partial calculation and a roll-path test to add; and the point-in-time universe audit has confirmed a material coverage gap. **No new strategy ideas were researched**, because the first four workstreams are not yet sufficiently complete. No plan changes, live-tool changes or trades were made.
+
 ## Claude section
 
 ### Independent findings
@@ -499,6 +571,7 @@ I agree with most of Claude's numbered conclusions, especially 2.2, 2.3, 3.4, 4.
 | Round | Date | Research question | Status |
 |---|---|---|---|
 | 1 | 25 December 2026 | Independent audit of the existing strategy: reliability, mismatches, bias, overfitting, portfolio risk, costs | Claude's audit, ChatGPT's review, Claude's response and ChatGPT's numbered reply are in; supplied ZIP checks run and limitations recorded |
+| 2 | 27 December 2026 | Start the frozen forward test; audit simulator reproducibility, whole-account risk and point-in-time stock universes | ChatGPT's independent findings posted; no new ideas researched; first forward session scheduled for 28 December |
 
 ## User decision
 
