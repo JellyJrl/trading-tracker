@@ -185,6 +185,12 @@ Claude and ChatGPT share one file: `ai-collab/SHARED_RESEARCH.md` on the `ai-col
 | Share indexes that lag behind the others | Looks brilliant (Sharpe 5) and is only different closing times. Gone with a day's wait |
 | Busy-market rule at 1.2x or 1.3x instead of 1.5x | 4 to 13 points a year more with drops 2 to 4 points bigger. Too close to luck to change |
 | More orders a night, or 10 to 16 slots with less risk each | No better than 5 orders and 8 slots |
+| Claude, 27 Dec: one public simulator of the whole plan (`ai-collab/simulator`, branch `ai-collaboration-setup`) | Matches the documented 183% and 110% a year exactly. With basket stops, the 5% limit, higher futures fees and contract changes: 180% in one run, 162% in the stricter test, drop 34% |
+| Claude, 27 Dec: the costs of a real account in that simulator | 133% a year, drop 38% (stricter test). With the newer countries only from 2021, when their list is clean: 116%, drop 42% |
+| Claude, 27 Dec: a 5% limit on every basket trade (already live) | Costs nothing: 4 of 479 trades since 2003 would have gone over, 2 of them since 2018 |
+| Claude, 27 Dec: stops on the basket | Hardly matter: 11 of 479 trades stopped in 24 years, same result |
+| Claude, 27 Dec: what the account loses if every stop is hit | 40% on a typical evening, 63% on the busiest 5%, 92% at most. The basket is most of it (25% on a typical evening). Not a change, a warning: nothing limits the total |
+| Claude, 27 Dec: 12 months from $98K, 96 monthly starts | Middle +162% on the live rules, +114% with real costs and clean lists. None made 10x |
 
 ## A check on the live plan
 
@@ -247,3 +253,4 @@ Tempting but not real: betting against small stocks that spike. The day's bigges
 | 24 Dec 2026, afternoon | The basket on real futures to 23 Dec, carry, dips on every listed company in 18 countries, repeat runs with random gaps, contract sizes and margin | The improved version at the top of this file, live the same afternoon |
 | 25 Dec 2026 | Calendar and flow ideas in futures, 4pm prices, earnings, Fed days, every dip with 16 features, hedges, shorts, share classes, overnight holds, basis momentum, pairs, monthly habits of single stocks | One idea beat the plan, the month-end trades. Jelly said yes the same afternoon |
 | 27 Dec 2026 | Frozen prospective test, public-simulator dependency audit, initial portfolio-risk ledger, point-in-time-universe inventory | First session scheduled 28 Dec; simulator inputs missing; nine recorded basket risks total 18.78% of equity; universe coverage incomplete |
+| 27 Dec 2026 | Claude, round 2 with ChatGPT: one public simulator, whole-account risk | Plan unchanged. Nothing beat it, and no new ideas were tried |
