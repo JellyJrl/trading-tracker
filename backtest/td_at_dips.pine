@@ -1,0 +1,78 @@
+//@version=6
+// For every evening a stock met the dip conditions (above SMA 200, ATR 3% to 10%, RSI(2) < 30, higher than six months ago): how far its TD count had got. For tools/test_runner.js.
+// Record: days since the last one (the first counts from 1 Jan 2003) : closes in a row below the close four days earlier (99 at most) : 1 if the low of bar 8 or 9 undercut bars 6 and 7
+// With "Paths" on, also the next 11 closes against that evening's close, in tenths of a percent, separated by /
+indicator("Claude TD at dips", overlay = false, dynamic_requests = true, calc_bars_count = 40)
+tag     = input.string("a", "Tag")
+symList = input.string("NYSE:KO,NASDAQ:NVDA", "Symbols")
+y0      = input.int(2003, "First year")
+paths   = input.bool(false, "Paths")
+bars    = input.int(7000, "Bars of history")
+T0 = timestamp("UTC", 2003, 1, 1, 0, 0)
+startT = timestamp("UTC", y0, 1, 1, 0, 0)
+i(float v) => str.tostring(math.round(nz(v)))
+day(int t) => math.floor((t + 14400000 - T0) / 86400000)
+f_exp() =>
+    ap  = ta.atr(14) / close * 100
+    sma = ta.sma(close, 200)
+    r2  = ta.rsi(close, 2)
+    mom = (close / close[126] - 1) * 100
+    var int td = 0
+    td := close < close[4] ? td + 1 : 0
+    pf  = td >= 8 ? (math.min(low[math.max(td - 8, 0)], low[math.max(td - 9, 0)]) < math.min(low[math.max(td - 6, 0)], low[math.max(td - 7, 0)]) ? 1 : 0) : 0
+    sig = time >= startT and close > sma and ap >= 3 and ap <= 10 and r2 < 30 and mom >= 0
+    var array<string> L = array.new<string>()
+    var array<int>   sb = array.new<int>()
+    var array<float> sc = array.new<float>()
+    var int ld = 0
+    if paths and sb.size() > 0
+        for j = sb.size() - 1 to 0
+            L.set(sb.get(j), L.get(sb.get(j)) + "/" + i((close / sc.get(j) - 1) * 1000))
+            if L.size() > 0 and str.split(L.get(sb.get(j)), "/").size() > 11
+                sb.remove(j)
+                sc.remove(j)
+    if sig
+        d = day(time)
+        L.push(i(d - ld) + ":" + i(math.min(td, 99)) + ":" + i(pf))
+        ld := d
+        if paths
+            sb.push(L.size() - 1)
+            sc.push(close)
+    string o1 = ""
+    string o2 = ""
+    string o3 = ""
+    if barstate.islast or time >= timenow - 12 * 86400000
+        int n = L.size()
+        int h = math.ceil(n / 3.0)
+        if n > 0
+            o1 := L.slice(0, h).join(";") + ";"
+        if n > h
+            o2 := L.slice(h, math.min(2 * h, n)).join(";") + ";"
+        if n > 2 * h
+            o3 := L.slice(2 * h, n).join(";") + ";"
+    [bar_index, o1, o2, o3]
+var syms = str.split(symList, ",")
+int sq = 0
+string buf = ""
+bool lastB = barstate.islastconfirmedhistory
+for sym in syms
+    [nb, o1, o2, o3] = request.security(sym, "D", f_exp(), ignore_invalid_symbol = true, calc_bars_count = bars)
+    if lastB
+        buf += "~" + sym + "|" + (na(nb) ? "none" : str.tostring(nb)) + "|"
+        for o in array.from(o1, o2, o3)
+            int len = na(o) ? 0 : str.length(o)
+            int at = 0
+            while at < len
+                int nx = math.min(at + 3000, len)
+                buf += str.substring(o, at, nx)
+                at := nx
+                while str.length(buf) > 3400
+                    log.info("T|" + tag + "|" + str.tostring(sq) + "|" + str.substring(buf, 0, 3400))
+                    buf := str.substring(buf, 3400)
+                    sq += 1
+if lastB
+    if str.length(buf) > 0
+        log.info("T|" + tag + "|" + str.tostring(sq) + "|" + buf)
+        sq += 1
+    log.info("END|" + tag + "|" + str.tostring(sq) + "|" + str.tostring(syms.size()))
+plot(lastB ? sq : na, "pieces")
