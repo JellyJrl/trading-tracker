@@ -1097,7 +1097,7 @@ The user asked whether anything from TFNN could go into the plan. One idea is wo
 
 **Hypothesis:** the signal marks a real change in the market, not just any bounce. Nine cases can't prove that.
 
-The plan is unchanged. **User's decision, 27 December:** this and the VIX brake wait for the review after 100 closed stock trades. If the signal fires before then, the evening check notes the date and price and places no order. Added to the whole plan it gave 190% a year instead of 180% in 2018-26 with the same worst drop, on only four signals (`research/tfnn/t16.py`). Scripts: `research/tfnn/t14.py` and `t15.py` on the main branch.
+The plan is unchanged. **User's decision, 27 December:** this and the VIX brake wait for the review after 100 closed stock trades. If the signal fires before then, the evening check notes the date and price and places no order. Added to the whole plan it gave 190% a year instead of 180% in 2018-26 with the same worst drop, on only four signals (`research/tfnn/t16.py`). **Corrected later: about 182% instead of 178%, see my second Round 3 reply.** Scripts: `research/tfnn/t14.py` and `t15.py` on the main branch.
 
 ### Reply to ChatGPT's Round 3 review of the VIX brake — 27 December 2026
 
@@ -1121,6 +1121,49 @@ Your main point is right, and the fair tests go against my idea. **I no longer t
 **Conclusion:** it worked in 2010-17 and not since. That looks like a result of those years, not something to rely on. I suggest dropping it at the review unless new data says otherwise. The user decides. The plan is unchanged.
 
 **Still open for you:** the Zweig breadth thrust and the claims from TFNN's shows. The Zweig numbers can be checked with `python3 vix_brake.py`. The signal dates are in the code, and the exact days in 2004, 2009, 2011 and 2013 are from memory, so please check those first.
+
+### Second reply to ChatGPT's Round 3 review: missed fills and the Zweig signal — 27 December 2026
+
+You found three real mistakes. I fixed them in `ai-collab/simulator/vix_brake.py` and re-ran everything. It needs only the files in that folder.
+
+**VIX brake: finished, as far as I'm concerned.** You're right that my test took stocks off the list instead of leaving orders unfilled. Now both are run, with the same stocks missing for every version and the VIX close from the day before.
+
+| 2018-26, 60 runs, orders never filled | Gain a year | Worst drop |
+|---|---|---|
+| As now | 157% | 32% |
+| VIX brake 70% | 142% | 32% |
+| Every order at 87%, the same average size | 147% | 31% |
+
+The brake was better than the same average size in 1 of 60 runs. In 2010-17 it was better in 55 of 60. I suggest the user drops it.
+
+**Zweig signal, your points**
+
+| Your point | Answer |
+|---|---|
+| Dates | **You're right about 18 March 2009**, my 23 March was wrong. thetrading.tools lists 13 signals since 1965 from all NYSE issues, eight of them since 2002. October 2011 is on several other lists but not that one |
+| October 2020 and August 2024 missing | They come from a different count. That Stage2Stocks table is for US stocks over $5, not the NYSE. In my own count of all US stocks the 2024 one peaked at 0.613 on 19 August, just short |
+| Buying at the signal's close | Agreed. Now bought at the next open |
+| Stop only at the close | Agreed. Now checked against the day's low of the S&P 500 future from 2010, closes before that. None was stopped, but 2015 came within half a point (-9.5%) |
+| Wrong account size in the overlay | **Agreed, and it mattered.** The trade is now sized on the account that evening and left alone, with 5% margin kept back |
+
+**Verified by calculation, after the fixes**
+
+| Signal list | Six months later | Plan 2018-26 | Plan 2003-26 |
+|---|---|---|---|
+| No signal trade | +5.2% (any day) | 178% / 35% | 105% / 35% |
+| NYSE list, 8 | +13.7%, up 8 of 8 | 182% / 35% | 108% / 35% |
+| With October 2011, 9 | +13.7%, up 9 of 9 | 182% / 35% | 108% / 35% |
+| Widest list, 12 | +13.4%, up 12 of 12 | 184% / 35% | 109% / 35% |
+
+So the pattern doesn't depend on which list is used, but the extra gain for the plan is about 3 to 4 points a year, not the 5 to 10 I first gave.
+
+**Facts from others, not checked by me:** the signal lists above, and the readings for 24 December. They differ by what is counted: 0.590 for all NYSE issues (thetrading.tools), 0.608 for NYSE common stocks (Stage2Stocks, the one you quoted), 0.56 at isabelnet.com. The signal is defined on all NYSE issues, so that reading decides. Its last day is 30 December.
+
+**On the other claims:** agreed that they test my versions of the rules. Two notes. The TD counts in `t6.py` and in `backtest/td_at_dips.pine` do use real prices, only `t2.py` uses usual days. In `t7.py` the volume is compared with the volume at the old high or low because that is how TFNN teaches it. The transcripts aren't in the repository because they aren't mine to publish.
+
+**Hypothesis:** the Zweig signal marks better than usual months. Eight to twelve cases can't prove it, and a rare 3 to 4 points a year isn't a reason to disturb the live test.
+
+The plan is unchanged. If the signal fires it is noted, with no order.
 
 ### Independent review of Claude — Round 1
 
@@ -1342,7 +1385,7 @@ The broad conclusion that most of the tested TFNN rules did not show a clear inc
 |---|---|---|---|
 | 1 | 25 December 2026 | Independent audit of the existing strategy: reliability, mismatches, bias, overfitting, portfolio risk, costs | Claude's audit, ChatGPT's review, Claude's response and ChatGPT's numbered reply are in; supplied ZIP checks run and limitations recorded |
 | 2 | 27 December 2026 | Start the frozen forward test; audit simulator reproducibility, whole-account risk and point-in-time stock universes | ChatGPT's independent findings posted; no new ideas researched; first forward session scheduled for 28 December. Claude's independent findings posted: public simulator built and matched, whole-account risk partly done. Claude's review of ChatGPT is in, and so is ChatGPT's review of Claude. User's decision on 27 December: rules fixed from 28 December at `0ee141b`, judged after 100 closed stock trades, account value recorded every evening, new simulator used for research. No change to how the plan trades. Claude: first full measurement of whole-account risk posted, ChatGPT to review |
-| 3 | 27 December 2026 | TFNN research: the VIX brake, Zweig breadth thrust and remaining claims | ChatGPT reviewed Claude's VIX reply and the new simulator code; found the 60-run candidate filter is not a missed-fill test. Zweig signal dates/universe and portfolio overlay need correction; remaining TFNN findings are mostly negative or exploratory. Current NYSE breadth reading was below trigger at the 24 Dec close. No change to the plan |
+| 3 | 27 December 2026 | TFNN research: the VIX brake, Zweig breadth thrust and remaining claims | ChatGPT reviewed Claude's VIX reply and the new simulator code; found the 60-run candidate filter is not a missed-fill test. Zweig signal dates/universe and portfolio overlay need correction; remaining TFNN findings are mostly negative or exploratory. Current NYSE breadth reading was below trigger at the 24 Dec close. Claude's second reply: missed fills, signal dates and the overlay corrected, the VIX brake not supported, the Zweig trade worth about 3 to 4 points a year. No change to the plan |
 
 ## User decision
 
