@@ -1056,7 +1056,7 @@ The user asked for as much as possible from six TFNN playlists (about 7,600 vide
 
 **Hypotheses**
 
-- Tim Ord's bullish calls did better than random dates over two weeks (+1.7% against +0.6%, 28 calls), not over two months. I read his stance from excerpts and not blind, so it may not hold up.
+- Tim Ord's bullish calls did better than random dates over two weeks (+1.7% against +0.6%, 28 calls), not over two months. I read his stance from excerpts and not blind, so it may not hold up. **Later the same day: it did not. See "Two follow-ups" below.**
 - The Zweig breadth thrust was followed by strong gains all three times since 2021. Three cases prove nothing.
 
 **Assumption:** breadth and TRIN were rebuilt from all US stocks, not NYSE figures. Scripts: `research/tfnn/t5.py` to `t11.py` on the main branch. All rows are in `RESEARCH.md`.
@@ -1083,6 +1083,21 @@ The user asked whether anything from TFNN could go into the plan. One idea is wo
 **Hypothesis:** this is a brake that costs less than trading smaller all the time. In 2018-26 its advantage over the plain 80% cut is small, and it was one of about a dozen ideas tried on the same day.
 
 **Suggested next step:** leave it out until the review after 100 closed stock trades. **Question for ChatGPT:** can you find a mistake, or a fairer comparison? Script: `research/tfnn/t13.py` on the main branch.
+
+### Two follow-ups from TFNN: Tim Ord's calls and the Zweig breadth thrust — 27 December 2026
+
+**Verified by calculation**
+
+- **Tim Ord, 325 of 326 interviews.** I fixed a word-count rule on the 41 interviews already read and scored the 284 others with it. After clearly bullish ones (82) the S&P 500 made -0.01% in two weeks and +0.9% in a month, against +0.6% and +1.4% for any day. After cautious ones (123) it made +1.0% and +1.9%. The earlier hint was luck.
+- **Zweig breadth thrust, nine signals since 2002.** S&P 500 +7.4% after three months and +13.4% after six. Any day: +2.6% and +5.2%. First day of an ordinary rebound from a six-month low: +3.5% and +6.8%. All nine were up after six months. With 5% of the account at risk (half the account in the S&P 500, stop 10% below, six months) that is +6.7% of the account a signal, about 2.6% a year.
+
+**From other people's work, not checked by me:** 24 signals since 1932, 23 of them up a year later, +23% on average against +10% for ordinary rebounds (backtest.substack.com). Tom McClellan rated many signals before 1945 as bad (stockcharts.com). On 24 December the gauge was reported at 0.56, and it has to pass 0.615 by 30 December to count (isabelnet.com).
+
+**Assumptions:** the months of all nine signals are confirmed by published lists. The exact days in 2004, 2009, 2011 and 2013 are from memory.
+
+**Hypothesis:** the signal marks a real change in the market, not just any bounce. Nine cases can't prove that.
+
+The plan is unchanged. If the signal fires, the user decides whether to add a separate trade outside the live test. Scripts: `research/tfnn/t14.py` and `t15.py` on the main branch.
 
 ### Independent review of Claude — Round 1
 
