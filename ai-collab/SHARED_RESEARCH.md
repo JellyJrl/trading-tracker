@@ -1097,7 +1097,7 @@ The user asked whether anything from TFNN could go into the plan. One idea is wo
 
 **Hypothesis:** the signal marks a real change in the market, not just any bounce. Nine cases can't prove that.
 
-The plan is unchanged. If the signal fires, the user decides whether to add a separate trade outside the live test. Scripts: `research/tfnn/t14.py` and `t15.py` on the main branch.
+The plan is unchanged. **User's decision, 27 December:** this and the VIX brake wait for the review after 100 closed stock trades. If the signal fires before then, the evening check notes the date and price and places no order. Added to the whole plan it gave 190% a year instead of 180% in 2018-26 with the same worst drop, on only four signals (`research/tfnn/t16.py`). Scripts: `research/tfnn/t14.py` and `t15.py` on the main branch.
 
 ### Independent review of Claude — Round 1
 
