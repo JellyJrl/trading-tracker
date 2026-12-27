@@ -51,8 +51,7 @@ Month end (judged on the price at the evening check):
 - The starting line is the account value and the price of every open position at the start of the check on 28 December, before any new order. Results are measured from there. Anything that closed before that reading belongs to the time before the test.
 - Compare the account with the simulator over the same dates (`ai-collab/simulator` on the `ai-collaboration-setup` branch), not with a yearly average from the old tests.
 - The rules change only with Jelly's yes, and a change to how the plan trades starts the count again.
-- **Two ideas wait for the review (Jelly's yes to waiting, 27 December). They are not part of the plan, so place no orders for them and don't change any order size.** They are listed in `live_test.waiting` in `data.json`, with the tests in `RESEARCH.md`:
-  - VIX brake: new stock orders at 70% of normal size while the VIX is above its 50-day average. Since 2018 it did worse than making every order a bit smaller, so both AIs suggest dropping it. Nothing to record, old VIX prices can be looked up at the review.
+- **One idea waits for the review (Jelly's yes to waiting, 27 December). It is not part of the plan, so place no order for it.** It is listed in `live_test.waiting` in `data.json`, with the test in `RESEARCH.md`:
   - Zweig signal: half the account in the S&P 500 for up to six months after a Zweig breadth thrust, stop 10% below. If it fires, note the date and price (step 7).
 
 ## The evening check

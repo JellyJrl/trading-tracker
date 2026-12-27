@@ -105,11 +105,6 @@
     },
     "waiting": [
       {
-        "idea": "VIX brake",
-        "what": "New stock orders at 70% of normal size while the VIX is above its 50-day average. ChatGPT's review led to fairer tests: since 2018 it did worse than making every order a bit smaller. Both AIs suggest dropping it.",
-        "seen": []
-      },
-      {
         "idea": "Zweig signal",
         "what": "Half the account in the S&P 500 for up to six months after a Zweig breadth thrust, stop 10% below. If it fires, only the date and price are noted here. No order.",
         "seen": []
