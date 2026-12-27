@@ -1,0 +1,39 @@
+A. from the documented test to the live rules, one step at a time
+documented                                                 one run 183% a year, worst drop 33%        2003-26 110% a year, worst drop 34%        stricter 164% a year (147 to 181), worst drop 34%
++ 5% limit on basket trades                                one run 184% a year, worst drop 33%        2003-26 110% a year, worst drop 34%        stricter 164% a year (148 to 181), worst drop 34%
++ basket stops, on closes                                  one run 184% a year, worst drop 33%        2003-26 110% a year, worst drop 34%        stricter 164% a year (148 to 181), worst drop 34%
++ basket stops, during the day where known                 one run 184% a year, worst drop 33%        2003-26 110% a year, worst drop 34%        stricter 164% a year (148 to 181), worst drop 34%
++ futures fee 5% of a usual day, not 1%                    one run 183% a year, worst drop 33%        2003-26 109% a year, worst drop 35%        stricter 163% a year (147 to 180), worst drop 34%
++ moving contracts = LIVE                                  one run 180% a year, worst drop 33%        2003-26 109% a year, worst drop 35%        stricter 162% a year (145 to 181), worst drop 34%
++ share taxes                                              one run 169% a year, worst drop 34%        2003-26 104% a year, worst drop 35%        stricter 153% a year (138 to 169), worst drop 35%
++ stock stops 1% worse                                     one run 165% a year, worst drop 36%        2003-26 98% a year, worst drop 37%         stricter 146% a year (130 to 164), worst drop 37%
++ 5% a year to carry gold                                  one run 159% a year, worst drop 36%        2003-26 93% a year, worst drop 37%         stricter 141% a year (125 to 158), worst drop 37%
++ coins 0.4% a side = REAL                                 one run 151% a year, worst drop 36%        2003-26 91% a year, worst drop 37%         stricter 133% a year (118 to 151), worst drop 38%
++ newer countries only from 2021                           one run 130% a year, worst drop 39%        2003-26 82% a year, worst drop 44%         stricter 116% a year (101 to 128), worst drop 42%
+B. a fifth of the fills really lost: LIVE 158% a year (145 to 169), worst drop 31% | REAL 133% a year (121 to 148), worst drop 34%
+C. basket stops
+  trades 479 stopped 11 [('2004-08-06', 'US2'), ('2010-05-06', 'NIKKEI'), ('2011-03-14', 'NIKKEI'), ('2013-05-27', 'US2'), ('2013-09-16', 'US2'), ('2016-01-15', 'US2'), ('2018-10-11', 'SP500'), ('2018-10-23', 'NIKKEI'), ('2021-10-04', 'NIKKEI'), ('2023-06-28', 'CORN'), ('2025-07-31', 'COPPER')]
+  if the other markets always swung 1 usual day(s) past the close: 109% a year, worst drop 35% | stopped 27 | 2018-26 180% a year, worst drop 33%
+  if the other markets always swung 2 usual day(s) past the close: 106% a year, worst drop 35% | stopped 74 | 2018-26 178% a year, worst drop 33%
+D. risk to every stop, each evening 2018-26 (LIVE)
+   all parts: middle 0.40, busiest 5% 0.63, highest 0.92 on 2020-05-27
+   stocks     middle 0.05 busiest 5% 0.26 highest 0.41
+   coins      middle 0.03 busiest 5% 0.06 highest 0.07
+   gold       middle 0.02 busiest 5% 0.05 highest 0.06
+   basket     middle 0.25 busiest 5% 0.45 highest 0.53
+   month end  middle 0.00 busiest 5% 0.10 highest 0.10
+   evenings over 30%: 83.2%
+   evenings over 40%: 51.1%
+   evenings over 50%: 24.4%
+   evenings over 60%: 7.3%
+   worst 7 days after an evening, by risk that evening:
+     0% to 20%: evenings 52, average +1.8%, worst 1 in 100 -7.3%, worst -7.3%
+     20% to 30%: evenings 495, average +1.1%, worst 1 in 100 -10.0%, worst -11.2%
+     30% to 40%: evenings 1051, average +1.7%, worst 1 in 100 -10.7%, worst -13.3%
+     40% to 100%: evenings 1671, average +2.7%, worst 1 in 100 -13.7%, worst -26.4%
+E. each basket trade at opening, risk: middle 0.018, over 3% 62 of 479, highest 0.0500
+F. 12 months from $98K, starting every month
+   documented         middle +167%, worst tenth +66%, worst +43%, best +791%, reached 10x 0 of 96, lost money 0, middle worst drop 20%
+   LIVE               middle +162%, worst tenth +64%, worst +41%, best +785%, reached 10x 0 of 96, lost money 0, middle worst drop 20%
+   REAL               middle +140%, worst tenth +44%, worst +19%, best +694%, reached 10x 0 of 96, lost money 0, middle worst drop 22%
+   REAL, clean lists  middle +114%, worst tenth +31%, worst -1%, best +693%, reached 10x 0 of 96, lost money 2, middle worst drop 23%

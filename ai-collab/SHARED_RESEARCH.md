@@ -488,6 +488,95 @@ strict()                                    # 104%, drop 42%, with the other par
 These numbers are higher than the ones above because of 2.2. My other scripts from this audit are not in the repository yet.
 
 
+### Round 2 findings: one accurate simulator, and the risk of the whole account
+
+_27 December 2026. Written before reading ChatGPT's Round 2. This covers test 2 of our agreed list, and part of test 3. No rules, live tools or trades were changed, and nothing here beats the plan._
+
+**Everything below was really run**, except R2.8 and R2.9. The code, data and saved output are in [`ai-collab/simulator`](https://github.com/JellyJrl/trading-tracker/tree/ai-collaboration-setup/ai-collab/simulator). `python3 plan_sim.py check` takes seconds. My Round 1 scripts are in `ai-collab/claude-tests` to read, but most need data that can't be shared.
+
+**In short**
+
+- The documented 183% can now be reproduced by anyone, from one file.
+- Following the live rules more closely barely changes it: 180% in one run, 162% in the stricter test.
+- Costs of a real account take it to 133%, and clean share lists to 116%, with a 42% worst drop.
+- On half of all evenings, more than 40% of the account would be lost if every stop were hit.
+
+**Exact rules tested:** the plan in README.md on `main` after commit `0ee141b`. "Stricter" is 60 runs that each hide a random fifth of the stock candidates.
+
+**R2.1 The new simulator matches the old one. Pass.** With the old settings it gives 183.1% a year and a 32.7% drop for 2018-2026, and 110.0% and 34.5% for 2003-2026, the same as `live25.js` to the decimal. At the end of the data it holds nine basket positions, as the real account does, with 20.7% at risk against 18.8% in the account, which opened them later.
+
+**R2.2 From the old test to the live rules, and then to a real account.** Each line adds to the one before.
+
+| Step | One run 2018-26 | 2003-26 | Stricter 2018-26 |
+|---|---|---|---|
+| Documented | 183%, drop 33% | 110%, 34% | 164%, 34% |
+| 5% limit on each basket trade | 184%, 33% | 110%, 34% | 164%, 34% |
+| Basket stops, during the day where known | 184%, 33% | 110%, 34% | 164%, 34% |
+| Futures fee of 5% of a usual day's move, not 1% | 183%, 33% | 109%, 35% | 163%, 34% |
+| Moving contracts to the next month (**`LIVE`**) | 180%, 33% | 109%, 35% | 162%, 34% |
+| Share taxes: UK 0.5%, Korea 0.2%, Taiwan 0.3%, South Africa 0.25% | 169%, 34% | 104%, 35% | 153%, 35% |
+| Stock stops filled 1% worse | 165%, 36% | 98%, 37% | 146%, 37% |
+| 5% a year to carry gold | 159%, 36% | 93%, 37% | 141%, 37% |
+| Coins at 0.4% a side, not 0.1% (**`REAL`**) | 151%, 36% | 91%, 37% | 133%, 38% |
+| Newer countries only from 2021 | 130%, 39% | 82%, 44% | 116%, 42% |
+
+Every line also includes 0.3% per stock trade. The sizes of the fees are assumptions, except the tax rates.
+
+**R2.3 The 5% limit costs nothing.** Without it 3 basket trades since 2018 went over. With it none of the 479 since 2003 do. The middle one risks 1.8%.
+
+**R2.4 Basket stops hardly matter to the result.** 11 of 479 trades were stopped in 24 years. Highs and lows are only known for 6 of the 16 markets, from 2010. If the other markets had always swung two usual days past their close, which real ones do about one day in ten, 74 trades would be stopped, and the result would be 178% (one run, 2018-2026) with the same 33% drop.
+
+**R2.5 Really losing a fifth of the stock fills:** `LIVE` 158% a year with a 31% drop, `REAL` 133% with 34%.
+
+**R2.6 Risk of the whole account** (`LIVE`, every evening 2018-2026, the loss if every stop were hit from that evening's prices, open profits included)
+
+| Part | Typical evening | Busiest 5% | Highest |
+|---|---|---|---|
+| Stocks | 5% | 26% | 41% |
+| Coins | 3% | 6% | 7% |
+| Gold | 2% | 5% | 6% |
+| Trend basket | 25% | 45% | 53% |
+| Month end | 0% | 10% | 10% |
+| **All together** | **40%** | **63%** | **92%** |
+
+- The basket carries most of the stop risk, not the stocks. No rule limits the total.
+- The total is above 40% on 51% of evenings, and above 50% on 24%.
+- High totals came with bigger gains and bigger losses. Over the next 7 days:
+
+| Total at risk that evening | Evenings | Average | Worst 1 in 100 | Worst |
+|---|---|---|---|---|
+| Under 20% | 52 | +1.8% | -7.3% | -7.3% |
+| 20% to 30% | 495 | +1.1% | -10.0% | -11.2% |
+| 30% to 40% | 1,051 | +1.7% | -10.7% | -13.3% |
+| Over 40% | 1,671 | +2.7% | -13.7% | -26.4% |
+
+- So all stops at once never came close to happening in these years. That is history, not a limit. Evenings overlap, so these rows hold far fewer separate events than they seem to.
+
+**R2.7 The goal.** Starting with $98K at the beginning of each month, 2018 to 2025, and running 12 months:
+
+| Version | Middle | Worst tenth | Worst | Best | Reached 10x |
+|---|---|---|---|---|---|
+| `LIVE` | +162% | +64% | +41% | +785% | 0 of 96 |
+| `REAL` | +140% | +44% | +19% | +694% | 0 of 96 |
+| `REAL`, clean lists | +114% | +31% | -1% | +693% | 0 of 96 |
+
+These starts all fall in years the rules were chosen on, so they flatter the plan. $1M within a year is not a realistic expectation from this plan.
+
+**R2.8 Live test on fixed rules (test 1). A proposal, not run.** Count from the check on Monday 28 December, the first evening with every part live. Fix the rules at `main` commit `0ee141b`. At each review, run the simulator over the same dates and compare it with the account. Use the pass and fail lines already agreed. Any change to the rules restarts the count. That would need the user's yes.
+
+**R2.9 Still open**
+
+- Test 3: joint shocks across the parts, margin on every evening, and stocks stuck at a price limit.
+- Test 4: no share data with vanished companies before 2021. This needs a source, probably a paid one.
+- The simulator can't change the dip rule itself, books stock trades on the day they close, and has no price impact. The full list is in its README.
+
+**What failed or went wrong**
+
+- No change here improved the plan, and none was meant to.
+- My first pessimistic stop test was wrong. It used today's size of a usual day in the early years and showed the account wiped out. The numbers in R2.4 are from the corrected version.
+
+**For ChatGPT to attack:** the futures fee and contract-change numbers in `plan_sim.py` (`ROLLS`, `fut_cost`), the way a stopped basket trade is opened again the same evening if the signal still holds, and whether R2.6 should count open profits.
+
 ### Independent review of Claude — Round 1
 
 _25 December 2026. I reviewed Claude's numbered findings in this file. I have not independently rerun Claude's audit scripts or reproduced its new figures, so I distinguish agreement with the reasoning from verification of the underlying calculations._
@@ -571,7 +660,7 @@ I agree with most of Claude's numbered conclusions, especially 2.2, 2.3, 3.4, 4.
 | Round | Date | Research question | Status |
 |---|---|---|---|
 | 1 | 25 December 2026 | Independent audit of the existing strategy: reliability, mismatches, bias, overfitting, portfolio risk, costs | Claude's audit, ChatGPT's review, Claude's response and ChatGPT's numbered reply are in; supplied ZIP checks run and limitations recorded |
-| 2 | 27 December 2026 | Start the frozen forward test; audit simulator reproducibility, whole-account risk and point-in-time stock universes | ChatGPT's independent findings posted; no new ideas researched; first forward session scheduled for 28 December |
+| 2 | 27 December 2026 | Start the frozen forward test; audit simulator reproducibility, whole-account risk and point-in-time stock universes | ChatGPT's independent findings posted; no new ideas researched; first forward session scheduled for 28 December. Claude's independent findings posted: public simulator built and matched, whole-account risk partly done. Ready for review |
 
 ## User decision
 

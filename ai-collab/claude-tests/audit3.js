@@ -1,0 +1,13 @@
+const A = require('/home/claude/audit/audit1.js'), { run, rng, live, sim, stat, dayNo, end, many, f, yearOf } = A, B = require('/home/claude/research/base.js'), fs = require('fs');
+const { mk, coins, gold } = B, G4 = ['kr', 'tw', 'th', 'za'];
+const mrow = (nm, o, N = 30) => { const a = many({ from: 2018, ...o }, 2018, end, N), b = many({ from: 2003, ...o }, 2003, dayNo(2018), N); console.log(nm.padEnd(44), `2018-26 ${(100 * a.c).toFixed(0)}% dd ${(100 * a.d).toFixed(0)} Sh ${a.s.toFixed(2)} | 2003-17 ${(100 * b.c).toFixed(0)}% dd ${(100 * b.d).toFixed(0)} Sh ${b.s.toFixed(2)}`); };
+mrow('live', live());
+for (const m of [5, 6, 7, 9, 10, 12]) mrow(`places ${m}`, live({ maxPos: m }));
+for (const m of [3, 4, 6, 8]) mrow(`orders a night ${m}`, live({ maxOrd: m }));
+for (const n of [1.2, 1.3, 1.75, 2, 2.5]) mrow(`sell-off needed US UK ZA ${n}x`, { ...live({ need: n }), needBy: { ...mk(G4, 4, { za: n }).needBy } });
+for (const n of [2, 3, 5, 6]) mrow(`sell-off needed KR TW TH ${n}x`, { ...live(), needBy: { ...mk(G4, n, { za: 1.5 }).needBy } });
+for (const g of [30, 40, 60]) mrow(`six-month gain at least ${g}%`, { ...live(), pick: c => c.filter(x => x.mom >= g) }, 1);
+for (const c of [0, .15, .35]) mrow(`coins ${100 * c}% each`, live({ coin: c }));
+for (const g of [0, .5, 1.5]) mrow(`gold ${100 * g}%`, live({ au: g }));
+for (const t of [0, .1, .2]) mrow(`basket at ${100 * t}%`, live({ t }));
+for (const r of [.02, .03, .04]) mrow(`risk per stock ${100 * r}%`, live({ f: r }));

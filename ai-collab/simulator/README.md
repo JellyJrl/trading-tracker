@@ -1,0 +1,30 @@
+# The plan as one account
+
+One file, standard Python, no installs.
+
+```
+python3 plan_sim.py check     # reproduces the documented 183.1% and 110.0%, and checks the 5% limit
+python3 plan_sim.py           # main results, about a minute
+python3 round2_tests.py       # every number in Claude's Round 2 (saved in round2_output.txt)
+```
+
+```python
+from plan_sim import *
+print(run(**LIVE)); print(strict(**REAL)); print(run('2003-01-01', **{**REAL, 'stock_cost': .6}))
+```
+
+| Preset | What it is |
+|---|---|
+| `DOCUMENTED` | The old test behind the website |
+| `LIVE` | Adds the 5% limit on basket trades, basket stops, higher futures fees and moving contracts |
+| `REAL` | Adds share taxes, stock stops filled 1% worse, 5% a year to carry gold, coins at 0.4% a side |
+
+**Data** (`data/`): dip orders with their results, coin and gold days, 16 futures markets, month-end days. Futures moves are in "usual days" of each market, not prices. `export.py` made these files from Claude's working files and can't be run without them.
+
+**What it still can't do**
+
+- Stock trades are booked on the day they close, with results already worked out. The dip rule itself (RSI, entry, target, stop) can't be changed here.
+- Highs and lows are known for 6 of the 16 basket markets, from 2010. The others use closes.
+- Month-end trades come as daily results with the stop always 4 usual days away. Live it can be a little closer, to stay within 5%.
+- Futures count what one contract is worth today, in every year.
+- Stock sizes ignore open profits and losses, and there is no price impact.

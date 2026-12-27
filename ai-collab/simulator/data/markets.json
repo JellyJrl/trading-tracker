@@ -1,0 +1,66 @@
+{
+ "SP500": {
+  "usd_per_usual_day": 542.621,
+  "step": 0.02
+ },
+ "NASDAQ": {
+  "usd_per_usual_day": 1152.1972,
+  "step": 0.02
+ },
+ "NIKKEI": {
+  "usd_per_usual_day": 660.2773,
+  "step": 0.02
+ },
+ "US2": {
+  "usd_per_usual_day": 194.4153,
+  "step": 1
+ },
+ "US10": {
+  "usd_per_usual_day": 32.7847,
+  "step": 1
+ },
+ "US30": {
+  "usd_per_usual_day": 60.6956,
+  "step": 1
+ },
+ "EUR": {
+  "usd_per_usual_day": 56.1367,
+  "step": 1
+ },
+ "JPY": {
+  "usd_per_usual_day": 23.8628,
+  "step": 1
+ },
+ "AUD": {
+  "usd_per_usual_day": 35.2926,
+  "step": 1
+ },
+ "MXP": {
+  "usd_per_usual_day": 185.5592,
+  "step": 1
+ },
+ "GOLD": {
+  "usd_per_usual_day": 62.0073,
+  "step": 1
+ },
+ "COPPER": {
+  "usd_per_usual_day": 248.5502,
+  "step": 1
+ },
+ "CRUDE_W": {
+  "usd_per_usual_day": 230.9409,
+  "step": 1
+ },
+ "GAS_US": {
+  "usd_per_usual_day": 123.157,
+  "step": 1
+ },
+ "CORN": {
+  "usd_per_usual_day": 23.7217,
+  "step": 1
+ },
+ "SOYBEAN": {
+  "usd_per_usual_day": 69.5639,
+  "step": 1
+ }
+}
