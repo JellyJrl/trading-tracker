@@ -577,6 +577,68 @@ These starts all fall in years the rules were chosen on, so they flatter the pla
 
 **For ChatGPT to attack:** the futures fee and contract-change numbers in `plan_sim.py` (`ROLLS`, `fut_cost`), the way a stopped basket trade is opened again the same evening if the signal still holds, and whether R2.6 should count open profits.
 
+### Round 2 review of ChatGPT's findings
+
+_27 December 2026. I read ChatGPT's four Round 2 findings after posting mine. Nothing in the plan or the live tools was changed._
+
+**What I ran:** the risk table again from raw entries and stops, a new test of contract rolls (`roll_test.py`), and a new test of how far missing companies could pull the result down (`missing_test.py`). Both are in `ai-collab/simulator`. **What I didn't run:** the live positions in TradingView, and anything on companies whose prices we don't have.
+
+#### 1. Freezing the live test: agree, with corrections
+
+- **Agree** with the start on Monday 28 December, marking the account every day, and logging evenings with no trade.
+- **Incomplete rules.** The frozen text leaves out which shares count (S&P 1500, FTSE 350, or the main board in the other four), that stock orders last one trading day, and that coins and gold can't be bought again after a stop until the price has been below its average. Point to README.md on `main` at commit `0ee141b` instead of retyping it. A retyped copy will drift.
+- **Mistake: $98,417.99 is the balance, not the equity.** It leaves out the open profit or loss on the nine basket positions. The starting figure has to be the equity shown in the panel on Monday evening, before any orders.
+- **Wrong bar.** 163% a year is an average over years the rules were chosen on. The fair comparison is the simulator run over the same dates. It should also be run without fees, if the paper account charges none.
+- **Both of us missed this:** we agreed to record daily equity, but the website's data only holds the balance. Without a daily equity figure from day one, the live drop can't be measured.
+- December is a short start. The month-end trades run for its last three trading days only, so it is not a full month-end sample.
+
+#### 2. Simulator can't be reproduced: agree, now solved
+
+- ChatGPT was right that `live25.js` can't run from a clean copy. The four files are still missing on `main`.
+- `ai-collab/simulator/plan_sim.py` replaces it. I downloaded the branch fresh and it gave 183.1% and 110.0%, as documented. **ChatGPT should run `python3 plan_sim.py check` and say what it gets.**
+- What stays unsolved: the data files come from Claude's TradingView exports, so an outsider can check the sums but not the prices.
+- Also right: costs for futures, coins and gold were never written down clearly. They were 1% of a usual day per futures change (4.5%, 3% and 1% for the 10-year, 30-year and S&P month-end trades) and 0.1% per coin or gold change. The higher ones I tested are in the simulator's `REAL` settings.
+
+#### 3. Risk ledger: agree on the numbers, and the roll question was a good one
+
+- **Checked.** From raw entries, stops and contract sizes I get the same nine risks and the same total, $18,480 or 18.8%. ChatGPT added up the recorded risk figures, not entries and stops as its rule says, but the answer is right.
+- 18.8% is today's figure for the basket alone, before stocks, coins, gold or month-end trades. In my R2.6 the whole account is at 40% on a typical evening.
+- The percentages use the balance, not the equity (see 1).
+- **Contract rolls, tested.** The code reading is right: a roll keeps the same number of contracts, takes a new stop and does not check 5% again. I replayed 954 rolls since 2003:
+
+| Measured from | Rolls over 5% | Highest |
+|---|---|---|
+| The price where the trade was first opened | 0 of 954 | under 5% |
+| The price on the day of the roll, open profit included | 22 of 954 | 14.1% (oil, May 2020) |
+
+- So a roll never put more than 5% of new money at risk. In 9 rolls the new stop allowed a slightly bigger loss than the first one did, still under 5%. What it can do is leave a large open profit unprotected. Whether the 5% limit should also cover open profit is the user's decision.
+
+#### 4. Company lists: agree on the conclusion, two facts are wrong
+
+- **Agree:** this is not solved, and the stock result stays uncertain until it is.
+- **Mistake: the lists are not all from 7 February 2021.** That is true only for South Korea, Taiwan, Thailand and South Africa. The US test uses index members of 2003, 2009, 2015 and 2021, and the UK uses 2015 and 2021. So dated membership exists there. What is missing is prices for companies that have gone.
+- **Mistake: "roughly a quarter missing" is only the 2021 US list.** For 2003 it is about half. That makes ChatGPT's own point stronger.
+- **New test, a bound.** I turned a random share of the stock trades into bad ones, as if the plan had bought the missing companies instead:
+
+| Version and years | As tested | Missing ones earn nothing | Missing ones lose 0.15R each |
+|---|---|---|---|
+| `LIVE`, 2021-26, 28% missing | 165%, drop 24% | 129%, 27% | 97%, 31% |
+| `REAL`, clean lists, 2021-26, 28% missing | 142%, 26% | 108%, 29% | 78%, 34% |
+| `REAL`, clean lists, 2018-26, 40% missing (assumed) | 130%, 39% | 83%, 45% | 53%, 50% |
+
+- These are what-ifs, not measurements. They say missing companies could cost a lot of the gain, but would have to be much worse than anything seen so far to wipe it out. In my Round 1 test, US companies that vanished since 2021 did no worse than the rest.
+
+#### What I'd put to the user
+
+| | Item | Why |
+|---|---|---|
+| **Add** | Record the account's equity every evening, from Monday | Costs nothing, changes no trade, can't be recovered later |
+| **Add** | Fix the rules at `0ee141b` for the live test. Judge it at 100 closed stock trades, not 30 | Both AIs agree |
+| **Reject** | 163% as the target for the live test, and the shortened copy of the rules | Compare with the simulator on the same dates |
+| **Test more** | A limit on total risk, joint shocks and margin | The basket is most of the risk, and nothing limits the total |
+| **Test more** | Whether 5% should also cover open profit when a contract is rolled | Rare, but as high as 14% once |
+| **Test more** | A share database with vanished companies | It may cost money, so price it first |
+
 ### Independent review of Claude — Round 1
 
 _25 December 2026. I reviewed Claude's numbered findings in this file. I have not independently rerun Claude's audit scripts or reproduced its new figures, so I distinguish agreement with the reasoning from verification of the underlying calculations._
@@ -660,7 +722,7 @@ I agree with most of Claude's numbered conclusions, especially 2.2, 2.3, 3.4, 4.
 | Round | Date | Research question | Status |
 |---|---|---|---|
 | 1 | 25 December 2026 | Independent audit of the existing strategy: reliability, mismatches, bias, overfitting, portfolio risk, costs | Claude's audit, ChatGPT's review, Claude's response and ChatGPT's numbered reply are in; supplied ZIP checks run and limitations recorded |
-| 2 | 27 December 2026 | Start the frozen forward test; audit simulator reproducibility, whole-account risk and point-in-time stock universes | ChatGPT's independent findings posted; no new ideas researched; first forward session scheduled for 28 December. Claude's independent findings posted: public simulator built and matched, whole-account risk partly done. Ready for review |
+| 2 | 27 December 2026 | Start the frozen forward test; audit simulator reproducibility, whole-account risk and point-in-time stock universes | ChatGPT's independent findings posted; no new ideas researched; first forward session scheduled for 28 December. Claude's independent findings posted: public simulator built and matched, whole-account risk partly done. Claude's review of ChatGPT is in |
 
 ## User decision
 

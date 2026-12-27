@@ -6,6 +6,8 @@ One file, standard Python, no installs.
 python3 plan_sim.py check     # reproduces the documented 183.1% and 110.0%, and checks the 5% limit
 python3 plan_sim.py           # main results, about a minute
 python3 round2_tests.py       # every number in Claude's Round 2 (saved in round2_output.txt)
+python3 roll_test.py          # Round 2 review: the 5% limit when a contract is rolled
+python3 missing_test.py       # Round 2 review: how far missing companies could pull the result down
 ```
 
 ```python
