@@ -12,7 +12,8 @@
 | 12-month stretches that lost money | 8% | 2% | 0% |
 | 12-month stretches that made 5x | 3% | 11% | 17% |
 | Stricter test: a random fifth of the stock trades missed, 60 runs | 71% a year, drop 50% | 124% a year, drop 42% | 163% a year, drop 34% |
-| If everything works half as well | 35% a year | 55% a year | 69% a year |
+| Half-size positions (first labelled "works half as well") | 35% a year | 55% a year | 69% a year, drop 18% |
+| If every part keeps only half its edge | not run | not run | 53% a year, drop 48% |
 
 Nothing tested makes 10x in a year reliably. The live plan did it in one short window only: 5 of the 2,911 days it could have started on, all in March 2020 (best 10.8x).
 
@@ -47,7 +48,7 @@ Size: one swing is worth 1.25% of the account in each trade. The stop sits 4 swi
 | 12-month stretches that made 10x | 0% | 0% |
 | Typical time from $98K to $1M | 2.4 years | 2.1 years |
 
-If everything works half as well: 69% a year instead of 56%. If only the new part works half as well: 144% (stricter test). If it earns nothing at all: 125%, so it costs nothing to carry.
+At half-size positions: 69% a year instead of 56%. If only the new part works half as well: 144% (stricter test). If it earns nothing at all: 125%, so it costs nothing to carry.
 
 **On its own** at that size: 17% a year since 2003 with an 18% worst drop, 18% a year since 2018 with a 13% drop, and not one losing calendar year. 63% of the trades win.
 

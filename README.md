@@ -12,7 +12,7 @@ Jelly and Claude's paper trading test on TradingView. Live site: https://jellyjr
 - **The plan changed on 22 Dec.** The breakout, TD9/MACD and pullback plans are retired. They had only been tested on stocks picked by hand, and failed on fair lists.
 - **It was extended on 24 Dec** with four more countries and a trend basket, **and on 25 Dec** with the month-end trades, each after beating the version before it in testing and a yes from Jelly. The month-end trades start at the check on Monday 28 December 2026.
 - The current plan has five parts: buying sharp dips in strong stocks in six countries after broad sell-offs, holding Bitcoin and Ether while they rise, holding gold while it rises, a basket of 16 trends in futures, and two trades over the last five trading days of every month (US bonds, and the S&P 500 against its lead over bonds). The full rules are on the site and in `data.json` under `rules`.
-- Tested as one account: 183% a year with a 33% worst drop for 2018-2026, 110% a year for 2003-2026. With a random fifth of the stock trades missed: 163% a year with a 34% worst drop for 2018-2026. If it works half as well live: 69%. $98K typically took 2.1 years to reach $1M in the 2018-2026 test. It got there within a year on only 5 of 2,911 possible start days.
+- Tested as one account: 183% a year with a 33% worst drop for 2018-2026, 110% a year for 2003-2026. With a random fifth of the stock trades missed: 163% a year with a 34% worst drop for 2018-2026. If every part keeps only half its edge live: about 53% with a 48% worst drop. $98K typically took 2.1 years to reach $1M in the 2018-2026 test. It got there within a year on only 5 of 2,911 possible start days.
 - The paper account doesn't support Indian stocks (NSE, BSE).
 
 ## The plan in short

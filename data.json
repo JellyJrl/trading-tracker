@@ -834,7 +834,7 @@
       ],
       [
         "Stricter test, 2018-2026",
-        "Every version run 60 times with a random fifth of the stock trades missed. This plan: 163% a year with a 34% worst drop. 24 December version: 124% with 42%. 22 December version: 71% with 50%. If everything works half as well live: 69%, 55% and 35%."
+        "Every version run 60 times with a random fifth of the stock trades missed. This plan: 163% a year with a 34% worst drop. 24 December version: 124% with 42%. 22 December version: 71% with 50%. If every part of this plan keeps only half its edge live: about 53% a year with a 48% worst drop. At half-size positions: 69% with 18%."
       ],
       [
         "Month-end trades",
@@ -1368,49 +1368,49 @@
       "Cautious pace",
       "Profit that year"
     ],
-    "note": "First pace: +172% every year, a typical 12 months in 2018-2026. Cautious pace: +69%, roughly what is left if the plan works half as well live. The cautious one is the safer guide. Above about $1M the orders get too big for the smaller stocks, so the first pace stops there. Real years will jump around, and these are estimates, not promises.",
+    "note": "First pace: +172% every year, a typical 12 months in 2018-2026. Cautious pace: +53%, roughly what is left if every part keeps only half its edge live, with a worst drop of about 48%. The cautious one is the safer guide. Above about $1M the orders get too big for the smaller stocks, so the first pace stops there. Real years will jump around, and these are estimates, not promises.",
     "rows": [
       [
         "2027",
         267697,
         169279,
-        166326,
-        67908
+        150580,
+        52162
       ],
       [
         "2028",
         728136,
         460439,
-        281092,
-        114765
+        230387,
+        79807
       ],
       [
         "2029",
         1980529,
         1252393,
-        475045,
-        193953
+        352492,
+        122105
       ],
       [
         "2030",
         null,
         null,
-        802826,
-        327781
+        539312,
+        186821
       ],
       [
         "2031",
         null,
         null,
-        1356776,
-        553950
+        825148,
+        285835
       ],
       [
         "2032",
         null,
         null,
-        2292951,
-        936175
+        1262476,
+        437328
       ]
     ]
   }
