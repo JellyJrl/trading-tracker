@@ -13,6 +13,96 @@
     "start": "2026-12-28",
     "rules_version": "0ee141b",
     "review_after": 100,
+    "baseline": {
+      "date": null,
+      "time": null,
+      "balance": null,
+      "open_pnl": null,
+      "equity": null,
+      "positions": [
+        {
+          "symbol": "ZTH2027",
+          "side": "short",
+          "shares": 1,
+          "entry": 101.7421875,
+          "stop": 102.7890625,
+          "price": null,
+          "open_pnl": null
+        },
+        {
+          "symbol": "MTNH2027",
+          "side": "short",
+          "shares": 4,
+          "entry": 107.28125,
+          "stop": 110.234375,
+          "price": null,
+          "open_pnl": null
+        },
+        {
+          "symbol": "M6EH2027",
+          "side": "short",
+          "shares": 2,
+          "entry": 1.0751,
+          "stop": 1.1454,
+          "price": null,
+          "open_pnl": null
+        },
+        {
+          "symbol": "MJYH2027",
+          "side": "short",
+          "shares": 5,
+          "entry": 0.006217,
+          "stop": 0.006441,
+          "price": null,
+          "open_pnl": null
+        },
+        {
+          "symbol": "M6AH2027",
+          "side": "short",
+          "shares": 4,
+          "entry": 0.6528,
+          "stop": 0.6898,
+          "price": null,
+          "open_pnl": null
+        },
+        {
+          "symbol": "6MH2027",
+          "side": "short",
+          "shares": 1,
+          "entry": 0.05008,
+          "stop": 0.05465,
+          "price": null,
+          "open_pnl": null
+        },
+        {
+          "symbol": "1OZG2027",
+          "side": "short",
+          "shares": 4,
+          "entry": 3661.75,
+          "stop": 4426.5,
+          "price": null,
+          "open_pnl": null
+        },
+        {
+          "symbol": "MHGH2027",
+          "side": "short",
+          "shares": 1,
+          "entry": 5.542,
+          "stop": 6.391,
+          "price": null,
+          "open_pnl": null
+        },
+        {
+          "symbol": "MZCH2027",
+          "side": "short",
+          "shares": 10,
+          "entry": 447,
+          "stop": 509,
+          "price": null,
+          "open_pnl": null
+        }
+      ]
+    },
     "days": [
       {
         "date": "2026-12-22",
@@ -908,7 +998,7 @@
     },
     {
       "step": "15. Log it",
-      "rule": "Log every order the same evening and a one-line lesson when it closes. Log the account's value every evening, open trades included. The website always matches the Trading Log. Judge the plan after 100 closed stock trades, with the rules fixed until then.",
+      "rule": "Log every order the same evening and a one-line lesson when it closes. Log the account's value every evening, open trades included. The website always matches the Trading Log. Judge the plan after 100 closed stock trades, with the rules fixed until then. One stock position opened and fully closed is one trade, however many parts it filled in.",
       "why": "So we can see what to change"
     }
   ],

@@ -194,12 +194,17 @@ function render(d) {
   // Live test
   const lt = d.live_test;
   if (lt) {
-    const dips = closed.filter(t => t.setup === "Sell-off dip").length, all = (lt.days || []), on = all.filter(z => z.date >= lt.start && z.equity !== null);
+    const dips = closed.filter(t => t.setup === "Sell-off dip" && t.placed >= lt.start).length, all = (lt.days || []), on = all.filter(z => z.date >= lt.start && z.equity !== null);
     let top = 0, drop = 0; on.forEach(z => { top = Math.max(top, z.equity); drop = Math.max(drop, 1 - z.equity / top); });
     const c = v => v === null || v === undefined || v === "" ? "-" : esc(v);
-    document.getElementById("live").innerHTML = `<p class="note pad" style="padding-top:14px">The rules are fixed from ${fmtDate(lt.start)}. ${dips} of ${lt.review_after} closed stock trades so far. ${on.length ? `Since the start: ${((on[on.length - 1].equity / on[0].equity - 1) * 100).toFixed(2)}%, worst drop ${(drop * 100).toFixed(1)}%.` : "The first evening hasn't been recorded yet."}</p><table>
+    document.getElementById("live").innerHTML = `<p class="note pad" style="padding-top:14px">The rules are fixed from ${fmtDate(lt.start)}. ${dips} of ${lt.review_after} closed stock trades so far. One position opened and fully closed is one trade. ${on.length ? `Since the start: ${((on[on.length - 1].equity / on[0].equity - 1) * 100).toFixed(2)}%, worst drop ${(drop * 100).toFixed(1)}%.` : "The first evening hasn't been recorded yet."}</p><table>
     <tr><th>Evening</th><th class="num">Account value</th><th class="num">Balance</th><th class="num">Open P&amp;L</th><th class="num">Signals</th><th class="num">Orders</th><th class="num">Fills</th><th>Stops, misses</th><th>Note</th></tr>
     ${[...all].reverse().slice(0, 15).map(z => `<tr><td class="sym">${fmtDate(z.date)}</td><td class="num">${z.equity === null ? "-" : fmtMoney(z.equity)}</td><td class="num">${z.balance === null ? "-" : fmtMoney(z.balance)}</td><td class="num">${z.open_pnl === null ? "-" : fmtMoney(z.open_pnl, true)}</td><td class="num">${c(z.signals)}</td><td class="num">${c(z.orders)}</td><td class="num">${c(z.fills)}</td><td class="note">${c(z.events)}</td><td class="note">${c(z.note)}</td></tr>`).join("")}
+  </table>`;
+    const bl = lt.baseline;
+    if (bl && bl.equity) document.getElementById("live").innerHTML += `<p class="note pad" style="padding-top:14px">Starting line, ${fmtDate(bl.date)}${bl.time ? " " + esc(bl.time) : ""}: account value ${fmtMoney(bl.equity)}, balance ${fmtMoney(bl.balance)}, open trades ${fmtMoney(bl.open_pnl, true)}.</p><table>
+    <tr><th>Already open</th><th class="num">Size</th><th class="num">Entry</th><th class="num">Price at the start</th><th class="num">Stop</th><th class="num">Open P&amp;L</th></tr>
+    ${bl.positions.map(z => `<tr><td class="sym">${esc(z.symbol)}</td><td class="num">${z.side === "short" ? "Short " : ""}${fmtNum(z.shares)}</td><td class="num">${c(z.entry)}</td><td class="num">${c(z.price)}</td><td class="num">${c(z.stop)}</td><td class="num">${fmtMoney(z.open_pnl, true)}</td></tr>`).join("")}
   </table>`;
   }
 

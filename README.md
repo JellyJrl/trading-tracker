@@ -47,6 +47,8 @@ Month end (judged on the price at the evening check):
 **The live test (Jelly's yes, 27 December 2026):** the trading rules are fixed as of commit `0ee141b`, and the count starts with the check on Monday 28 December 2026.
 
 - Judge the plan after 100 closed stock trades, which will probably take over a year. 30 is too few: luck alone could hide whether the edge is real. Anything that looks broken is fixed or reported straight away.
+- One closed stock trade is one stock position that was opened and fully closed, however many part fills it took. An order that never filled doesn't count. Buying the same stock again later is a new trade. Only sell-off dip trades placed from 28 December on count towards the 100.
+- The starting line is the account value and the price of every open position at the start of the check on 28 December, before any new order. Results are measured from there. Anything that closed before that reading belongs to the time before the test.
 - Compare the account with the simulator over the same dates (`ai-collab/simulator` on the `ai-collaboration-setup` branch), not with a yearly average from the old tests.
 - The rules change only with Jelly's yes, and a change to how the plan trades starts the count again.
 
@@ -128,7 +130,8 @@ const t = await (await fetch('https://raw.githubusercontent.com/JellyJrl/trading
   - `events`: stops, targets, time limits, expired, rejected, rolled. A basket trade that is stopped and opened again is two events
   - `note`: anything unusual, such as a price far from the order price or a fee the account charged
   - A missed check still gets a row, with `null` for what isn't known. Never guess or fill in later from memory
-- Every fill keeps the order price in `entry` and the real price in `fill`, so the slippage can be measured.
+- Every fill keeps the order price in `entry` and the real price in `fill`, so the slippage can be measured. If an order filled in more than one part, give the trade a `fills` list with `shares`, `price` and `time` (UK time) for each part, as the History or Orders tab shows them, put the average price in `fill`, and list the parts in the Notes column of the Trades tab too.
+- **Once only, at the start of the check on 28 December 2026** (or the first check that works after it, if that one is missed): before placing, closing or rolling anything, fill in the starting line. In `data.json`, `live_test.baseline`: `date`, `time`, `balance`, `open_pnl`, `equity`, and for each open position `price` and `open_pnl` from the Positions tab. In the Trading Log, the same figures in the tab "Live test start". Correct the list if a position closed since 25 December. Never change it afterwards.
 - Check `data.json` still parses, commit as JellyJrl (JellyJrl@users.noreply.github.com) and push to `main`. If a push stalls, add `-c push.negotiate=true`. The site updates about a minute later.
 
 **8. Watchlist and tidy up.** Jelly made a TradingView watchlist called **Claude** to show what Claude trades. Keep it in step: every open position and working buy order on it, closed and expired ones off, and BITSTAMP:BTCUSD, BITSTAMP:ETHUSD and OANDA:XAUUSD always there, as the ones waiting for a signal. Leave Jelly's other watchlists alone.
