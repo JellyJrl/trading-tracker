@@ -1,0 +1,11 @@
+const A = require('/home/claude/audit/audit1.js'), { run, rng, live, sim, stat, dayNo, end, many, f, yearOf } = A, B = require('/home/claude/research/base.js'), { DAY, basket, B: BK } = require('/home/claude/research/combo10.js'), fs = require('fs');
+const vol = P => { let s = 0, s2 = 0, n = 0, p = 1; for (const e of P) { const x = Math.log(e / p); s += x; s2 += x * x; n++; p = e; } const m = s / n; return Math.sqrt((s2 / n - m * m) * 365.25); };
+const alone = from => sim({ from, to: end, L: [], stocks: false, extra: (b => (d, E) => b(d, E))(basket({ tgt: .15, fine: B.FINE })) });
+for (const from of [2003, 2010, 2018, 2021]) { const r = alone(from), s = stat(r.P, r.from); console.log(`basket alone, whole contracts, ${from}-26: ${(100 * s.cagr).toFixed(1)}% a year, drop ${(100 * s.dd).toFixed(0)}%, moves ${(100 * vol(r.P)).toFixed(1)}% a year (target 15%)`); }
+const T = new Map(Object.entries(JSON.parse(fs.readFileSync('/home/claude/trading-tracker/research/leg_tv16.json'))).map(([k, v]) => [+k, v]));
+for (const from of [2003, 2018]) { const r = sim({ from, to: end, L: [], stocks: false, extra: d => T.get(d) || 0 }), s = stat(r.P, r.from); console.log(`basket leg used by simulate.py, ${from}-26: ${(100 * s.cagr).toFixed(1)}% a year, drop ${(100 * s.dd).toFixed(0)}%, moves ${(100 * vol(r.P)).toFixed(1)}%`); }
+// signals acted on one trading day later
+const days = [...DAY.keys()].sort((a, b) => a - b), old = days.map(d => DAY.get(d)[2]);
+const o0 = live(); const s0 = many({ from: 2018, ...live() }, 2018, end, 30); days.forEach((d, i) => { const x = DAY.get(d); x[2] = i ? old[i - 1] : x[2].map(() => 0); }); const a1 = alone(2018), a2 = alone(2003); const s1 = many({ from: 2018, ...live() }, 2018, end, 30); console.log('basket signals a day later: alone 2018-26', (100 * stat(a1.P, a1.from).cagr).toFixed(1) + '%', '2003-26', (100 * stat(a2.P, a2.from).cagr).toFixed(1) + '%', '| whole plan', f(s1), 'against', f(s0)); days.forEach((d, i) => { DAY.get(d)[2] = old[i]; });
+// four newer countries in the clean years only
+for (const [nm, x] of [['live', live()], ['without the four newer countries', { ...live(), more: () => [] }]]) console.log(nm.padEnd(34), '2021-26', f(many({ from: 2021, ...x }, 2021, end, 60)), '| 2018-20', f(many({ from: 2018, ...x }, 2018, dayNo(2021), 60)));
