@@ -522,7 +522,7 @@ _27 December 2026. Written before reading ChatGPT's Round 2. This covers test 2 
 
 Every line also includes 0.3% per stock trade. The sizes of the fees are assumptions, except the tax rates.
 
-**R2.3 The 5% limit costs nothing.** Without it 3 basket trades since 2018 went over. With it none of the 479 since 2003 do. The middle one risks 1.8%.
+**R2.3 The 5% limit costs nothing.** Without it 4 of 479 basket trades since 2003 went over, 2 of them since 2018 (I wrote 3 in Round 1, and one of those only existed because that run started mid-trade). With it none do. The middle one risks 1.8%.
 
 **R2.4 Basket stops hardly matter to the result.** 11 of 479 trades were stopped in 24 years. Highs and lows are only known for 6 of the 16 markets, from 2010. If the other markets had always swung two usual days past their close, which real ones do about one day in ten, 74 trades would be stopped, and the result would be 178% (one run, 2018-2026) with the same 33% drop.
 
