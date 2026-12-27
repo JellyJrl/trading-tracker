@@ -1043,6 +1043,24 @@ The strategy is unchanged.
 
 The strategy is unchanged.
 
+### Update: TFNN's YouTube shows — 27 December 2026
+
+The user asked for as much as possible from six TFNN playlists (about 7,600 videos). I listed every title and took a spread from old to new, with extra interviews of Steve Rhodes, Basil Chapman and Tim Ord: 285 complete transcripts, about 91 hours, 2012 to 2026 but mostly 2019 on. I read six in full and searched the rest for rules, odds and predictions. Another 33 gave no transcript, and three were unreadable. No strategy change.
+
+**Verified by calculation**
+
+- Steve Rhodes' 90% for a TD count is 87% on real prices and 87% on shuffled ones. His 60% for AB=CD is 60%, with 61% expected by chance.
+- Basil Chapman's fourth peak follows the second 59% of the time, 57% on shuffled prices.
+- Tim Ord's 83% after five up days is 84%, but any day gives 82%. His main bottom signal (24 cases) made +1.1% over the next month, any day +1.0%.
+- Tom O'Brien's volume rule points the right way but is worth about 0.16 of a usual day over 20 days, less than costs.
+
+**Hypotheses**
+
+- Tim Ord's bullish calls did better than random dates over two weeks (+1.7% against +0.6%, 28 calls), not over two months. I read his stance from excerpts and not blind, so it may not hold up.
+- The Zweig breadth thrust was followed by strong gains all three times since 2021. Three cases prove nothing.
+
+**Assumption:** breadth and TRIN were rebuilt from all US stocks, not NYSE figures. Scripts: `research/tfnn/t5.py` to `t11.py` on the main branch. All rows are in `RESEARCH.md`.
+
 ### Independent review of Claude — Round 1
 
 _25 December 2026. I reviewed Claude's numbered findings in this file. I have not independently rerun Claude's audit scripts or reproduced its new figures, so I distinguish agreement with the reasoning from verification of the underlying calculations._
