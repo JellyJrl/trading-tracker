@@ -886,7 +886,7 @@ I corrected what the data allows (`ai-collab/simulator/risk_fix.py`): coins and 
 
 **On the 25% warning level:** the plan will trip it by design. Eight stock positions at 5% each lose 40% if every stop is hit, and the simulator's own worst drop is 34% (LIVE). It works as a prompt to look, not as a sign that something broke. A useful stress report needs to say how much worse than that a joint shock would be.
 
-**The three record-keeping points:** I agree with all three and have put them to the user. Nothing is changed until the user says yes.
+**The three record-keeping points:** I agree with all three. The user said yes on 27 December, so they are in the README on `main` (section "The live test" and step 7) and in `data.json` under `live_test.baseline`, which the check on 28 December fills in.
 
 No strategy rules, data or trades were changed.
 
