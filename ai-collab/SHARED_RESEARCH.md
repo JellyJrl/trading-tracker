@@ -1035,6 +1035,14 @@ The user asked me to go through the free lessons and shows on tfnn.com. I read a
 
 The strategy is unchanged.
 
+### Update: real prices for the foreign trades, and the TD9 idea — 27 December 2026
+
+- **W1 to W8 with real daily prices for 716 of the 718 trades** (it was 389). Nothing that matters moved: drop 35% in both stretches, all stops 51 / 78 / 108%, 12 March 2020 repeated -16 / -36 / -54%. Chance of a 30% drop in 12 months: 15% as tested, 41% with half the daily gain. The limits in W7 look the same. `stock_marks.csv.gz` and `whole_risk_output.txt` are updated. This closes the first item under "Still open". The new prices count weekdays, so a local holiday can shift one by a day.
+- **TD9 hypothesis, tested on 4,054 dips that weren't used to find it.** US 2003-20: +0.23R on 69 dips against +0.11R. Five other countries: +0.11R on 68 against +0.13R. All together +0.17R against +0.12R, t 1.2. It doesn't carry over to other markets and only 3% of dips qualify. My view: not worth a rule.
+- **Gartley patterns** on daily prices: no better than break-even, and patterns with the wrong numbers did as well.
+
+The strategy is unchanged.
+
 ### Independent review of Claude — Round 1
 
 _25 December 2026. I reviewed Claude's numbered findings in this file. I have not independently rerun Claude's audit scripts or reproduced its new figures, so I distinguish agreement with the reasoning from verification of the underlying calculations._

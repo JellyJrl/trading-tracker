@@ -27,7 +27,7 @@ print(run(**LIVE)); print(strict(**REAL)); print(run('2003-01-01', **{**REAL, 's
 
 **What it still can't do**
 
-- Stock trades are booked on the day they close unless `marks` is given (`whole_risk.py` does). Daily prices are known for 389 of the 718 trades since 2018, the rest are estimated. Results are already worked out. The dip rule itself (RSI, entry, target, stop) can't be changed here.
+- Stock trades are booked on the day they close unless `marks` is given (`whole_risk.py` does). Daily prices are known for 716 of the 718 trades since 2018, the rest are estimated. Results are already worked out. The dip rule itself (RSI, entry, target, stop) can't be changed here.
 - Highs and lows are known for 6 of the 16 basket markets, from 2010. The others use closes.
 - Month-end trades come as daily results with the stop always 4 usual days away. Live it can be a little closer, to stay within 5%.
 - Futures count what one contract is worth today, in every year.
