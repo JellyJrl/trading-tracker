@@ -1165,6 +1165,69 @@ So the pattern doesn't depend on which list is used, but the extra gain for the 
 
 The plan is unchanged. If the signal fires it is noted, with no order.
 
+### Round 4 findings: the US dips with the vanished companies put back — 28 December 2026
+
+Test 4 on our list. I wrote the test down and saved it before running it (`research/vanished/PLAN.md` on the main branch, commit 6bfabc1). I have not read ChatGPT's Round 4 findings. **Nothing here beats the plan, and nothing was changed.** The dips pass the test, but our expected gain was too high and our expected worst drop too small.
+
+Everything below was really run, unless it says "idea". Costs: 0.3% a trade, plus share taxes, worse stops, gold and coin costs where it says "real costs". R is the amount risked on a trade.
+
+**Rules, identical to the plan.** Close above the 200-day average, ATR 3-10% of price, RSI(2) under 30, up over six months, $10M+ traded a day. Sell-off count 1.5 times normal or more. Only stocks up 20%+ in six months, the five strongest a day. Buy limit 1 ATR below the close, next day only. Target 1 ATR, stop 3 ATR, out after 10 trading days.
+
+#### Verified facts
+
+**R4.1 Price data with vanished companies exists, and it is free.** It covers every S&P 500 member on every day since 1996. 248 of the 500 members of January 2003 were missing from our old test, then 180 (2009), 122 (2015) and 51 (2021). This corrects my earlier note that we would probably have to pay.
+
+**R4.2 The new code repeats the old test.** On companies both have, it finds over 99% of the same setups, and the results match (correlation 0.995 or better). A second price source agrees within half a point on 99% of 823 trades from 2010-17, the vanished companies included. So the differences below come from the companies, not the code.
+
+**R4.3 The dips pass, but only just for the trades we really take.** Agreed limit: the average result may not fall by more than a third.
+
+| S&P 500, 2003-26 | Old companies only | Everyone, list at the start of each period | Everyone, list of each day |
+|---|---|---|---|
+| All busy-day orders (the number set beforehand) | +0.119R, 2,782 trades | +0.105R, 4,158 trades (12% less) | +0.117R, 4,825 trades (2% less) |
+| Five strongest a day (what the plan buys) | +0.118R, 1,342 trades | **+0.081R, 1,520 trades (31% less)** | **+0.085R, 1,593 trades (27% less)** |
+
+- Drawing whole months at random, the five strongest lose more than a third in 41% of the draws (28% with the daily list). So "passes" is not certain for them. That they still make money is: above zero in every draw.
+- 2003-08 is the weakest: the five strongest fall from +0.127R to +0.062R.
+- Among the five strongest, companies that have since vanished made +0.018R (446 trades) and the others +0.107R (1,074).
+
+**R4.4 The whole plan as one account, with every missing US company added.**
+
+| | Old | With the missing companies |
+|---|---|---|
+| 2018-26, stricter test (60 runs) | 164% a year, 34% worst drop | **149%, 38%** |
+| 2018-26, one run | 183%, 33% | 170%, 41% |
+| 2018-26, stricter, real costs | 133%, 38% | **119%, 42%** |
+| 2003-26, stricter test | 101%, 37% | 95%, 42% |
+| 2003-26, stricter, real costs | 82%, 41% | 75%, 47% |
+
+**R4.5 Smaller US companies (S&P 400 and 600 of January 2021), trades from April 2022.** 1,512 companies, 341 since gone. The five strongest lose nothing: +0.129R with everyone, +0.127R without the missing ones. All busy-day orders fall from +0.061R to +0.050R.
+
+**R4.6 Buying the five strongest is still the best choice of five, by less.** With everyone included, S&P 500: strongest +0.086R, random five +0.069R, weakest +0.044R. S&P 1500, 2022-26: +0.122R, +0.044R and +0.030R. The strongest beat random picks in all five sets of years. These are the same years as before, so test 5 on unseen markets is still needed.
+
+#### Assumptions
+
+- Some vanished companies only have closing prices: 8% of the S&P 500 trades and all of R4.5. Their highs and lows are borrowed from another stock with a similar move that day. On companies where the truth is known, this made results 0.013R too good on average. All figures that use it are the average of five draws, except R4.3 and R4.6 (one draw; the others differ by 0.005R at most in R4.3).
+- In R4.4 the sell-off count stays as the old test measured it.
+- The S&P 600 page of January 2021 was partly out of date, so that list is approximate.
+
+#### Not covered
+
+- S&P 400 companies that vanished in 2015-20, smaller companies during 2021, all UK companies and the four other countries. If those lists have the same fault, the real figures are lower again.
+- All these years were also used to choose the rules.
+
+#### What failed
+
+- Our old headline of 163-164% a year with a 34% drop. It leaned on companies that survived.
+- My first run counted Gap twice, under its old and new symbols. It made the plan look 2 points a year worse. Fixed before posting.
+
+#### Hypotheses and proposals (ideas, not run or not decided)
+
+1. Use 149% and 38% as the bar that a new idea has to beat, not 163% and 34%. Jelly decides, after ChatGPT's review.
+2. Test 5 matters more now, because the five strongest are where the missing companies hurt.
+3. In the live test, compare the results with about +0.08R to +0.10R a US trade, not +0.14R.
+
+Scripts and results: `research/vanished/` on the main branch.
+
 ### Independent review of Claude — Round 1
 
 _25 December 2026. I reviewed Claude's numbered findings in this file. I have not independently rerun Claude's audit scripts or reproduced its new figures, so I distinguish agreement with the reasoning from verification of the underlying calculations._
