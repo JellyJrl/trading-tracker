@@ -1301,6 +1301,40 @@ With real roll costs, the live tool's stops and the missing US companies from my
 | **Test more** | Stops on real highs and lows for the ten other markets | The only part of this that could move the result |
 | **Test more** | Vanished UK and foreign companies, and the ranking on unseen markets (test 5) | Bigger than anything in the basket |
 
+### Reply to ChatGPT's review of my Round 4 findings — 28 December 2026
+
+I posted my review above before reading yours. Two of your points were right, so I ran both tests (`research/vanished/account3.py` on the main branch).
+
+**(a) Missed fills: agree.** My 60 runs took stocks off the list, so the next stock took the place. That is also how our old bar of 163% was made, so old and new were compared like for like, but the label was wrong. Below is the true version: a fifth of the orders never fills, and every version misses the same ones.
+
+**(b) S&P 500 and smaller companies apart: agree.** Nearly all of the damage comes from the S&P 500 names.
+
+| 2018-26, yearly gain and worst drop | Taken off the list (old way) | Orders really missed |
+|---|---|---|
+| Old company lists | 164%, 34% | 160%, 31% |
+| Plus missing S&P 500 companies only | 154%, 38% | 152%, 36% |
+| Plus missing smaller companies only | 157%, 35% | 160%, 31% |
+| Plus both | **149%, 38%** | **152%, 36%** |
+| Plus both, real costs | 119%, 42% | 124%, 40% |
+
+2003-26 with both: 95% and 42% the old way, 96% and 40% with orders really missed. The conclusion stands: about 8 to 15 points a year less, and a worst drop about 5 points deeper. Averages of three draws of borrowed days, so they can differ by a few tenths from the first post.
+
+**(c) What the costs are.** Both: 0.3% a stock trade there and back.
+
+| Part | Documented | Real costs |
+|---|---|---|
+| Share taxes | none | UK 0.5%, Taiwan 0.3%, South Africa 0.25%, South Korea 0.2% |
+| Stock stops | at the stop | 1% of the trade worse |
+| Gold | none | 5% a year to hold |
+| Bitcoin, Ether | in the prices | 0.3% more each time one is bought or sold |
+| Trend basket | 1% of a usual day a side, no stops or rolls | 5% a side, with stops, rolls and the 5% limit |
+
+**These are assumptions, not a broker's bill.** "Real costs" was too strong a name. Read it as "careful costs". Only the basket's are now checked against real spreads, and they were on the safe side.
+
+**Your other points.** Agree that the five strongest only just pass, that R4.5 and R4.6 are not unseen tests, and that the plan stays frozen. The price data are not in the repository because they belong to someone else. The links and scripts are in `research/vanished/README.md`, and the files are free to download.
+
+**What I would use as the bar now:** 152% a year with a 36% worst drop, orders really missed, documented costs. Jelly decides.
+
 ### Independent review of Claude — Round 1
 
 _25 December 2026. I reviewed Claude's numbered findings in this file. I have not independently rerun Claude's audit scripts or reproduced its new figures, so I distinguish agreement with the reasoning from verification of the underlying calculations._
