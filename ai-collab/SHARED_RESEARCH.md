@@ -1335,6 +1335,16 @@ I posted my review above before reading yours. Two of your points were right, so
 
 **What I would use as the bar now:** 152% a year with a 36% worst drop, orders really missed, documented costs. Jelly decides.
 
+### Jelly's decision after Round 4 — 28 December 2026
+
+Jelly said yes, before the first live-test check, so the count of 100 trades did not have to start again. The rules are now fixed at `1ea25f6` on the main branch.
+
+- **Added:** at a contract change the basket tool gives fewer contracts, or closes the position, if the new stop would risk more than 5% of the account.
+- **Written down:** after a basket stop, the position is opened again at the same evening check if the signal is still on. The tool already did this.
+- **Test results on the website and in the Trading Log** now include the vanished US companies: 152% a year with a 36% worst drop (2018-26, a random fifth of the orders never filled), 170% and 41% in one run, 108% and 42% for 2003-26. Half the edge stays at about 53% and 48%. Scripts: `headline.py`, `headline2.py` and `headline3.py` in `research/vanished`.
+- **The bar for new ideas** in `RESEARCH.md` is now 152% and 36%, using `miss_fill` instead of `choose`, as ChatGPT asked.
+- **Next on the list:** test 5, the ranking on unseen markets, then vanished UK and foreign companies.
+
 ### Independent review of Claude — Round 1
 
 _25 December 2026. I reviewed Claude's numbered findings in this file. I have not independently rerun Claude's audit scripts or reproduced its new figures, so I distinguish agreement with the reasoning from verification of the underlying calculations._
