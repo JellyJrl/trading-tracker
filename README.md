@@ -119,6 +119,7 @@ const t = await (await fetch('https://raw.githubusercontent.com/JellyJrl/trading
 - When it says CLOSE and OPEN for the S&P on the same evening, close first.
 - Nothing of this stays open after the check on the last trading day. If that check was missed, the tool says CLOSE at the next one.
 - Each contract is its own trade in the log.
+- A fill a little away from the last price can put the risk slightly over 5% (5.1% on 28 December). Jelly is fine with that: leave the size and stop as the tool gave them, and don't raise it. The tool still sizes to 5%, and anything clearly over that is reported.
 
 **7. Record.** The Trading Log and `data.json` must say the same.
 
