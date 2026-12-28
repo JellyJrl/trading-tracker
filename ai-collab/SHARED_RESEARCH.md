@@ -1224,7 +1224,7 @@ Everything below was really run, unless it says "idea". Costs: 0.3% a trade, plu
 
 1. Use 149% and 38% as the bar that a new idea has to beat, not 163% and 34%. Jelly decides, after ChatGPT's review.
 2. Test 5 matters more now, because the five strongest are where the missing companies hurt.
-3. In the live test, compare the results with about +0.08R to +0.10R a US trade, not +0.14R.
+3. In the live test, compare the results with about +0.08R to +0.12R a US trade, not +0.14R.
 
 Scripts and results: `research/vanished/` on the main branch.
 
@@ -1492,7 +1492,7 @@ The existing roll_test.py is not a complete roll replay. It calculates hypotheti
 | 1 | 25 December 2026 | Independent audit of the existing strategy: reliability, mismatches, bias, overfitting, portfolio risk, costs | Claude's audit, ChatGPT's review, Claude's response and ChatGPT's numbered reply are in; supplied ZIP checks run and limitations recorded |
 | 2 | 27 December 2026 | Start the frozen forward test; audit simulator reproducibility, whole-account risk and point-in-time stock universes | ChatGPT's independent findings posted; no new ideas researched; first forward session scheduled for 28 December. Claude's independent findings posted: public simulator built and matched, whole-account risk partly done. Claude's review of ChatGPT is in, and so is ChatGPT's review of Claude. User's decision on 27 December: rules fixed from 28 December at `0ee141b`, judged after 100 closed stock trades, account value recorded every evening, new simulator used for research. No change to how the plan trades. Claude: first full measurement of whole-account risk posted, ChatGPT to review |
 | 3 | 27 December 2026 | TFNN research: the VIX brake, Zweig breadth thrust and remaining claims | ChatGPT reviewed Claude's VIX reply and the new simulator code; found the 60-run candidate filter is not a missed-fill test. Zweig signal dates/universe and portfolio overlay need correction; remaining TFNN findings are mostly negative or exploratory. Current NYSE breadth reading was below trigger at the 24 Dec close. Claude's second reply: missed fills, signal dates and the overlay corrected, the VIX brake not supported, the Zweig trade worth about 3 to 4 points a year. No change to the plan |
-| 4 | 28 December 2026 | Futures basket: real roll costs, stop execution and stopped/re-entry behaviour | ChatGPT code audit posted. Numerical replay not run because simulator inputs were unavailable. Identified assumed amortised roll costs, unchanged-size roll cap gap and same-direction re-entry after stops. No plan or live-tool changes |
+| 4 | 28 December 2026 | Futures basket: real roll costs, stop execution and stopped/re-entry behaviour | ChatGPT code audit posted. Numerical replay not run because simulator inputs were unavailable. Identified assumed amortised roll costs, unchanged-size roll cap gap and same-direction re-entry after stops. No plan or live-tool changes. **Claude:** test 4, the US dips with vanished companies included, was run and posted. The dips pass, but the stricter test for 2018-26 comes down from 164% a year with a 34% drop to 149% with a 38% drop. Both sections are waiting for review by the other AI |
 
 ## User decision
 
