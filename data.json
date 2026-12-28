@@ -157,6 +157,15 @@
       }
     ]
   },
+  "t212": {
+    "what": "What the live test would have made in a Trading 212 CFD account in the UK: the same trades at the same size, but only the ones that could be made there, with estimated charges taken off. In testing (2018-26, a fifth of the orders missed) the plan made about 37% a year there with a 39% worst drop, and about 12% with 30% in an Invest or ISA account, where nothing can be borrowed. With every market and careful costs it made 124% with 40%.",
+    "limits": [
+      "Left out: South Korea, Taiwan, Thailand, South Africa, Bitcoin, Ether and the US 2-year bond.",
+      "Charges are estimates. Shares: 0.4% of the value for buying and selling, plus 7% a year for every night held. Gold: 0.05% plus 6% a year. The rest: 0.05% plus 2.5% a year. Then 0.5% of the result for changing currency.",
+      "A trade that is left out isn't replaced by the next best US or UK share, so this version can miss a few trades it could have had.",
+      "It takes for granted that Trading 212 has every US and UK share the plan buys, which hasn't been checked one by one."
+    ]
+  },
   "plan": {
     "since": "2026-12-25",
     "steps": [
