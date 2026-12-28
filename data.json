@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25",
+  "updated": "2026-12-28",
   "account": {
     "name": "TradingView Paper Trading (Claude)",
     "currency": "USD",
@@ -14,11 +14,11 @@
     "rules_version": "1ea25f6",
     "review_after": 100,
     "baseline": {
-      "date": null,
-      "time": null,
-      "balance": null,
-      "open_pnl": null,
-      "equity": null,
+      "date": "2026-12-28",
+      "time": "21:11",
+      "balance": 98417.99,
+      "open_pnl": 1167.31,
+      "equity": 99585.3,
       "positions": [
         {
           "symbol": "ZTH2027",
@@ -26,8 +26,8 @@
           "shares": 1,
           "entry": 101.7421875,
           "stop": 102.7890625,
-          "price": null,
-          "open_pnl": null
+          "price": 101.75390625,
+          "open_pnl": -23.44
         },
         {
           "symbol": "MTNH2027",
@@ -35,8 +35,8 @@
           "shares": 4,
           "entry": 107.28125,
           "stop": 110.234375,
-          "price": null,
-          "open_pnl": null
+          "price": 107.28125,
+          "open_pnl": 0
         },
         {
           "symbol": "M6EH2027",
@@ -44,8 +44,8 @@
           "shares": 2,
           "entry": 1.0751,
           "stop": 1.1454,
-          "price": null,
-          "open_pnl": null
+          "price": 1.0702,
+          "open_pnl": 122.5
         },
         {
           "symbol": "MJYH2027",
@@ -53,8 +53,8 @@
           "shares": 5,
           "entry": 0.006217,
           "stop": 0.006441,
-          "price": null,
-          "open_pnl": null
+          "price": 0.006185,
+          "open_pnl": 200
         },
         {
           "symbol": "M6AH2027",
@@ -62,8 +62,8 @@
           "shares": 4,
           "entry": 0.6528,
           "stop": 0.6898,
-          "price": null,
-          "open_pnl": null
+          "price": 0.6504,
+          "open_pnl": 96
         },
         {
           "symbol": "6MH2027",
@@ -71,8 +71,8 @@
           "shares": 1,
           "entry": 0.05008,
           "stop": 0.05465,
-          "price": null,
-          "open_pnl": null
+          "price": 0.05002,
+          "open_pnl": 30
         },
         {
           "symbol": "1OZG2027",
@@ -80,8 +80,8 @@
           "shares": 4,
           "entry": 3661.75,
           "stop": 4426.5,
-          "price": null,
-          "open_pnl": null
+          "price": 3607.75,
+          "open_pnl": 216
         },
         {
           "symbol": "MHGH2027",
@@ -89,8 +89,8 @@
           "shares": 1,
           "entry": 5.542,
           "stop": 6.391,
-          "price": null,
-          "open_pnl": null
+          "price": 5.4815,
+          "open_pnl": 151.25
         },
         {
           "symbol": "MZCH2027",
@@ -98,8 +98,8 @@
           "shares": 10,
           "entry": 447,
           "stop": 509,
-          "price": null,
-          "open_pnl": null
+          "price": 439.5,
+          "open_pnl": 375
         }
       ]
     },
@@ -154,6 +154,17 @@
         "fills": 0,
         "events": null,
         "note": "Before the live test"
+      },
+      {
+        "date": "2026-12-28",
+        "balance": 98417.99,
+        "open_pnl": 1167.31,
+        "equity": 99585.3,
+        "signals": 0,
+        "orders": 3,
+        "fills": 3,
+        "events": null,
+        "note": "First check of the live test. No market sold off enough for stock orders. Three month-end trades opened: S&P 500 short, 10-year and 30-year bonds long. They filled one or two price steps away from the last price: S&P 7,483.75 (last 7,481.75, better), 10-year 105'29 (105'28), 30-year 105'26 (105'24). At those prices the two bond trades together risk $5,094, 5.1% of the account instead of the planned 5.0%."
       }
     ]
   },
@@ -203,13 +214,13 @@
     "why": "One stock dipping alone is usually bad news about that company, and buying it earned roughly nothing. When everything drops together, strong stocks tend to bounce within days, in nearly every country tested. Coins, gold, the basket and the month-end trades make their money at other times and use cash that would otherwise sit idle."
   },
   "market_check": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "rows": [
       [
         "US (S&P 1500)",
-        "17",
+        "39",
         "101",
-        "0.2x",
+        "0.4x",
         "No new orders"
       ],
       [
@@ -221,56 +232,56 @@
       ],
       [
         "South Korea",
-        "12",
-        "16",
-        "0.8x",
+        "13",
+        "15",
+        "0.9x",
         "No new orders"
       ],
       [
         "Taiwan",
-        "9",
-        "35",
-        "0.3x",
-        "No new orders"
-      ],
-      [
-        "Thailand",
-        "3",
-        "5",
+        "22",
+        "34",
         "0.6x",
         "No new orders"
       ],
       [
-        "South Africa",
-        "2",
-        "2",
+        "Thailand",
+        "5",
+        "5",
         "1.0x",
+        "No new orders"
+      ],
+      [
+        "South Africa",
+        "1",
+        "2",
+        "0.5x",
         "No new orders"
       ]
     ],
     "trends": [
       [
         "Bitcoin",
-        "49,421",
+        "48,725",
         "50-day",
-        "57,129",
-        "-13%",
+        "55,548",
+        "-12%",
         "No position"
       ],
       [
         "Ether",
-        "1,573",
+        "1,560",
         "50-day",
-        "1,676",
-        "-6%",
+        "1,636",
+        "-5%",
         "No position"
       ],
       [
         "Gold",
-        "3,636",
+        "3,596",
         "200-day",
         "4,257",
-        "-15%",
+        "-16%",
         "No position"
       ]
     ],
@@ -599,6 +610,64 @@
       "notes": "Corn (micro). Its trend has pointed down since 10 December. Get out after a daily close above 500.",
       "lesson": null,
       "setup": "Trend basket",
+      "ccy": "pts"
+    },
+    {
+      "placed": "2026-12-28",
+      "symbol": "MESH2027",
+      "side": "short",
+      "status": "Filled",
+      "status_date": "2026-12-28",
+      "entry": 7481.75,
+      "stop": 7896.75,
+      "target": null,
+      "shares": 2,
+      "risk": 4150,
+      "fill": 7483.75,
+      "fill_date": "2026-12-28",
+      "exit": null,
+      "pnl": null,
+      "notes": "S&P 500 (micro). It is 2.4 usual days ahead of the 10-year bond this month, so short of it. Look again every evening. Close at the check on Thursday 31 December.",
+      "lesson": null,
+      "setup": "Month end",
+      "ccy": "pts"
+    },
+    {
+      "placed": "2026-12-28",
+      "symbol": "ZNH2027",
+      "status": "Filled",
+      "status_date": "2026-12-28",
+      "entry": 105.875,
+      "stop": 104.578125,
+      "target": null,
+      "shares": 2,
+      "risk": 2594,
+      "fill": 105.90625,
+      "fill_date": "2026-12-28",
+      "exit": null,
+      "pnl": null,
+      "notes": "US 10-year bond, half of the month-end bond trade. Filled one step above the last price. Close at the check on Thursday 31 December.",
+      "lesson": null,
+      "setup": "Month end",
+      "ccy": "pts"
+    },
+    {
+      "placed": "2026-12-28",
+      "symbol": "ZBH2027",
+      "status": "Filled",
+      "status_date": "2026-12-28",
+      "entry": 105.75,
+      "stop": 103.375,
+      "target": null,
+      "shares": 1,
+      "risk": 2375,
+      "fill": 105.8125,
+      "fill_date": "2026-12-28",
+      "exit": null,
+      "pnl": null,
+      "notes": "US 30-year bond, half of the month-end bond trade. Filled two steps above the last price. Close at the check on Thursday 31 December.",
+      "lesson": null,
+      "setup": "Month end",
       "ccy": "pts"
     }
   ],
