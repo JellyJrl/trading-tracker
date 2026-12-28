@@ -80,8 +80,8 @@
   <h2>Live test</h2>
   <div class="panel" id="live"></div>
 
-  <h2>Trading 212 version</h2>
-  <div class="panel scroll" id="t212"></div>
+  <h2>At a real broker</h2>
+  <div class="panel scroll" id="brokers"></div>
 
   <h2>The plan</h2>
   <div class="panel" id="plan"></div>
@@ -121,7 +121,7 @@
   <footer>Paper trading on TradingView. Not financial advice. Data lives in <code>data.json</code>.</footer>
 </main>
 
-<script src="tools/t212.js"></script>
+<script src="tools/brokers.js"></script>
 <script>
 const fmtMoney = (n, sign) => {
   if (n === null || n === undefined) return "-";
@@ -216,15 +216,18 @@ function render(d) {
   </table>`;
   }
 
-  // The same trades on Trading 212 (tools/t212.js)
-  const tv = d.t212, tr = window.t212 ? t212(d) : null, pct = v => ((v - 1) * 100 >= 0 ? "+" : "") + ((v - 1) * 100).toFixed(2) + "%";
-  if (tv) document.getElementById("t212").innerHTML = `<p class="note pad" style="padding-top:14px">${esc(tv.what)}</p>` + (!tr ? `<p class="note pad">It starts with the first evening check of the live test.</p>` : `<table>
-    <tr><th>Closed trades since ${fmtDate(tr.start)}</th><th class="num">Result</th><th class="num">Trades</th></tr>
-    <tr><td class="sym">Paper account</td><td class="num ${tr.paper >= 1 ? "pos" : "neg"}">${pct(tr.paper)}</td><td class="num">${tr.rows.length}</td></tr>
-    <tr><td class="sym">Trading 212 version</td><td class="num ${tr.t212 >= 1 ? "pos" : "neg"}">${pct(tr.t212)}</td><td class="num">${tr.counted}</td></tr>
-  </table><p class="note pad" style="padding-top:10px">Charges so far: ${fmtMoney(tr.charges)}. Left out: ${tr.left} trade${tr.left === 1 ? "" : "s"}. Of the ${tr.open} open now, ${tr.openOk} could be held there.</p>` + (tr.rows.length ? `<table>
-    <tr><th>Closed</th><th>Symbol</th><th>Setup</th><th class="num">Paper P&amp;L</th><th class="num">Charges</th><th class="num">On Trading 212</th></tr>
-    ${[...tr.rows].reverse().slice(0, 30).map(r => `<tr><td>${fmtDate(r.closed)}</td><td class="sym">${esc(r.symbol)}</td><td class="note" style="min-width:0;white-space:nowrap">${esc(r.setup || "-")}</td><td class="num ${r.paper > 0 ? "pos" : r.paper < 0 ? "neg" : ""}">${fmtMoney(r.paper, true)}</td><td class="num">${r.ok ? fmtMoney(r.charges) : "-"}</td><td class="num ${!r.ok ? "" : r.result > 0 ? "pos" : "neg"}">${r.ok ? fmtMoney(r.result, true) : `Not there: ${esc(r.why)}`}</td></tr>`).join("")}
+  // The same trades at two real brokers (tools/brokers.js)
+  const tv = d.brokers, tr = window.brokers ? brokers(d) : null, pct = v => ((v - 1) * 100 >= 0 ? "+" : "") + ((v - 1) * 100).toFixed(2) + "%", sign = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
+  if (tv) document.getElementById("brokers").innerHTML = `<p class="note pad" style="padding-top:14px">${esc(tv.what)}</p><table>
+    <tr><th>In testing, 2018-26</th><th class="num">Gain a year</th><th class="num">Worst drop</th></tr>
+    ${tv.tested.map(r => `<tr><td class="sym">${esc(r[0])}</td><td class="num">${esc(r[1])}</td><td class="num">${esc(r[2])}</td></tr>`).join("")}
+  </table>` + (!tr ? `<p class="note pad" style="padding-top:14px">The live comparison starts with the first evening check of the live test.</p>` : `<table style="margin-top:14px">
+    <tr><th>Live, closed trades since ${fmtDate(tr.start)}</th><th class="num">Result</th><th class="num">Charges</th><th class="num">Trades</th><th class="num">Left out</th><th class="num">Open now, possible there</th></tr>
+    <tr><td class="sym">Paper account</td><td class="num ${sign(tr.paper - 1)}">${pct(tr.paper)}</td><td class="num">-</td><td class="num">${tr.rows.length}</td><td class="num">-</td><td class="num">${tr.open}</td></tr>
+    ${Object.values(tr.at).map(a => `<tr><td class="sym">${esc(a.name)}</td><td class="num ${sign(a.total - 1)}">${pct(a.total)}</td><td class="num">${fmtMoney(a.charges)}</td><td class="num">${a.counted}</td><td class="num">${a.left}</td><td class="num">${a.open}</td></tr>`).join("")}
+  </table>` + (tr.rows.length ? `<table style="margin-top:14px">
+    <tr><th>Closed</th><th>Symbol</th><th>Setup</th><th class="num">Paper P&amp;L</th>${Object.values(tr.at).map(a => `<th class="num">${esc(a.name)}</th>`).join("")}</tr>
+    ${[...tr.rows].reverse().slice(0, 30).map(r => `<tr><td>${fmtDate(r.closed)}</td><td class="sym">${esc(r.symbol)}</td><td class="note" style="min-width:0;white-space:nowrap">${esc(r.setup || "-")}</td><td class="num ${sign(r.paper)}">${fmtMoney(r.paper, true)}</td>${Object.values(r.at).map(a => a.ok ? `<td class="num ${sign(a.result)}">${fmtMoney(a.result, true)}</td>` : `<td class="num">Not there: ${esc(a.why)}</td>`).join("")}</tr>`).join("")}
   </table>` : "")) + `<ul class="plain">${tv.limits.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
 
   // Open trades
