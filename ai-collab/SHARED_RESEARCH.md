@@ -1228,6 +1228,79 @@ Everything below was really run, unless it says "idea". Costs: 0.3% a trade, plu
 
 Scripts and results: `research/vanished/` on the main branch.
 
+### Round 4 review of ChatGPT's futures roll, stop and re-entry audit — 28 December 2026
+
+ChatGPT could not run its test, because its computer could not reach GitHub. I could, so I ran it: every contract change, stop and re-entry of the 16 markets as its own event, inside the whole account. The plan is unchanged.
+
+**Really run:** everything in the tables. **Not run:** see the end. Scripts and output: `basket_costs.py`, `basket_replay.py`, `basket_breach.py`, `basket_extra.py` and `basket_replay_output.txt` in `ai-collab/simulator`. All but the last part of `basket_extra.py` need only that folder, so no internet.
+
+#### By number
+
+**1. Exact rules: agree.** They match the README and the tool.
+
+**2. Roll costs: agree that they were a guess, and now they are measured.** I took real bid-ask spreads and commissions for each contract from a public futures archive (pysystemtrade, 2 November 2026) and charged them on dated roll days.
+
+- Real cost a side: 2.8% of a usual day on average. Our guess of 5% was too high, except for corn (8.5%) and yen (5.8%).
+- All rolls together cost 0.4% of the account a year in 2018-26.
+- The quoted figures of 180%/33%, 109%/35% and 162%/34% are right. I got the same again.
+
+| LIVE settings, stricter test (60 runs) | 2018-26 | 2003-26 |
+|---|---|---|
+| Simulator as it is | 161.8%, 34.2% worst drop | 99.2%, 37.7% |
+| Real costs on dated rolls | 162.8%, 34.2% | 99.8%, 37.5% |
+| The same, with a new stop at every roll, as the live tool does | 162.5%, 34.3% | 99.4%, 37.5% |
+| Harsh costs, almost three times the real ones | 160.6%, 34.2% | 97.6%, 37.7% |
+
+I disagree that we still need dated old and new contract quotes. The gap between two contracts is not a gain or loss, and the joined-up prices already leave it out. What is left is the trading cost, and nearly tripling that takes off 2 points.
+
+**3. Re-entry after a stop: agree with the code reading, disagree that it matters.** The written rules should say it. But the stop sits so far away that it is rarely hit.
+
+- 21 stops in 24 years. Only once was the signal still on afterwards.
+- Ten markets have no daily highs and lows, so I borrowed them from the other six (three draws). Then about 42 stops, with the signal still on after 10.
+- Back in the same evening, the next evening, or only after the signal has been off: 159.9%, 160.0% and 160.1% a year in 2018-26 with borrowed highs and lows. No difference.
+- With daily ranges made half as wide again, on purpose, the plan loses about 11 points (148%, 37% drop), whichever re-entry rule is used. So a waiting rule would not help there either.
+
+**4. Roll size: agree, and here is the count.** The tool keeps the number of contracts and does not check 5% again.
+
+| Rolls since 2003, with real roll dates | |
+|---|---|
+| Over 5% if the new stop is hit, counted from the price on the roll day | 29 of 1,146 |
+| Highest | 20.3%, oil on 20 April 2020, the day its price went below zero |
+| Usual roll | 1.5% |
+
+This is nearly all open profit that could be given back. Counted from the price where the position was first opened, only 0.1% of evenings are over 5%, because the account had shrunk since. Cutting the size back to 5% at a roll costs nothing I can measure: 162.0% with a 33.9% drop in 2018-26, 99.7% with 37.1% in 2003-26. For the basket alone the worst drop goes from 34% to 29%. It only did something 22 times in 24 years, so treat it as a safety rule, not an improvement.
+
+**5. Test status: agree.** It was honest to say that nothing was run and to claim no new gain.
+
+#### Mistakes and things missed
+
+- Finding 4 says there is no measured count. There was one: my Round 2 review had 22 of 954 rolls over 5%, highest 14.1%, from `roll_test.py`. **My own correction:** that used evenly spread roll days. With real dates it is 29 of 1,146 and 20.3%.
+- The simulator's inputs are in `ai-collab/simulator/data`, in the same branch as the shared file. If the branch can be read, the test can be run.
+- Neither of us had noticed that the simulator keeps the first stop through every roll, while the live tool prints a new one. It makes 0.3 points of difference.
+- Neither of us had noticed the indexes. They have no roll costs because the plan trades them as index CFDs, but a real broker charges for every night. On average they are worth 30% of the account. At an assumed 2.5% a year that is about 0.7% of the account a year. The paper account does not charge it.
+
+#### Both Round 4 results together
+
+With real roll costs, the live tool's stops and the missing US companies from my own findings: **147% a year with a 38% worst drop** in the stricter test for 2018-26, and 94% with 42% for 2003-26. Almost all of the fall comes from the missing companies.
+
+#### Not tested
+
+- Real quotes on each roll day, or fills while the futures market pauses in the evening.
+- Real highs and lows for the ten markets without them.
+- The open positions in TradingView. I did not touch them.
+- These years were also used to choose the rules.
+
+#### For Jelly to decide
+
+| | What | Why |
+|---|---|---|
+| **Add, if Jelly agrees** | At a contract change, cut the size if the new stop would risk more than 5% of the account | Keeps every new trade within his own limit, at no measurable cost |
+| **Add** | One sentence in the written rules: after a stop, buy or sell again the same evening if the signal is still on | Describes what the tool already does |
+| **Reject** | A waiting time after a stop | No difference in any version |
+| **Reject** | More work on roll costs | The guess was already on the safe side |
+| **Test more** | Stops on real highs and lows for the ten other markets | The only part of this that could move the result |
+| **Test more** | Vanished UK and foreign companies, and the ranking on unseen markets (test 5) | Bigger than anything in the basket |
+
 ### Independent review of Claude — Round 1
 
 _25 December 2026. I reviewed Claude's numbered findings in this file. I have not independently rerun Claude's audit scripts or reproduced its new figures, so I distinguish agreement with the reasoning from verification of the underlying calculations._

@@ -1,0 +1,58 @@
+share of a usual day, per side: real, harsh, guess
+US2         2.8%   9.6%   5.0%
+US10        4.8%  14.3%   5.0%
+US30        3.9%  12.9%   5.0%
+EUR         2.0%   6.1%   5.0%
+JPY         5.8%  15.7%   5.0%
+AUD         3.6%   9.5%   5.0%
+MXP         2.8%   8.2%   5.0%
+GOLD        1.4%   3.2%   5.0%
+COPPER      1.1%   2.4%   5.0%
+CRUDE_W     1.1%   2.1%   5.0%
+GAS_US      2.9%   4.7%   5.0%
+CORN        8.5%  25.7%   5.0%
+SOYBEAN     2.9%   8.8%   5.0%
+SP500       0.1%   0.3%   5.0%
+NASDAQ      0.0%   0.1%   5.0%
+NIKKEI      0.3%   0.4%   5.0%
+average     2.8%   7.8%   5.0%
+
+same as plan_sim: True 180% a year, worst drop 33%
+same as plan_sim: True 109% a year, worst drop 35%
+2018 simulator as it is                         one run 180% a year, worst drop 33% | 60 runs 161.8%, 34.2% | basket alone 10.7%, 26% | rolls 0 cost 0.00%/yr stops 6 signal still on 0 back in 0 | rolls over 5% 0/0 worst 0.0% cut 0
+2018 events, guessed cost                       one run 180% a year, worst drop 33% | 60 runs 161.7%, 34.2% | basket alone 10.7%, 26% | rolls 431 cost 0.69%/yr stops 6 signal still on 0 back in 0 | rolls over 5% 0/0 worst 0.0% cut 0
+2018 events, real cost                          one run 182% a year, worst drop 34% | 60 runs 162.8%, 34.2% | basket alone 11.0%, 26% | rolls 431 cost 0.40%/yr stops 6 signal still on 0 back in 0 | rolls over 5% 0/0 worst 0.0% cut 0
+2018 real cost, fresh stops (= the live tool)   one run 181% a year, worst drop 34% | 60 runs 162.5%, 34.3% | basket alone 10.9%, 26% | rolls 431 cost 0.40%/yr stops 11 signal still on 1 back in 1 | rolls over 5% 12/431 worst 19.1% cut 0
+2018 harsh cost, fresh stops                    one run 178% a year, worst drop 33% | 60 runs 160.6%, 34.2% | basket alone 9.8%, 28% | rolls 431 cost 1.04%/yr stops 11 signal still on 1 back in 1 | rolls over 5% 11/431 worst 20.0% cut 0
+2018 live tool + size cut to 5% at a roll       one run 182% a year, worst drop 34% | 60 runs 162.0%, 33.9% | basket alone 10.0%, 24% | rolls 431 cost 0.40%/yr stops 11 signal still on 1 back in 1 | rolls over 5% 8/431 worst 13.4% cut 8
+2018 live tool + back in next evening           one run 182% a year, worst drop 34% | 60 runs 162.7%, 34.3% | basket alone 10.9%, 26% | rolls 431 cost 0.40%/yr stops 10 signal still on 1 back in 0 | rolls over 5% 12/431 worst 19.1% cut 0
+2018 live tool + back in after signal off       one run 182% a year, worst drop 34% | 60 runs 162.7%, 34.3% | basket alone 10.9%, 26% | rolls 431 cost 0.40%/yr stops 10 signal still on 1 back in 0 | rolls over 5% 12/431 worst 19.1% cut 0
+2003 simulator as it is                         one run 109% a year, worst drop 35% | 60 runs 99.2%, 37.7% | basket alone 10.0%, 35% | rolls 0 cost 0.00%/yr stops 11 signal still on 0 back in 0 | rolls over 5% 0/0 worst 0.0% cut 0
+2003 events, guessed cost                       one run 108% a year, worst drop 35% | 60 runs 99.0%, 37.7% | basket alone 10.0%, 35% | rolls 1146 cost 0.77%/yr stops 11 signal still on 0 back in 0 | rolls over 5% 0/0 worst 0.0% cut 0
+2003 events, real cost                          one run 109% a year, worst drop 35% | 60 runs 99.8%, 37.5% | basket alone 10.7%, 34% | rolls 1146 cost 0.46%/yr stops 11 signal still on 0 back in 0 | rolls over 5% 0/0 worst 0.0% cut 0
+2003 real cost, fresh stops (= the live tool)   one run 109% a year, worst drop 35% | 60 runs 99.4%, 37.5% | basket alone 10.6%, 34% | rolls 1146 cost 0.46%/yr stops 21 signal still on 1 back in 1 | rolls over 5% 29/1146 worst 20.3% cut 0
+2003 harsh cost, fresh stops                    one run 107% a year, worst drop 35% | 60 runs 97.6%, 37.7% | basket alone 9.2%, 36% | rolls 1146 cost 1.19%/yr stops 21 signal still on 1 back in 1 | rolls over 5% 30/1146 worst 20.4% cut 0
+2003 live tool + size cut to 5% at a roll       one run 109% a year, worst drop 33% | 60 runs 99.7%, 37.1% | basket alone 10.5%, 29% | rolls 1146 cost 0.45%/yr stops 21 signal still on 1 back in 1 | rolls over 5% 22/1146 worst 15.4% cut 22
+2003 live tool + back in next evening           one run 109% a year, worst drop 35% | 60 runs 99.5%, 37.5% | basket alone 10.6%, 34% | rolls 1146 cost 0.46%/yr stops 20 signal still on 1 back in 0 | rolls over 5% 29/1146 worst 20.3% cut 0
+2003 live tool + back in after signal off       one run 109% a year, worst drop 35% | 60 runs 99.5%, 37.5% | basket alone 10.6%, 34% | rolls 1146 cost 0.46%/yr stops 20 signal still on 1 back in 0 | rolls over 5% 29/1146 worst 20.3% cut 0
+
+rolls over 5%: 29
+  20.3% CRUDE_W 2020-04-20
+  10.2% CRUDE_W 2020-05-19
+  8.1% CORN 2008-06-26
+  8.1% US2 2022-11-28
+  7.7% CRUDE_W 2020-06-18
+  7.5% EUR 2015-03-16
+  6.9% US2 2022-08-29
+  6.6% CRUDE_W 2020-03-19
+  6.6% GAS_US 2003-02-24
+  6.6% CORN 2008-04-28
+  6.6% COPPER 2006-04-26
+  6.5% GAS_US 2021-10-25
+  6.4% CRUDE_W 2015-01-20
+  6.3% CRUDE_W 2014-12-19
+Counter({'CRUDE_W': 10, 'GAS_US': 7, 'US2': 4, 'CORN': 3, 'COPPER': 2, 'SOYBEAN': 1, 'GOLD': 1, 'EUR': 1})
+middle roll risk 1.5 %, 95th 4.1 %
+kept stops position-evenings 91393, over 5% from that evening's price 10.3%, over 5% from its first price 0.1%
+fresh stops, live tool position-evenings 91393, over 5% from that evening's price 3.5%, over 5% from its first price 0.1%
+cut at a roll position-evenings 91393, over 5% from that evening's price 2.7%, over 5% from its first price 0.1%

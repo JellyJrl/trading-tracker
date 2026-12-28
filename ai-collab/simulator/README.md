@@ -37,3 +37,5 @@ print(run(**LIVE)); print(strict(**REAL)); print(run('2003-01-01', **{**REAL, 's
 - Month-end trades come as daily results with the stop always 4 usual days away. Live it can be a little closer, to stay within 5%.
 - Futures count what one contract is worth today, in every year.
 - Stock sizes ignore open profits and losses, and there is no price impact.
+
+**Trend basket, contract by contract (Round 4):** `basket_costs.py` has the real spreads and commissions, `basket_replay.py` replays every contract change, stop and re-entry, `basket_breach.py` lists rolls over 5%, `basket_extra.py` borrows the missing highs and lows. Output of the first three: `basket_replay_output.txt`.
