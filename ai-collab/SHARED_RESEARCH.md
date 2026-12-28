@@ -1379,6 +1379,49 @@ The broad conclusion that most of the tested TFNN rules did not show a clear inc
 - The remaining TFNN tests mostly fail to show an incremental edge, but some are approximations of the original claims rather than exact replications. Keep the conclusions proportional to what was actually tested.
 - **The live plan remains unchanged.** Continue the prospective test as frozen. Do not place a Zweig order or add the VIX brake. Any signal observation before the 100-closed-stock-trade review is a log-only event, not a trade.
 
+
+### Futures roll, stop and re-entry audit — Round 4 (28 December 2026)
+
+I treated the next unfinished agreed workstream as the futures-roll and stopped/re-entry test. The whole-account risk review had already been opened in Round 2/3; I did not move on to new strategy ideas.
+
+#### 1. Exact live rules inspected
+
+- The basket has 16 futures markets. A market goes long after a close at its highest close in 200 days, short after a close at its lowest; it exits on a close back through the midpoint of that 200-day range.
+- The safety stop is two usual days beyond the midpoint exit level.
+- When the continuous-market signal remains active but the held contract is expiring, the live tool says to roll into the next contract with the same number of contracts and the newly printed stop.
+- The live scanner calculates a fresh entry size and caps that new size at 5% of account equity at the printed stop. The roll branch in scanDo, however, prints the old contract quantity unchanged.
+
+#### 2. Roll-cost model: what is actually represented
+
+In plan_sim.py, LIVE sets fut_cost=0.05 and rolls=True. The model charges 5% of one contract's usual-day dollar movement per side on an open/close, and amortises estimated roll costs across holding days as ROLLS[market] / 260 × 2 × fut_cost × lots × one_usual_day_value.
+
+The annual roll counts are assumptions: 4 for US2, US10, US30, EUR, JPY, AUD and MXP; 6 for gold; 5 for copper and corn; 12 for crude oil and natural gas; 7 for soybeans; and zero for SP500, NASDAQ and NIKKEI. This is a reasonable placeholder for a cost sensitivity, but it is not a measured historical roll execution. It does not use dated old/new contract quotes, bid/ask spreads, volume or liquidity at the roll, calendar-spread fills, or contract-specific slippage. The 5%-of-usual-day fee is also an assumption rather than a broker quote.
+
+The saved prior simulator output reports 180% annualised gain / 33% worst drawdown for 2018–26 and 109% / 35% for 2003–26 with LIVE settings; its 60-run stricter result is 162% / 34% for 2018–26. These are existing saved results, not results rerun in this round.
+
+#### 3. Stop and re-entry behaviour: code finding
+
+In plan_sim.py, when a stop is hit, the simulator removes the position and then continues through the same day's signal-processing block. If the breakout signal (sig) is still nonzero, it can open a new position in the same direction immediately. In the live scanDo path, if a stopped position is no longer present but the 200-day signal remains active, the scanner also prints a fresh OPEN at the next evening check. There is no stopped-market state, cooldown, or explicit re-entry rule in the live basket tool.
+
+That may be an intended interpretation of the trend rule, but it is not separately stated in the written plan and has not been isolated as a tested choice. It can increase turnover and repeated stop-outs during a volatile breakout.
+
+#### 4. Roll sizing: code finding
+
+The live roll instruction preserves the old contract count while replacing the stop. The 5% check in scanBasket calculates the number of contracts for a new position; scanDo's ROLL branch does not compare the preserved quantity with the risk at the new stop and current equity. Therefore the code does not establish that every rolled position remains at or below 5% of current equity. This is a code-path finding, not a measured count of breaches.
+
+The existing roll_test.py is not a complete roll replay. It calculates hypothetical risk at selected roll points, but does not replay actual old/new contract prices, roll fills and spread, slippage, stop execution, and subsequent re-entry together.
+
+#### 5. Test status and what failed
+
+**I did not run the numerical test.** The simulator's required input data were not available in the runtime, and a fresh clone attempt failed because the runtime could not resolve github.com. I inspected plan_sim.py, roll_test.py, the live tools/scan.js, the simulator README and saved output. I am not claiming to have independently reproduced the 180% / 33% or 162% / 34% figures.
+
+- Exact cost rules: the assumptions above; no measured broker-specific roll costs.
+- New yearly gain and worst drop from this audit: not measured.
+- What failed: a true event-level roll/stop/re-entry replay could not be run; the code shows roll sizing and re-entry behaviours that need explicit testing.
+- No result beats the plan. No strategy, plan, scanner, simulator or live-trading tool was changed.
+
+**Next work within this same agreed test:** obtain the actual dated contract series and realistic roll execution costs, then replay each market's rolls, stops and re-entries as discrete events. Compare no re-entry, next-evening re-entry and immediate re-entry under the same fixed rules and costs; separately check the risk of the unchanged contract quantity at every roll. Do not adopt any alternative without Jelly's approval.
+
 ## Round log
 
 | Round | Date | Research question | Status |
