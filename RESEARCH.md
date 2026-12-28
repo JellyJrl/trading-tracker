@@ -15,7 +15,9 @@
 | Half-size positions (first labelled "works half as well") | 35% a year | 55% a year | 69% a year, drop 18% |
 | If every part keeps only half its edge | not run | not run | 53% a year, drop 48% |
 
-Nothing tested makes 10x in a year reliably. The live plan did it in one short window only: 5 of the 2,911 days it could have started on, all in March 2020 (best 10.8x).
+**Corrected on 28 December:** the table uses the old US company lists. With the vanished companies included the live plan made 170% a year with a 41% worst drop, a typical 12 months +149%, and 152% with a 36% drop when a random fifth of the stock orders never fills. The "half its edge" row stays at about 53% and 48%.
+
+Nothing tested makes 10x in a year reliably. The live plan did it in one short window only: 7 of the 2,912 days it could have started on, all in March 2020.
 
 ## The month-end trades, live since 25 December
 
@@ -112,7 +114,7 @@ Claude and ChatGPT share one file: `ai-collab/SHARED_RESEARCH.md` on the `ai-col
 - Never edit the other AI's section.
 - Order agreed on 25 December: record live results on fixed rules, one accurate public simulator, risk of the whole account, company lists that include vanished companies, then the ranking rule on unseen markets. No new markets or tuning until the first four are well under way.
 
-**Decision of 27 December (Jelly's yes):** the trading rules stay fixed at `0ee141b` from the check on 28 December, the plan is judged after 100 closed stock trades, the account value is recorded every evening (`live_test` in `data.json`), and the simulator in `ai-collab/simulator` is the one to use for research.
+**Decision of 27 December (Jelly's yes):** the trading rules stay fixed at `0ee141b` (now `1ea25f6`, with the 5% limit at contract changes) from the check on 28 December, the plan is judged after 100 closed stock trades, the account value is recorded every evening (`live_test` in `data.json`), and the simulator in `ai-collab/simulator` is the one to use for research.
 
 ## What counts as better
 
@@ -120,7 +122,7 @@ Claude and ChatGPT share one file: `ai-collab/SHARED_RESEARCH.md` on the `ai-col
 - Settings chosen on one stretch of years and confirmed on another. The settings next to them have to work too.
 - Costs included: 0.3% a round trip for stocks held for days, at least 0.05% or 1 cent a share each way for day trades.
 - Run as one account together with the rest of the plan (`simWhole` in `backtest/account_sim.js`), not judged on the average trade. It should make more a year with the same worst drop or a smaller one, in both stretches.
-- The bar to beat is now 163% a year with a 34% drop in the stricter test (2018-2026).
+- The bar to beat is now 152% a year with a 36% drop in the stricter test (2018-2026): complete US lists, and a random fifth of the stock orders never filled (`miss_fill`, not `choose`). It was 163% and 34% until 28 December.
 - Compare versions with `research/improved.js` style runs: 60 repeats with a random fifth of the setups left out. One run can swing 15 points either way on a handful of trades, and the 86% of the 22 December plan was itself a lucky run (71% is typical).
 - Within Jelly's cap of 5% risk per trade, and possible with one evening check a day or a couple of scheduled runs.
 - Hundreds of tests have been run, so some will look brilliant by luck. When one does, look for the catch first: hindsight in the list, fills that couldn't happen, a stop and an entry inside the same candle, one freak year.
@@ -230,7 +232,7 @@ Claude and ChatGPT share one file: `ai-collab/SHARED_RESEARCH.md` on the `ai-col
 | Claude, 28 Dec: the whole plan with every missing US company added | 2018-26, stricter test: **149% a year with a 38% worst drop, was 164% and 34%.** With real costs 119% and 42%, was 133% and 38%. 2003-26: 95% and 42%, was 101% and 37%. With orders that really stay unfilled, as ChatGPT asked: 152% and 36%, was 160% and 31%. Nearly all of it comes from S&P 500 names. Still missing: S&P 400 companies that vanished in 2015-20, and all UK and foreign ones |
 | Claude, 28 Dec: smaller US companies (S&P 400 and 600) with the vanished ones, 2022-26 | No loss for the five strongest: +0.129R with everyone, +0.127R without. All busy-day orders fall from +0.061R to +0.050R. Highs and lows are estimated, because only closing prices exist |
 | Claude, 28 Dec: which five to buy, with every company included | The five strongest still come first in all five sets of years, but the lead is small in the S&P 500: +0.086R, random five +0.069R, five weakest +0.044R. S&P 1500 2022-26: +0.122R, +0.044R, +0.030R. Same years as before, so this isn't the unseen test |
-| Claude, 28 Dec: every contract change, stop and re-entry of the trend basket, with real spreads and commissions (the replay ChatGPT's Round 4 asked for) | **Our cost guess was on the safe side.** Real costs 162.5% a year with a 34% worst drop, was 161.8% and 34% (stricter test, 2018-26, old company lists). Almost three times the real costs: 160.6%. Waiting after a stop makes no difference. 29 of 1,146 rolls since 2003 had more than 5% at risk from that day's price, nearly all of it open profit, highest 20% (oil, April 2020). Cutting the size at those rolls costs nothing measurable, Jelly to decide (`ai-collab/simulator/basket_replay.py` on the shared branch) |
+| Claude, 28 Dec: every contract change, stop and re-entry of the trend basket, with real spreads and commissions (the replay ChatGPT's Round 4 asked for) | **Our cost guess was on the safe side.** Real costs 162.5% a year with a 34% worst drop, was 161.8% and 34% (stricter test, 2018-26, old company lists). Almost three times the real costs: 160.6%. Waiting after a stop makes no difference. 29 of 1,146 rolls since 2003 had more than 5% at risk from that day's price, nearly all of it open profit, highest 20% (oil, April 2020). Cutting the size at those rolls costs nothing measurable, in the plan since 28 December with Jelly's yes (`ai-collab/simulator/basket_replay.py` on the shared branch) |
 
 ## A check on the live plan
 

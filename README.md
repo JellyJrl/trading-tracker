@@ -44,7 +44,7 @@ Month end (judged on the price at the evening check):
 14. In the same days trade the S&P 500 future against its lead. Add up this month's daily moves of the S&P 500 and of the 10-year bond, each divided by its own usual daily move. S&P ahead by 1 or more: be short of it. Behind by 1 or more: hold it. In between: nothing. Look again every evening, it can change.
 15. One usual day's move is worth 1.25% of the account in each of the two trades, with stops up to four usual days away, so never more than 5% at risk in either. A contract that hits its stop is done until next month. These positions don't count towards the 8 stock places either.
 
-**The live test (Jelly's yes, 27 December 2026):** the trading rules are fixed as of commit `RULESHASH`, and the count starts with the check on Monday 28 December 2026. (First fixed at `0ee141b`. Jelly added the 5% limit at contract changes on 28 December, before the first check, so nothing had to start again.)
+**The live test (Jelly's yes, 27 December 2026):** the trading rules are fixed as of commit `1ea25f6`, and the count starts with the check on Monday 28 December 2026. (First fixed at `0ee141b`. Jelly added the 5% limit at contract changes on 28 December, before the first check, so nothing had to start again.)
 
 - Judge the plan after 100 closed stock trades, which will probably take over a year. 30 is too few: luck alone could hide whether the edge is real. Anything that looks broken is fixed or reported straight away.
 - One closed stock trade is one stock position that was opened and fully closed, however many part fills it took. An order that never filled doesn't count. Buying the same stock again later is a new trade. Only sell-off dip trades placed from 28 December on count towards the 100.

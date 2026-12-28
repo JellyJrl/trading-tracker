@@ -11,7 +11,7 @@
   "goal": "Five parts: buying sharp dips in strong stocks in six countries after broad sell-offs, holding Bitcoin and Ether while they rise, holding gold while it rises, a basket of 16 trends in futures, and two trades over the last five trading days of every month. Jelly's goal: $1,000,000 as fast as possible.",
   "live_test": {
     "start": "2026-12-28",
-    "rules_version": "0ee141b",
+    "rules_version": "1ea25f6",
     "review_after": 100,
     "baseline": {
       "date": null,
@@ -612,237 +612,237 @@
         "month": "Jan 2027",
         "target_profit": 20977,
         "target_balance": 119395,
-        "tested": 106977
+        "tested": 106192
       },
       {
         "month": "Feb 2027",
         "target_profit": 25448,
         "target_balance": 144842,
-        "tested": 116279
+        "tested": 114580
       },
       {
         "month": "Mar 2027",
         "target_profit": 30872,
         "target_balance": 175714,
-        "tested": 126391
+        "tested": 123630
       },
       {
         "month": "Apr 2027",
         "target_profit": 37451,
         "target_balance": 213165,
-        "tested": 137382
+        "tested": 133395
       },
       {
         "month": "May 2027",
         "target_profit": 45434,
         "target_balance": 258599,
-        "tested": 149329
+        "tested": 143932
       },
       {
         "month": "Jun 2027",
         "target_profit": 55117,
         "target_balance": 313716,
-        "tested": 162315
+        "tested": 155301
       },
       {
         "month": "Jul 2027",
         "target_profit": 66865,
         "target_balance": 380582,
-        "tested": 176430
+        "tested": 167568
       },
       {
         "month": "Aug 2027",
         "target_profit": 81117,
         "target_balance": 461698,
-        "tested": 191773
+        "tested": 180804
       },
       {
         "month": "Sep 2027",
         "target_profit": 98406,
         "target_balance": 560104,
-        "tested": 208450
+        "tested": 195085
       },
       {
         "month": "Oct 2027",
         "target_profit": 119380,
         "target_balance": 679484,
-        "tested": 226577
+        "tested": 210494
       },
       {
         "month": "Nov 2027",
         "target_profit": 144824,
         "target_balance": 824308,
-        "tested": 246280
+        "tested": 227121
       },
       {
         "month": "Dec 2027",
         "target_profit": 175692,
         "target_balance": 1000000,
-        "tested": 267697
+        "tested": 245061
       }
     ],
-    "note": "Jelly's goal needs about 21.3% a month. In testing (2018-2026) this plan reached $1M within 12 months on only 5 of 2,911 possible start days, all in March 2020. A typical 12 months made 2.7x. The tested pace below is that typical year, so treat it as a guide, not a promise."
+    "note": "Jelly's goal needs about 21.3% a month. In testing (2018-2026) this plan got from $98K to $1M within 12 months on only 4 of 2,912 possible start days, all in March 2020. A typical 12 months made 2.5x. The tested pace below is that typical year, so treat it as a guide, not a promise."
   },
   "fair_test": {
-    "date": "2026-12-25",
-    "intro": "Stock dips tested on every company in the index at the start of each period, so nobody could pick winners with hindsight. 5% risk per order, max 8 at once, 0.3% costs on every trade. The table shows the US and UK dips on their own.",
+    "date": "2026-12-28",
+    "intro": "Stock dips tested on every company in the index at the start of each period, so nobody could pick winners with hindsight. 5% risk per order, max 8 at once, 0.3% costs on every trade. The table shows the US and UK dips on their own. Since 28 December the US tests also include the companies that have since been bought out, dropped or gone bust.",
     "periods": [
       [
         "2003-2008",
         "S&P 500 as of Jan 2003",
-        "+27%",
-        "-17%",
-        "78%",
-        "50"
+        "+21%",
+        "-27%",
+        "75%",
+        "61"
       ],
       [
         "2009-2014",
         "S&P 500 as of Jan 2009",
-        "+33%",
-        "-38%",
-        "77%",
-        "51"
+        "+36%",
+        "-34%",
+        "78%",
+        "58"
       ],
       [
         "2015-2020",
         "S&P 900 and FTSE 350 as of Jan 2015",
-        "+28%",
-        "-35%",
-        "80%",
+        "+17%",
+        "-42%",
+        "77%",
         "55"
       ],
       [
         "2021-2026",
         "S&P 1500 and FTSE 350 as of Jan 2021",
-        "+51%",
-        "-17%",
+        "+48%",
+        "-21%",
         "79%",
         "62"
       ]
     ],
-    "years_title": "The whole plan as one account, year by year (the four new countries join in 2013, coins in 2018)",
+    "years_title": "The whole plan as one account, year by year (the four new countries join in 2013, coins in 2018), with the vanished US companies included",
     "years": [
       [
         2003,
-        140
+        133
       ],
       [
         2004,
-        27
+        18
       ],
       [
         2005,
-        41
+        17
       ],
       [
         2006,
-        102
+        62
       ],
       [
         2007,
-        117
+        99
       ],
       [
         2008,
-        34
+        50
       ],
       [
         2009,
-        119
-      ],
-      [
-        2010,
-        81
-      ],
-      [
-        2011,
-        28
-      ],
-      [
-        2012,
-        70
-      ],
-      [
-        2013,
-        114
-      ],
-      [
-        2014,
-        84
-      ],
-      [
-        2015,
-        35
-      ],
-      [
-        2016,
-        120
-      ],
-      [
-        2017,
-        70
-      ],
-      [
-        2018,
-        85
-      ],
-      [
-        2019,
-        203
-      ],
-      [
-        2020,
-        519
-      ],
-      [
-        2021,
-        156
-      ],
-      [
-        2022,
-        84
-      ],
-      [
-        2023,
         116
       ],
       [
+        2010,
+        89
+      ],
+      [
+        2011,
+        47
+      ],
+      [
+        2012,
+        99
+      ],
+      [
+        2013,
+        133
+      ],
+      [
+        2014,
+        101
+      ],
+      [
+        2015,
+        72
+      ],
+      [
+        2016,
+        111
+      ],
+      [
+        2017,
+        71
+      ],
+      [
+        2018,
+        49
+      ],
+      [
+        2019,
+        163
+      ],
+      [
+        2020,
+        535
+      ],
+      [
+        2021,
+        159
+      ],
+      [
+        2022,
+        64
+      ],
+      [
+        2023,
+        135
+      ],
+      [
         2024,
-        221
+        198
       ],
       [
         2025,
-        167
+        175
       ],
       [
         2026,
-        309
+        273
       ]
     ],
     "facts": [
       [
         "Whole plan, 2018-2026",
-        "+183% a year with a worst drop of 33% (October 2018, recovered by May 2019). Typical 12 months +172%, best tenth +479% or more, worst tenth +64% or less, worst +31%. No 12-month stretch lost money, 74% doubled it, 17% made 5x. 10x happened on 5 of 2,911 possible start days, all in March 2020."
+        "+170% a year with a worst drop of 41% (October 2018, recovered by May 2019). Typical 12 months +149%, best tenth +507% or more, worst tenth +59% or less, worst +7%. No 12-month stretch lost money, 69% doubled it, 18% made 5x. 10x happened on 7 of 2,912 possible start days, all in March 2020. With the old US lists: +183% and 33%."
       ],
       [
         "Whole plan, all 24 years",
-        "+110% a year with a worst drop of 34% and no losing year (the weakest made +27%). Typical 12 months +98%."
+        "+108% a year with a worst drop of 42% and no losing year, but the weakest only broke even in some runs. Typical 12 months +95%. With the old US lists: +110% and 34%."
       ],
       [
         "Earlier versions",
-        "24 December version, without the month-end trades: +140% a year with a worst drop of 38% in 2018-2026, +81% over all 24 years. 22 December version, also without the four new countries and the basket: +86% with 42%, and +53%."
+        "All on the old US lists. 24 December version, without the month-end trades: +140% a year with a worst drop of 38% in 2018-2026, +81% over all 24 years. 22 December version, also without the four new countries and the basket: +86% with 42%, and +53%."
       ],
       [
         "Stricter test, 2018-2026",
-        "Every version run 60 times with a random fifth of the stock trades missed. This plan: 163% a year with a 34% worst drop. 24 December version: 124% with 42%. 22 December version: 71% with 50%. If every part of this plan keeps only half its edge live: about 53% a year with a 48% worst drop. At half-size positions: 69% with 18%."
+        "Run 60 times with a random fifth of the stock orders never filled: 152% a year with a 36% worst drop. With the old US lists: 160% with 31%. If every part keeps only half its edge live: about 53% a year with a 48% worst drop."
       ],
       [
         "Month-end trades",
-        "In the plan since 25 December. Alone they made 17% a year since 2003 with an 18% worst drop and no losing year, and won 63% of about 26 trades a year. They lift the whole plan by about 40 points a year, because they earn at other times than the rest. They do about as well on funds instead of futures, and at evening prices. The bond half has been weak since 2021, so most of the recent gain comes from the S&P half."
+        "In the plan since 25 December. Alone they made 17% a year since 2003 with an 18% worst drop and no losing year, and won 63% of about 26 trades a year. They lift the whole plan by about 38 points a year, because they earn at other times than the rest. They do about as well on funds instead of futures, and at evening prices. The bond half has been weak since 2021, so most of the recent gain comes from the S&P half."
       ],
       [
         "Months, 2018-2026",
-        "78% made money. Typical month +9.9%, best +40%, worst -29%."
+        "75% made money. Typical month +8.9%, best +39%, worst -38%."
       ],
       [
         "How often it trades",
@@ -854,11 +854,11 @@
       ],
       [
         "Trend basket",
-        "Alone only +12% a year with a 25% worst drop in 2018-26, but it earns at different times from the rest and lifts the whole plan by about 16 points a year. Weak since April 2024: +12% in all."
+        "Alone only +12% a year with a 25% worst drop in 2018-26, but it earns at different times from the rest and lifts the whole plan by about 29 points a year. Weak since April 2024: +12% in all."
       ],
       [
         "US and UK stock trades in numbers, 2003-2026",
-        "79% of 1,290 trades won. Average win +0.34R, average loss -0.67R, so +0.12R a trade after costs (1R is the amount risked). It has to win about 2 in 3 to break even. Held about a week. Longest losing run 4. Worst single trade -9.9% of the account, when a stock gapped past its stop."
+        "77% of about 1,190 trades won. Average win +0.34R, average loss -0.69R, so +0.11R a trade after costs (1R is the amount risked). It has to win about 2 in 3 to break even. Held about a week. Longest losing run 7. Worst single trade -10.3% of the account, when a stock gapped past its stop."
       ],
       [
         "Coin and gold trades in numbers",
@@ -866,11 +866,11 @@
       ],
       [
         "Each part alone, 2018-2026",
-        "US and UK dips +42% a year, coins +24%, month-end trades +18%, basket +12%, gold +11%. They make money at different times, so together they do better than any one of them."
+        "US and UK dips +32% a year, coins +24%, month-end trades +18%, basket +12%, gold +11%. They make money at different times, so together they do better than any one of them."
       ],
       [
         "Other stress tests, 2018-2026, stricter test",
-        "+147% a year if a trade in the four new countries costs 1% instead of 0.3%, +144% with double costs on every stock, about +125% when 40% of evenings are missed."
+        "+139% a year if a trade in the four new countries costs 1% instead of 0.3%, +136% with double costs on every stock, about +115% when 40% of evenings are missed."
       ],
       [
         "India",
@@ -922,7 +922,7 @@
       ]
     ],
     "limits": [
-      "TradingView has price history for only about half (2003) to 72% (2021) of the companies on the lists. The missing ones are mostly companies since taken over, merged or renamed, plus some that went bust.",
+      "The US lists now include nearly all the companies that have since vanished, but not the mid-size ones from 2015-20. The UK and the four other countries still miss theirs, so the real figures may be a bit lower again. For some vanished companies the daily highs and lows are estimated.",
       "Stock trades are counted when they close, so the account will swing more than this along the way.",
       "The coins only have nine years of tests, including the 2020-21 boom, and 2026 was an unusually strong year for chip stocks. Neither is likely to repeat on schedule.",
       "Gold was picked from 14 markets after seeing the results. Splitting the same money over the four that looked best in 2003-14 gave a similar result in 2018-26, so the idea holds, but gold's own numbers may flatter it.",
@@ -985,7 +985,7 @@
     },
     {
       "step": "11. Trend basket",
-      "rule": "16 markets: S&P 500, Nasdaq, Nikkei, US 2, 10 and 30-year bonds, euro, yen, Australian dollar, Mexican peso, gold, copper, oil, natural gas, corn and soybeans. Buy one after its highest daily close in 200 days, sell it short after its lowest, get out after a close back past the middle of that range. The scan tool gives the contract, the number and a stop a little beyond the exit level. Never more than 5% of the account at risk on one market: the tool cuts the size if it would be. Never change a size once it is open. Move contracts that are about to expire into the next month.",
+      "rule": "16 markets: S&P 500, Nasdaq, Nikkei, US 2, 10 and 30-year bonds, euro, yen, Australian dollar, Mexican peso, gold, copper, oil, natural gas, corn and soybeans. Buy one after its highest daily close in 200 days, sell it short after its lowest, get out after a close back past the middle of that range. The scan tool gives the contract, the number and a stop a little beyond the exit level. Never more than 5% of the account at risk on one market: the tool cuts the size if it would be. Never change a size once it is open. Move contracts that are about to expire into the next month with the same number, or fewer if the new stop would put more than 5% at risk. After a stop, go back in at the same evening check if the signal is still on.",
       "why": "Only +12% a year alone, but at other times than the rest. It lifted the plan by about 16 points a year with a smaller worst drop. Each position usually risks 1% to 3% of the account, never over 5%"
     },
     {
@@ -1368,26 +1368,26 @@
       "Cautious pace",
       "Profit that year"
     ],
-    "note": "First pace: +172% every year, a typical 12 months in 2018-2026. Cautious pace: +53%, roughly what is left if every part keeps only half its edge live, with a worst drop of about 48%. The cautious one is the safer guide. Above about $1M the orders get too big for the smaller stocks, so the first pace stops there. Real years will jump around, and these are estimates, not promises.",
+    "note": "First pace: +149% every year, a typical 12 months in 2018-2026. Cautious pace: +53%, roughly what is left if every part keeps only half its edge live, with a worst drop of about 48%. The cautious one is the safer guide. Above about $1M the orders get too big for the smaller stocks, so the first pace stops there. Real years will jump around, and these are estimates, not promises.",
     "rows": [
       [
         "2027",
-        267697,
-        169279,
+        245061,
+        146643,
         150580,
         52162
       ],
       [
         "2028",
-        728136,
-        460439,
+        610201,
+        365140,
         230387,
         79807
       ],
       [
         "2029",
-        1980529,
-        1252393,
+        1519401,
+        909200,
         352492,
         122105
       ],
