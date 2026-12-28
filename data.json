@@ -164,7 +164,7 @@
         "orders": 3,
         "fills": 3,
         "events": null,
-        "note": "First check of the live test. No market sold off enough for stock orders. Three month-end trades opened: S&P 500 short, 10-year and 30-year bonds long. They filled one or two price steps away from the last price: S&P 7,483.75 (last 7,481.75, better), 10-year 105'29 (105'28), 30-year 105'26 (105'24). At those prices the two bond trades together risk $5,094, 5.1% of the account instead of the planned 5.0%."
+        "note": "First check of the live test. No market sold off enough for stock orders. Three month-end trades opened: S&P 500 short, 10-year and 30-year bonds long. They filled a little away from the last price: S&P 7,483.75 (last 7,481.75, better), 10-year 105'29 (105'28), 30-year 105'26 (105'24). At those prices the two bond trades together risk $5,094, 5.1% of the account instead of the planned 5.0%."
       }
     ]
   },
@@ -646,7 +646,7 @@
       "fill_date": "2026-12-28",
       "exit": null,
       "pnl": null,
-      "notes": "US 10-year bond, half of the month-end bond trade. Filled one step above the last price. Close at the check on Thursday 31 December.",
+      "notes": "US 10-year bond, half of the month-end bond trade. Filled two steps above the last price. Close at the check on Thursday 31 December.",
       "lesson": null,
       "setup": "Month end",
       "ccy": "pts"
