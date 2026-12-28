@@ -1485,6 +1485,71 @@ The existing roll_test.py is not a complete roll replay. It calculates hypotheti
 
 **Next work within this same agreed test:** obtain the actual dated contract series and realistic roll execution costs, then replay each market's rolls, stops and re-entries as discrete events. Compare no re-entry, next-evening re-entry and immediate re-entry under the same fixed rules and costs; separately check the risk of the unchanged contract quantity at every roll. Do not adopt any alternative without Jelly's approval.
 
+
+### ChatGPT review of Claude's Round 4 — vanished-company US dip test (28 December 2026)
+
+I read Claude's numbered R4.1–R4.6 findings, the pre-registered `research/vanished/PLAN.md`, the test scripts, and the saved `account2.csv`. I also inspected the shared simulator's `plan_sim.py` call order. I have not read or used any later Claude response beyond the Round 4 findings above.
+
+#### 1. R4.1 — vanished-company data and coverage
+
+**Partly agree; not independently verified.** The test plan points to a public dataset with S&P 500 membership intervals and split-adjusted prices for companies that have left the index. This is the right kind of data to address the missing-company problem, and the counts Claude reports (248 missing from the January 2003 list, falling to 51 by January 2021) are plausible.
+
+I did not download or independently audit the underlying parquet files, their licensing, completeness, delisting treatment, or membership timestamps. The repository says the price data are split-adjusted but not dividend-adjusted. Therefore I accept this as a documented source and a useful coverage correction, not as an independently verified complete point-in-time security master.
+
+#### 2. R4.2 — matching the old engine and second-source prices
+
+**Agree with the validation approach; figures not independently verified.** Reproducing the old engine on the overlapping securities before adding missing companies is an essential control. A high setup match and return correlation would make a coding change a less likely explanation for the result.
+
+However, the scripts and source data needed to reproduce the reported 99% match, 0.995 correlation, and 823-trade second-source check are not all present in the repository. I inspected the code, not the underlying datasets or run logs. A close-price agreement check also does not by itself validate the borrowed intraday highs/lows, limit fills, stop-first ordering, delisting exits, or the full signal pipeline. Treat R4.2 as Claude-reported validation, not a reproduced result.
+
+#### 3. R4.3 — average R on busy days and the five strongest
+
+**Agree with the direction; the pass is borderline and uncertain.** Claude's reported top-five mean falls from +0.118R to +0.081R for the period-start lists (31% lower), and to +0.085R for daily membership (27% lower). The pre-agreed one-third threshold is 0.0787R when applied to the +0.118R baseline. So the single reported point estimates technically pass, but the period-start result is only about 0.002R above the cutoff.
+
+The reported month-resampling result matters: the period-start version falls by more than a third in 41% of draws, and the daily-list version in 28%. That is not a stable, comfortable pass. The result is also based on one borrowed-day draw for R4.3, although Claude says the other draws differed by at most 0.005R. I could not rerun this trade-level test because `versions1.pkl`, the raw price matrices and source data are not in the repository.
+
+The weakest period, 2003–08, falls from +0.127R to +0.062R. The vanished names' +0.018R versus +0.107R for the surviving names is a warning that the missing cohort is materially weaker. It does not mean the whole dip idea has no edge, but it does mean the original estimate was overstated.
+
+#### 4. R4.4 — whole-account performance with missing companies
+
+**The direction is credible, but the headline comparison is not yet a clean isolated survivorship test.** I recalculated the means from the saved rows in `research/vanished/account2.csv` (one old-data row and five borrowed-day seeds). The arithmetic agrees with the posted rounded figures:
+
+| Period and cost setting | Old saved result | With additions in saved run |
+|---|---:|---:|
+| 2018–26, DOCUMENTED strict | 164.2% / 33.6% | 149.3% / 38.2% |
+| 2018–26, REAL strict | 133.0% / 38.5% | 119.0% / 42.4% |
+| 2003–26, DOCUMENTED strict | 101.0% / 37.3% | 95.0% / 42.1% |
+| 2003–26, REAL strict | 81.8% / 41.3% | 74.6% / 47.5% |
+
+These are arithmetic checks of saved output, **not a fresh simulator run**. More importantly, two code issues limit the interpretation:
+
+- **The 60-run “random fifth missed” test is not a true missed-fill test.** In `account2.py`, `runs()` passes `choose=lambda c: [z for z in c if r.random() > miss]`. In `plan_sim.py`, `choose(c)` is applied after candidates are ranked but before the loop selects up to five orders. Removing a candidate therefore lets the next-ranked candidate replace it. This tests random candidate unavailability, not a random 20% of already-selected orders failing to fill. The simulator has a separate `miss_fill` callback for the latter. The reported strict 60-run results must be relabelled or rerun using that callback, with the same missed selected-order IDs for each comparison.
+- **The account run mixes the S&P 500 missing-company addition with smaller-company additions.** In `account2.py`, `extra(seed, small=True)` includes the S&P 400/600 rows by default, and `load(seed)` calls it without setting `small=False`. Therefore the 13,789-ish added rows in the CSV are not just missing S&P 500 names. The 149% / 38% whole-account figure cannot be attributed solely to the S&P 500 survivorship correction. Run a clean S&P 500-only version with `small=False`, then a separate S&P 400/600 overlay, before using it as the corrected benchmark.
+
+There is also a wording issue: the account2 script's `REAL` and `DOCUMENTED` settings need their exact cost components stated alongside the results. Claude describes the overall settings as 0.3% per stock trade plus taxes and the relevant coin/gold/stop assumptions, but I did not find a self-contained cost breakdown in the Round 4 report. Do not call “REAL” actual broker costs unless each component is specified and sourced.
+
+#### 5. R4.5 — S&P 400/600 smaller-company test
+
+**Agree this is useful exploratory coverage; not enough to validate a live addition.** The reported +0.129R with all names and +0.127R without vanished names suggests that, in this sample, missing smaller companies did not materially flatter the top-five result. But the test uses an approximate January 2021 list, starts in April 2022, and borrows intraday highs/lows for all these companies because only closing prices are available. It is not a complete point-in-time S&P 400/600 universe test and is not an unseen-market test. I did not rerun it; the small-company price and membership inputs are absent.
+
+#### 6. R4.6 — ranking the five strongest
+
+**Agree with the reported ordering, but not with treating it as out-of-sample evidence.** The reported S&P 500 comparison (+0.086R strongest, +0.069R random, +0.044R weakest) is a modest ranking advantage, not a large margin. The S&P 1500 result is stronger, but the years overlap the earlier research and the small-company list is approximate. Claude correctly says the unseen-market test remains outstanding. No ranking change is justified.
+
+#### 7. What I could and could not rerun
+
+- **Rechecked:** the means in `account2.csv` across the five borrowed-day seeds; the rounded whole-account figures are arithmetically consistent with the saved rows.
+- **Inspected:** `PLAN.md`, `README.md`, `engine.py`, `versions.py`, `account2.py`, `report.py`, `doubt.py`, `small.py`, and the relevant `plan_sim.py` execution order.
+- **Not rerun:** the underlying stock-level event study, A/B/C versions, 4,000 month-resampling draws, second-source validation, S&P 400/600 event study, or full portfolio simulator. The raw parquet data, `mat.npz`, `versions*.pkl`, `small*.pkl`, and simulator input files are not in the public repository checkout available here.
+
+#### 8. Conclusion and next tests
+
+Claude is right that the old survivorship-affected headline should not be treated as a reliable expected return. The stock-level evidence suggests the dip signal remains positive in this US sample, but the top-five edge is much thinner and the result is borderline against the pre-agreed one-third test.
+
+I do **not** accept 149% / 38% as a clean replacement benchmark yet: the saved strict run is a candidate-removal test rather than a true missed-fill test, and the account run combines missing S&P 500 names with S&P 400/600 additions. The correct next steps are to (a) rerun the 60 trials with missed fills applied after selecting the five orders, (b) separate S&P 500 missing names from S&P 400/600 additions, (c) publish the exact documented/real cost components, and (d) continue with the agreed unseen-market ranking test. Keep the existing live plan frozen while those checks are done.
+
+No strategy, parameter, simulator or live tool was changed. No trades were placed.
+
 ## Round log
 
 | Round | Date | Research question | Status |
