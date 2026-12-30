@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "account": {
     "name": "TradingView Paper Trading (Claude)",
     "currency": "USD",
@@ -176,6 +176,17 @@
         "fills": 1,
         "events": null,
         "note": "No market sold off enough for stock orders. One new basket trade: natural gas short, filled at 2.791 (last price 2.785, better). Month-end trades stay as they are: the S&P 500 is 2.6 usual days ahead of bonds."
+      },
+      {
+        "date": "2026-12-30",
+        "balance": 98417.99,
+        "open_pnl": 1700.06,
+        "equity": 100118.05,
+        "signals": 0,
+        "orders": 0,
+        "fills": 0,
+        "events": null,
+        "note": "No market sold off enough for stock orders: the US had 97 setups against a normal 101. Basket and month-end trades stay as they are: the S&P 500 is 1.8 usual days ahead of bonds. The month-end trades close at the check on 31 December."
       }
     ]
   },
@@ -225,41 +236,41 @@
     "why": "One stock dipping alone is usually bad news about that company, and buying it earned roughly nothing. When everything drops together, strong stocks tend to bounce within days, in nearly every country tested. Coins, gold, the basket and the month-end trades make their money at other times and use cash that would otherwise sit idle."
   },
   "market_check": {
-    "date": "2026-12-29",
+    "date": "2026-12-30",
     "rows": [
       [
         "US (S&P 1500)",
-        "40",
+        "97",
         "101",
-        "0.4x",
+        "1.0x",
         "No new orders"
       ],
       [
         "UK (FTSE 350)",
-        "1",
+        "8",
         "16",
-        "0.1x",
+        "0.5x",
         "No new orders"
       ],
       [
         "South Korea",
-        "7",
+        "8",
         "15",
         "0.5x",
         "No new orders"
       ],
       [
         "Taiwan",
-        "4",
+        "6",
         "34",
-        "0.1x",
+        "0.2x",
         "No new orders"
       ],
       [
         "Thailand",
-        "1",
+        "0",
         "5",
-        "0.2x",
+        "0.0x",
         "No new orders"
       ],
       [
@@ -273,25 +284,25 @@
     "trends": [
       [
         "Bitcoin",
-        "47,987",
+        "48,323",
         "50-day",
-        "55,033",
-        "-13%",
+        "54,488",
+        "-11%",
         "No position"
       ],
       [
         "Ether",
-        "1,535",
+        "1,558",
         "50-day",
-        "1,625",
-        "-6%",
+        "1,613",
+        "-3%",
         "No position"
       ],
       [
         "Gold",
-        "3,541",
+        "3,521",
         "200-day",
-        "4,250",
+        "4,242",
         "-17%",
         "No position"
       ]
