@@ -1,11 +1,11 @@
 {
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "account": {
     "name": "TradingView Paper Trading (Claude)",
     "currency": "USD",
     "start_date": "2026-11-29",
     "start_balance": 100000,
-    "balance": 98417.99,
+    "balance": 93204.24,
     "risk_per_trade_pct": "5 per stock order (max 8 at once); 2.5 per coin; 5 on gold; usually 1 to 3 per basket market (max 5); up to 5 on each of the two month-end trades"
   },
   "goal": "Five parts: buying sharp dips in strong stocks in six countries after broad sell-offs, holding Bitcoin and Ether while they rise, holding gold while it rises, a basket of 16 trends in futures, and two trades over the last five trading days of every month. Jelly's goal: $1,000,000 as fast as possible.",
@@ -187,6 +187,17 @@
         "fills": 0,
         "events": null,
         "note": "No market sold off enough for stock orders: the US had 97 setups against a normal 101. Basket and month-end trades stay as they are: the S&P 500 is 1.8 usual days ahead of bonds. The month-end trades close at the check on 31 December."
+      },
+      {
+        "date": "2026-12-31",
+        "balance": 93775.49,
+        "open_pnl": 2254.56,
+        "equity": 96030.05,
+        "signals": 0,
+        "orders": 1,
+        "fills": 1,
+        "events": "Stops hit: copper short (-$2,205.00) and 30-year bond (-$2,437.50). Copper short opened again. Month end closed: S&P 500 short (+$1,710.00) and 10-year bond (-$2,281.25)",
+        "note": "No market sold off enough for stock orders: the US had 117 setups against a normal 101, 1.2x. South Korea and Thailand were shut, so their counts are from 30 December. Copper jumped about 10%: its short was stopped out at 6.424, a little past the stop at 6.391, and opened again at 6.0265 because its trend is still down. The month-end trades are finished: together they lost $3,008.75. Bonds fell sharply on the last day. No Zweig signal: the last reading found was 54.0% on 29 December (61.5% needed), and its window ended on 30 December."
       }
     ]
   },
@@ -236,13 +247,13 @@
     "why": "One stock dipping alone is usually bad news about that company, and buying it earned roughly nothing. When everything drops together, strong stocks tend to bounce within days, in nearly every country tested. Coins, gold, the basket and the month-end trades make their money at other times and use cash that would otherwise sit idle."
   },
   "market_check": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "rows": [
       [
         "US (S&P 1500)",
-        "97",
+        "117",
         "101",
-        "1.0x",
+        "1.2x",
         "No new orders"
       ],
       [
@@ -261,8 +272,8 @@
       ],
       [
         "Taiwan",
-        "6",
-        "34",
+        "8",
+        "33",
         "0.2x",
         "No new orders"
       ],
@@ -284,26 +295,26 @@
     "trends": [
       [
         "Bitcoin",
-        "48,323",
+        "49,190",
         "50-day",
-        "54,488",
-        "-11%",
+        "54,013",
+        "-9%",
         "No position"
       ],
       [
         "Ether",
-        "1,558",
+        "1,587",
         "50-day",
-        "1,613",
-        "-3%",
+        "1,604",
+        "-1%",
         "No position"
       ],
       [
         "Gold",
-        "3,521",
+        "3,574",
         "200-day",
-        "4,242",
-        "-17%",
+        "4,235",
+        "-16%",
         "No position"
       ]
     ],
@@ -600,18 +611,18 @@
       "placed": "2026-12-24",
       "symbol": "MHGH2027",
       "side": "short",
-      "status": "Filled",
-      "status_date": "2026-12-24",
+      "status": "Closed - loss",
+      "status_date": "2026-12-31",
       "entry": 5.542,
       "stop": 6.391,
       "target": null,
       "shares": 1,
       "risk": 2123,
       "fill": 5.542,
-      "exit": null,
-      "pnl": null,
-      "notes": "Copper (micro). Its trend has pointed down since 20 November. Get out after a daily close above 6.133.",
-      "lesson": null,
+      "exit": 6.424,
+      "pnl": -2205.0,
+      "notes": "Copper (micro). Its trend has pointed down since 20 November. Get out after a daily close above 6.133. Stopped out on 31 December at 3:12am at 6.424, a little past the stop at 6.391 ($83 worse), when copper jumped about 10% in a day. Opened again the same evening, because its trend was still down.",
+      "lesson": "The stop held the loss close to plan in a very fast move: $2,205 against $2,123 planned",
       "setup": "Trend basket",
       "ccy": "pts"
     },
@@ -638,8 +649,8 @@
       "placed": "2026-12-28",
       "symbol": "MESH2027",
       "side": "short",
-      "status": "Filled",
-      "status_date": "2026-12-28",
+      "status": "Closed - win",
+      "status_date": "2026-12-31",
       "entry": 7481.75,
       "stop": 7896.75,
       "target": null,
@@ -647,18 +658,18 @@
       "risk": 4150,
       "fill": 7483.75,
       "fill_date": "2026-12-28",
-      "exit": null,
-      "pnl": null,
-      "notes": "S&P 500 (micro). It is 2.4 usual days ahead of the 10-year bond this month, so short of it. Look again every evening. Close at the check on Thursday 31 December.",
-      "lesson": null,
+      "exit": 7312.75,
+      "pnl": 1710.0,
+      "notes": "S&P 500 (micro). It is 2.4 usual days ahead of the 10-year bond this month, so short of it. Look again every evening. Close at the check on Thursday 31 December. Closed at the check on 31 December at 7,312.75, as planned.",
+      "lesson": "Being short of the S&P 500 made back over a third of what the two bond trades lost",
       "setup": "Month end",
       "ccy": "pts"
     },
     {
       "placed": "2026-12-28",
       "symbol": "ZNH2027",
-      "status": "Filled",
-      "status_date": "2026-12-28",
+      "status": "Closed - loss",
+      "status_date": "2026-12-31",
       "entry": 105.875,
       "stop": 104.578125,
       "target": null,
@@ -666,18 +677,18 @@
       "risk": 2594,
       "fill": 105.90625,
       "fill_date": "2026-12-28",
-      "exit": null,
-      "pnl": null,
-      "notes": "US 10-year bond, half of the month-end bond trade. Filled two steps above the last price. Close at the check on Thursday 31 December.",
-      "lesson": null,
+      "exit": 104.765625,
+      "pnl": -2281.25,
+      "notes": "US 10-year bond, half of the month-end bond trade. Filled two steps above the last price. Close at the check on Thursday 31 December. Closed at the check on 31 December at 104'24'5, as planned.",
+      "lesson": "Bonds fell sharply on the last day of the month. Close to its stop at 104'18'5, which wasn't hit",
       "setup": "Month end",
       "ccy": "pts"
     },
     {
       "placed": "2026-12-28",
       "symbol": "ZBH2027",
-      "status": "Filled",
-      "status_date": "2026-12-28",
+      "status": "Closed - loss",
+      "status_date": "2026-12-31",
       "entry": 105.75,
       "stop": 103.375,
       "target": null,
@@ -685,10 +696,10 @@
       "risk": 2375,
       "fill": 105.8125,
       "fill_date": "2026-12-28",
-      "exit": null,
-      "pnl": null,
-      "notes": "US 30-year bond, half of the month-end bond trade. Filled two steps above the last price. Close at the check on Thursday 31 December.",
-      "lesson": null,
+      "exit": 103.375,
+      "pnl": -2437.5,
+      "notes": "US 30-year bond, half of the month-end bond trade. Filled two steps above the last price. Close at the check on Thursday 31 December. Stopped out on 31 December at 7:43pm at 103'12, exactly at the stop, less than two hours before the planned close.",
+      "lesson": "Bonds fell sharply on the last day of the month. The stop worked as planned",
       "setup": "Month end",
       "ccy": "pts"
     },
@@ -708,6 +719,26 @@
       "exit": null,
       "pnl": null,
       "notes": "Natural gas (micro). Its trend has pointed down since 28 December, when it closed at 2.771, its lowest close in 200 days. Get out after a daily close above 3.2985.",
+      "lesson": null,
+      "setup": "Trend basket",
+      "ccy": "pts"
+    },
+    {
+      "placed": "2026-12-31",
+      "symbol": "MHGH2027",
+      "side": "short",
+      "status": "Filled",
+      "status_date": "2026-12-31",
+      "entry": 6.0235,
+      "stop": 6.85,
+      "target": null,
+      "shares": 1,
+      "risk": 2066,
+      "fill": 6.0265,
+      "fill_date": "2026-12-31",
+      "exit": null,
+      "pnl": null,
+      "notes": "Copper (micro), opened again after the stop in the morning, because the trend has pointed down since 20 November and it hasn't closed above the exit level. Filled at 6.0265 (last price 6.0235, better). Get out after a daily close above 6.133.",
       "lesson": null,
       "setup": "Trend basket",
       "ccy": "pts"
