@@ -1,0 +1,7 @@
+"""Companies and days that both have: do the new orders agree with the plan's old ones from TradingView?  python3 check_old.py <folder> <simulator/data/dips.csv.gz>"""
+import sys,numpy as np,pandas as pd
+W,f=sys.argv[1:3]; o=pd.read_csv(f); o['date']=pd.to_datetime(o.date); o['code']=o.symbol.str.split(':').str[-1]
+for l,k,m in (('kr5','kr','KOSPI'),('tw5','twchart','TWSE'),('tw5','tw','TWSE')):
+    a=o[o.list==l]; q=pd.read_parquet(f'{W}/orders_{k}.parquet'); q=q[(q.market==m)&(q.mom>=20)]; q['code']=q.sym.astype(str); lo,hi=max(a.date.min(),q.date.min()),min(a.date.max(),q.date.max()); a=a[a.date.between(lo,hi)]; z=np.load(f'{W}/{k}.npz')
+    b=q[q.date.between(lo,hi)&q.code.isin(set(a.code))]; both=a.merge(b,on=['date','code']); d=(both.res-both.result_pct_before_costs); fl=both[(both.fill>0)&(both.filled==1)]; d=(fl.res-fl.result_pct_before_costs).abs()
+    print(f"{l} against {k}: {str(lo.date())} to {str(hi.date())}; old orders {len(a)} (gain 20%+), new for the same companies {len(b)}, in both {len(both)} = {100*len(both)/len(a):.0f}% of the old; filled the same {100*((both.fill>0)==(both.filled==1)).mean():.1f}%; result within 0.2% points {100*(d<.2).mean():.0f}%, average {fl.result_pct_before_costs.mean():+.2f}% old {fl.res.mean():+.2f}% new; ATR gap {(both.ap-both.atr_pct).abs().median():.2f}, gain gap {(both.mom-both.six_month_gain_pct).abs().median():.1f}; old codes not in the archive: {len(set(a.code)-set(z['S']))}")

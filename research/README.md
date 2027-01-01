@@ -9,6 +9,7 @@ Outside data, downloaded next to the scripts and not kept here:
 - Futures prices to March 2024: https://github.com/robcarver17/pysystemtrade (folder `data/futures`), used by `fut.py`, `don2.py`, `cfd.py`, `idx.py`, `vix.py`
 - Coin prices, sizes and volumes to May 2026: https://github.com/coinmetrics/data, used by the `coin` scripts (`coins_panel.py` first)
 - Every US stock every day since February 2021, vanished companies included: the full history of https://github.com/rreichel3/US-Stock-Symbols, used by the `uss` scripts (`uss_build.py`, then `uss_panel.py`, first)
+- Every Korean stock every day since 1995: https://github.com/FinanceData/marcap. Every Taiwanese stock on both boards since 2014: https://github.com/joeycchen72/taiwan-market-history. Both with vanished companies and official reference prices, used by `unseen/`
 
 Added on 24 Dec 2026:
 
@@ -34,4 +35,5 @@ Everything else tried that day:
 They read prices exported with `backtest/daily_export.pine` (`ohlc.txt`, `bondetf.txt`, `ny16.txt`, `month.txt`, `tvfut/fut_ticks.txt`, `tvfut/fut2_ticks.txt`), `backtest/dips_features.pine` (`feat_a.txt`, `feat_b.txt`) and `backtest/earnings_dates.pine` (`earn.txt`). The finished exports sit in Jelly's Chrome, see "Things learned" in `RESEARCH.md`.
 - `tfnn/`: ideas from TFNN's free lessons and shows: Fibonacci pullbacks, AB=CD, TD9, 9/14 crossings, S&P/VIX ratio, breadth, holidays (`t.py` to `t4.py`), and exact claims from their YouTube shows: VIX, January, TD and AB=CD odds, volume, Chapman's wave, Tim Ord's calls and signals (`t5.py` to `t11.py`), and the same ideas on the plan's own trades (`t12.py` and `t13.py`, which also need `ai-collab/simulator` from the shared branch), the Zweig breadth thrust (`t14.py`, `t16.py`) and Tim Ord's calls over all interviews (`t15.py`). All use `base.py`.
 - `vanished/`: the US dips again with the companies that were taken over, dropped or went bust, S&P 500 2003-26 and S&P 1500 2022-26. See `vanished/README.md`.
+- `unseen/`: the dips and the ranking on KOSDAQ and TPEX, and every company on the Korean and Taiwanese main boards. See `unseen/README.md`.
 - `ibkr.py`: the plan at Interactive Brokers. `t212b.py`: the plan in a Trading 212 CFD account, with its deposit rules and nightly charges. `t212_invest.py`: a first version, used only for the Invest and ISA row. They need the files of `vanished/`.
