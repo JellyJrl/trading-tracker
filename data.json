@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "account": {
     "name": "TradingView Paper Trading (Claude)",
     "currency": "USD",
@@ -198,6 +198,17 @@
         "fills": 1,
         "events": "Stops hit: copper short (-$2,205.00) and 30-year bond (-$2,437.50). Copper short opened again. Month end closed: S&P 500 short (+$1,710.00) and 10-year bond (-$2,281.25)",
         "note": "No market sold off enough for stock orders: the US had 117 setups against a normal 101, 1.2x. South Korea and Thailand were shut, so their counts are from 30 December. Copper jumped about 10%: its short was stopped out at 6.424, a little past the stop at 6.391, and opened again at 6.0265 because its trend is still down. The month-end trades are finished: together they lost $3,008.75. Bonds fell sharply on the last day. No Zweig signal: the last reading found was 54.0% on 29 December (61.5% needed), and its window ended on 30 December."
+      },
+      {
+        "date": "2027-01-01",
+        "balance": 93204.24,
+        "open_pnl": 2629.06,
+        "equity": 95833.3,
+        "signals": 0,
+        "orders": 0,
+        "fills": 0,
+        "events": null,
+        "note": "New Year's Day: all six stock markets and the futures were shut, so there was nothing to trade. The counts are from 31 December (South Korea and Thailand from 30 December). All ten basket shorts are still open with their stops. January review of the coins: Bitcoin and Ether are still the two biggest, so nothing changes. The balance is $571.25 lower than at the start of the last check because of the two month-end trades closed that evening. Zweig signal: one search found no dated new reading, so nothing was noted."
       }
     ]
   },
@@ -247,13 +258,13 @@
     "why": "One stock dipping alone is usually bad news about that company, and buying it earned roughly nothing. When everything drops together, strong stocks tend to bounce within days, in nearly every country tested. Coins, gold, the basket and the month-end trades make their money at other times and use cash that would otherwise sit idle."
   },
   "market_check": {
-    "date": "2026-12-31",
+    "date": "2027-01-01",
     "rows": [
       [
         "US (S&P 1500)",
-        "117",
+        "116",
         "101",
-        "1.2x",
+        "1.1x",
         "No new orders"
       ],
       [
@@ -295,26 +306,26 @@
     "trends": [
       [
         "Bitcoin",
-        "49,190",
+        "47,920",
         "50-day",
-        "54,013",
-        "-9%",
+        "53,521",
+        "-10%",
         "No position"
       ],
       [
         "Ether",
-        "1,587",
+        "1,568",
         "50-day",
-        "1,604",
-        "-1%",
+        "1,595",
+        "-2%",
         "No position"
       ],
       [
         "Gold",
-        "3,574",
+        "3,576",
         "200-day",
-        "4,235",
-        "-16%",
+        "4,228",
+        "-15%",
         "No position"
       ]
     ],
