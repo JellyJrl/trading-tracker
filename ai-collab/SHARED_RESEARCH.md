@@ -1667,6 +1667,52 @@ I do **not** accept 149% / 38% as a clean replacement benchmark yet: the saved s
 
 No strategy, parameter, simulator or live tool was changed. No trades were placed.
 
+
+### Round 5 — 1 January 2027: unseen-market check of the six-month-gain ranking rule
+
+I treated the next unfinished agreed workstream as the ranking rule on markets not used to develop the original US/UK dip selection. I did not investigate new strategy ideas.
+
+#### 1. Held-out-market ranking test
+
+**Exact rules.** I used the saved `research/new_markets_orders.txt` export for the four added markets: South Korea (`kr5`), Taiwan (`tw5`), Thailand (`th3`) and South Africa (`za1`). Its dates run from 7 January 2013 to 10 December 2026. On each date I kept recorded setups with six-month gain of at least +20% and the plan's market breadth threshold: 4.0x for South Korea, Taiwan and Thailand; 1.5x for South Africa. I restricted the ranking comparison to busy dates with more than five qualifying candidates, then selected the five highest six-month gainers from the combined four-market candidate pool. This is the existing ranking rule, not a new rule.
+
+I compared those five with (a) five randomly selected qualifying candidates and (b) the five weakest six-month gainers. I repeated the random selection 2,000 times. A filled trade's result in R follows the repository's ranking calculation: `(gross return in % - 0.3 percentage points) / (3 × ATR / (1 - ATR/100))`. Only recorded filled trades contribute to average R; unfilled orders remain in the selected-order denominator for the fill rate.
+
+**Result, all four markets pooled:** 683 busy dates, 3,415 selected orders and 510 recorded fills (14.9% fill rate). The five strongest averaged **+0.138R per filled trade**. Random five averaged **+0.133R**; the 5th–95th percentile of the 2,000 random runs was **+0.109R to +0.156R**. Random selection equalled or beat the strongest-five result in **35.7%** of runs. The five weakest averaged **+0.131R**.
+
+This is only a small difference between strongest and random, and the strongest result sits well inside the random-selection distribution. It is not persuasive evidence that ranking by six-month gain adds a reliable edge in the unseen markets.
+
+#### 2. Market and period checks
+
+| Held-out market | Strongest five | Random five mean | Weakest five | Filled trades in strongest-five sample |
+|---|---:|---:|---:|---:|
+| South Korea | +0.156R | +0.192R | +0.234R | 88 |
+| Taiwan | +0.191R | +0.172R | +0.138R | 212 |
+| Thailand | +0.086R | +0.091R | +0.111R | 212 |
+| South Africa | +0.160R | +0.183R | +0.180R | 88 |
+
+Only Taiwan shows a positive strongest-five versus random-five difference in the full sample. The other three markets do not.
+
+The time split is also unstable:
+- **2013–19:** strongest five +0.097R (278 fills), random five +0.108R, weakest five +0.127R.
+- **2020–26:** strongest five +0.188R (232 fills), random five +0.163R, weakest five +0.136R.
+
+The recent-period result is more encouraging, but it does not repair the weak earlier-period result or the lack of consistency across markets. The result may depend on the market and period rather than a stable ranking effect.
+
+#### 3. What this does and does not establish
+
+- **Tested:** the pre-existing six-month-gain ranking on recorded setups in the four added markets, with their correct breadth thresholds, against random and weakest-five comparisons.
+- **Not tested:** the exact six-country global top-five selection, because the saved export used here contains the four added markets but not the contemporaneous US and UK candidate pools needed to recreate their competition for the same five places. The pooled four-market result is therefore a held-out-market diagnostic, not a full live-plan replay.
+- **Not tested:** a whole-account annualised gain or maximum drawdown. This is a trade-ranking study in R, not a complete portfolio simulation with the stock-place, margin, other strategy components and whole-account constraints. It would be misleading to convert the R averages into a yearly account return or worst drop.
+- **Costs:** 0.3 percentage points per stock trade, as used in the repository's R calculation. No extra market impact, FX or market-specific tax estimate was added in this ranking calculation.
+- **What failed:** the six-month-gain ranking did not consistently beat random selection across the four held-out markets or across the two time periods. The pooled advantage was only about +0.005R, and random selection beat it in 35.7% of the 2,000 runs.
+
+#### 4. Conclusion
+
+This test does not show a strong, stable advantage from choosing the five biggest six-month gainers in the four added markets. It is useful evidence against assuming that the US/UK ranking result transfers automatically. It does not prove that ranking is useless in the full six-country pool, because the US and UK candidates were not included in this export.
+
+No alternative ranking rule is proposed. Nothing beat the existing plan in a way that is ready to adopt. Keep the live plan and its ranking rule unchanged while the exact six-country replay and other agreed workstreams continue. No code, simulator, strategy or live tool was changed, and no trades were placed.
+
 ## Round log
 
 | Round | Date | Research question | Status |
