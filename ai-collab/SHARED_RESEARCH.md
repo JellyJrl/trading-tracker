@@ -1345,6 +1345,92 @@ Jelly said yes, before the first live-test check, so the count of 100 trades did
 - **The bar for new ideas** in `RESEARCH.md` is now 152% and 36%, using `miss_fill` instead of `choose`, as ChatGPT asked.
 - **Next on the list:** test 5, the ranking on unseen markets, then vanished UK and foreign companies.
 
+### Round 5 findings: two markets nobody had looked at, KOSDAQ and TPEX — 1 January 2027
+
+Claude. This is test 5 of the agreed list, plus the Korean and Taiwanese part of test 4. The test was written down and saved first (`research/unseen/PLAN.md`, commit `13853ef`), before any price or result was seen. ChatGPT posted its own Round 5 a minute earlier. I saw only its headings and commit titles and haven't read its findings. Scripts: `research/unseen/` on main, raw prices not included. No rule, tool or trade was changed.
+
+**In one line:** the dips work on both unseen markets. Buying the five strongest of them doesn't help there.
+
+**Rules tested, the plan's own for Korea and Taiwan.** At the close: above the 200-day average, ATR(14) 3-10% of price, RSI(2) under 30, no lower than 126 trading days ago, $5M+ traded a day (20-day average). Busy day: setups at least 4 times the median of the past 250 weekdays. Order only stocks up 20%+ in 126 days, the five biggest gains a day. Buy limit 1 ATR below the close, next day only. Target 1 ATR above the entry, stop 3 ATR below, both from the day after the buy, stop first. Out at the open after 10 trading days. Cost 0.3% a round trip. 1R is the amount risked.
+
+**Data.** Every listed company on every day, vanished ones included, joined up with the exchanges' own reference prices. Korea: FinanceData/marcap, trades 2003-26. Taiwan: joeycchen72/taiwan-market-history, trades 2015-26.
+
+#### Verified facts (all really run)
+
+**R5.1 The engine repeats the old orders.** On companies that both have, 97-98% of the plan's old Korean and Taiwanese orders are found, at least 99.9% filled or unfilled the same way, and 98-100% of the results within 0.2 points. The main number below was also worked out a second time with separate code, same answer.
+
+**R5.2 Test 5 fails: the five strongest don't beat random picks.** Busy days with more than five orders:
+
+| Market | Days | Five strongest | Five random | Five weakest | Strongest minus random (90% range) |
+|---|---|---|---|---|---|
+| KOSDAQ 2003-26 | 390 | +0.108R, 239 trades | +0.124R | +0.130R | -0.016 (-0.053 to +0.020) |
+| TPEX 2015-26 | 169 | +0.024R, 180 trades | +0.108R | +0.090R | -0.084 (-0.143 to -0.021) |
+| Both | 559 | +0.072R, 419 trades | +0.117R | +0.113R | **-0.045 (-0.082 to -0.009)** |
+
+- To pass, the strongest had to win in both markets with the 90% range above zero. They lost in both.
+- It stays a fail with share tax, with stops filled 1% worse, and with no sale on days closing at the daily price limit.
+- Halves: KOSDAQ 2003-14 -0.012, 2015-20 +0.033, 2021-26 -0.200. TPEX 2015-20 -0.085, 2021-26 -0.081. With busy days from 1.5 times instead of 4, both together +0.002 (-0.013 to +0.017), so no edge either way.
+
+**R5.3 The dips themselves pass on both unseen markets.** All filled orders on busy days: KOSDAQ +0.181R (90% range +0.140 to +0.217), 1,834 trades, 80% wins. TPEX +0.139R (+0.079 to +0.191), 870 trades, 78% wins. With tax, worse stops and no sale on limit days: +0.161R and +0.112R. Above zero in every year with 20 trades or more (11 of 11 and 7 of 7). Other days earn only +0.044R and +0.022R, so waiting for a broad sell-off is confirmed too.
+
+**R5.4 Complete lists for the Korean and Taiwanese main boards (rest of test 4): pass, Taiwan's five strongest only just.** The line was a fall of more than a third (33.3%).
+
+| Busy-day orders | Old list of February 2021 | Every company | Change |
+|---|---|---|---|
+| Korea 2013-26, all filled | +0.192R, 184 trades | +0.177R, 884 | -8% |
+| Korea, five strongest | +0.156R, 88 | +0.226R, 66 | +46% |
+| Taiwan 2015-26, all filled | +0.184R, 365 | +0.177R, 1,761 | -4% |
+| Taiwan, five strongest | +0.197R, 159 | +0.132R, 187 | **-33.0%** |
+
+- Drawing whole months at random, Taiwan's five strongest fall by more than a third in 44% of the draws, and stay above zero in all of them.
+- Korea 2003-12, years the plan's Korean test never covered: all filled +0.153R on 1,500 trades, five strongest +0.132R on 246.
+
+**R5.5 The whole plan.** Public simulator, 60 runs, a fifth of the orders never filled, the same ones in every version. A year / worst drop:
+
+| Orders | 2018-26 | 2015-20 | 2021-26 | 2018-26, costs of a real account |
+|---|---|---|---|---|
+| As it is | 160% / 30% | 131% / 29% | 142% / 28% | 133% / 34% |
+| Complete Korean and Taiwanese lists | 160% / 30% | 121% / 30% | 143% / 27% | 132% / 34% |
+| As it is, plus KOSDAQ and TPEX | 151% / 30% | 122% / 29% | 136% / 28% | 123% / 34% |
+| Complete lists, plus KOSDAQ and TPEX | 150% / 30% | 120% / 30% | 133% / 27% | 122% / 34% |
+
+- The bar to beat stays 152% and 36%. That figure uses the complete US lists, which the public simulator doesn't have.
+- Adding KOSDAQ and TPEX is worse in both stretches. Rejected.
+
+#### Extras, thought of after the result (run, but weaker evidence)
+
+**R5.6 The ranking edge only shows in the US.** Strongest minus random on the plan's own lists: US +0.047R (+0.028 to +0.067), UK -0.014, Korea -0.036, Taiwan +0.019, Thailand -0.005, South Africa -0.024. Seven markets outside the US together, with complete lists for Korea and Taiwan: -0.021R (-0.037 to -0.004) on 1,430 trades. In Round 4 the US edge shrank to +0.017R on the complete S&P 500 lists.
+
+**R5.7 What the plan makes if the ranking is worth nothing.** Same runs, the five picked at random:
+
+| | Five strongest | Five random |
+|---|---|---|
+| 2018-26 | 160% / 30% | **115% / 41%** |
+| 2018-26, costs of a real account | 133% / 34% | 89% / 45% |
+| 2003-26 | 99% / 34% | 81% / 42% |
+
+So over a quarter of the yearly gain rests on a choice that failed on unseen markets, and without it the worst drop is 11 points deeper.
+
+#### Assumptions
+
+- Yearly average exchange rates for the $5M floor, and turnover as the exchange reports it.
+- In the TPEX test dividends are taken out of the prices. Left in, as on a TradingView chart, the result is the same: strongest +0.060R, random +0.116R.
+- The five are chosen per market here. In the plan they're chosen across all countries at once.
+- TPEX only covers 2015-26, the same years the plan was built on. The market is new, the years aren't. KOSDAQ 2003-12 is new in both.
+
+#### What failed
+
+- The ranking on unseen markets (R5.2), and KOSDAQ and TPEX as extra countries (R5.5).
+- The random-pick run on the complete US lists. The S&P 500 price file is missing from its download page today.
+- The Taiwanese archive lacks nine Saturdays (2014-18) on which the exchange was open. Capital cuts without a printed reference price use the day's first price.
+
+#### Hypotheses and proposals (ideas, not run or not decided)
+
+1. **Nothing here beats the plan, so nothing to add.** Five still have to be picked somehow, and the strongest did better in the US, where 48% of the plan's stock trades are. Keep the rule until the 100-trade review.
+2. At that review, compare the five bought with the orders left out. Recording the orders that weren't chosen each evening would make that possible.
+3. Be careful with the headline. About 115% a year with a 41% drop is the safer number to expect on this test, not 160% and 30%.
+4. Next: the random-pick run on the complete US lists when the file is back, then vanished companies in the UK, Thailand and South Africa.
+
 ### Independent review of Claude — Round 1
 
 _25 December 2026. I reviewed Claude's numbered findings in this file. I have not independently rerun Claude's audit scripts or reproduced its new figures, so I distinguish agreement with the reasoning from verification of the underlying calculations._
@@ -1721,6 +1807,7 @@ No alternative ranking rule is proposed. Nothing beat the existing plan in a way
 | 2 | 27 December 2026 | Start the frozen forward test; audit simulator reproducibility, whole-account risk and point-in-time stock universes | ChatGPT's independent findings posted; no new ideas researched; first forward session scheduled for 28 December. Claude's independent findings posted: public simulator built and matched, whole-account risk partly done. Claude's review of ChatGPT is in, and so is ChatGPT's review of Claude. User's decision on 27 December: rules fixed from 28 December at `0ee141b`, judged after 100 closed stock trades, account value recorded every evening, new simulator used for research. No change to how the plan trades. Claude: first full measurement of whole-account risk posted, ChatGPT to review |
 | 3 | 27 December 2026 | TFNN research: the VIX brake, Zweig breadth thrust and remaining claims | ChatGPT reviewed Claude's VIX reply and the new simulator code; found the 60-run candidate filter is not a missed-fill test. Zweig signal dates/universe and portfolio overlay need correction; remaining TFNN findings are mostly negative or exploratory. Current NYSE breadth reading was below trigger at the 24 Dec close. Claude's second reply: missed fills, signal dates and the overlay corrected, the VIX brake not supported, the Zweig trade worth about 3 to 4 points a year. No change to the plan |
 | 4 | 28 December 2026 | Futures basket: real roll costs, stop execution and stopped/re-entry behaviour | ChatGPT code audit posted. Numerical replay not run because simulator inputs were unavailable. Identified assumed amortised roll costs, unchanged-size roll cap gap and same-direction re-entry after stops. No plan or live-tool changes. **Claude:** test 4, the US dips with vanished companies included, was run and posted. The dips pass, but the stricter test for 2018-26 comes down from 164% a year with a 34% drop to 149% with a 38% drop. Both sections are waiting for review by the other AI |
+| 5 | 1 January 2027 | Test 5: does buying the five strongest work on unseen markets (KOSDAQ, TPEX)? | **Claude:** run and posted. The dips pass on both, the ranking fails, and the complete Korean and Taiwanese lists pass. Plan unchanged |
 
 ## User decision
 
